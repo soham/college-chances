@@ -21,44 +21,144 @@
   let isDrawingRedact = false;
   let dragStart = null;
 
-  const PRESETS = {
-    ib_econ_policy: {
-      fieldCode: "GRP_POLICY",
-      citizenship: "us_abroad",
-      homeState: "",
-      gender: "male",
-      schoolType: "international",
-      round: "ED",
-      needsAid: false,
-      curriculum: "ib",
-      gpaUw: "",
-      ibScore: 44,
-      percentGrade: "",
-      gpaW: "",
-      apIbCount: 10,
-      sat: 1580,
-      act: "",
-      testOptional: false,
-      hookFirstGen: false,
-      hookLegacy: false,
-      legacySchool: "",
-      hookAthlete: false,
-      hookQuestbridge: false,
-      hookFaculty: false,
-      awardTier: "national",
-      traitOwnership: true,
-      traitMultiYear: true,
-      traitResponsibility: true,
-      traitCoherence: true,
-      traitResearch: true,
-      traitAdoption: true,
-      activities: [
-        { role: "National Debate Delegation & Coach", title: "India Delegation at Harvard Debate + Junior Mentoring", description: "Selected for national delegation; coached younger middle and high school debaters weekly for 3 years.", years: 3, category: "service_coaching", relatedToMajor: true },
-        { role: "Lead Transit Researcher", title: "Municipal Bus Rapid Transit Empirical Audit & Policy Brief", description: "Built GTFS schedule Python audit and rider survey co-reviewed with university urban transport center; submitted operational brief to transit agency.", years: 2, category: "research", relatedToMajor: true },
-        { role: "Robotics Engineering Lead", title: "Two-Time National Robotics Championship Winner", description: "Owned subsystem redesign across consecutive national-winning seasons.", years: 3, category: "competition_arts_sports", relatedToMajor: false }
-      ]
+  const CURRICULUM_UI_META = {
+    us_4_0: {
+      group: "curFields_us_4_0",
+      rigorLabel: "# of AP, Dual-Enrollment, or Post-AP Courses",
+      defaultRigor: 8,
+      showRank: true,
+      subLabel: "Unweighted GPA (4.00 Scale)",
+      subPlaceholder: "e.g., 3.95",
+      hint: "Standard 4.00 unweighted scale used by most U.S. public, magnet, and independent high schools."
     },
-    stem_cs: {
+    us_100: {
+      group: "curFields_pct",
+      pctLabel: "Unweighted Numeric Average (0-100)",
+      rigorLabel: "# of AP, Honors, or Dual-Enrollment Courses",
+      defaultRigor: 8,
+      showRank: true,
+      subLabel: "100-Point Transcript Average",
+      subPlaceholder: "e.g., 96.4",
+      hint: "Used by New York Regents, Northeast independent schools, and numeric-average U.S. districts (95+ maps to 4.00)."
+    },
+    us_custom_scale: {
+      group: "curFields_custom",
+      advancedCustom: false,
+      rigorLabel: "# of AP, Honors, or Dual-Enrollment Courses",
+      defaultRigor: 8,
+      showRank: true,
+      subLabel: "Unweighted Score / Scale Max",
+      subPlaceholder: "e.g., 4.88/5.0 or 11.5/12.0",
+      hint: "For U.S. high schools reporting unweighted GPAs out of 4.33, 5.0, 6.0, or 12.0."
+    },
+    uk_alevel: {
+      group: "curFields_uk_alevel",
+      rigorLabel: "A-Level Subject Rigor Index (3 A-Levels = 9; 4 A-Levels = 11)",
+      defaultRigor: 9,
+      showRank: false,
+      subLabel: "A-Level Predicted / Final Grades",
+      subPlaceholder: "e.g., A*A*A or 4 A*s",
+      hint: "Enter 3 to 5 A-Level predicted or final grades such as A*A*A, A*AA, AAA, or AAB (plus optional GCSE 9/8/A* count)."
+    },
+    india_board: {
+      group: "curFields_india_board",
+      rigorLabel: "Senior Stream Rigor Index (5 core Class 12 subjects = 8; +Math/CS = 9-10)",
+      defaultRigor: 8,
+      showRank: false,
+      subLabel: "Class 10 / 12 Board Percentage",
+      subPlaceholder: "e.g., 96.2%",
+      hint: "Accounts for common internal Class 11 grade deflation relative to external Class 10 and Class 12 board exams."
+    },
+    canada_pct: {
+      group: "curFields_pct",
+      pctLabel: "Grade 12 University-Prep Average (%)",
+      showCegep: true,
+      rigorLabel: "# of Grade 12 U/M, AP, or CEGEP Courses",
+      defaultRigor: 8,
+      showRank: false,
+      subLabel: "Grade 12 % or CEGEP R-Score",
+      subPlaceholder: "e.g., 95.5% or R-Score 34.8",
+      hint: "Enter Grade 12 University-prep average (%) or Quebec CEGEP R-Score (Cote R, e.g., 34.8)."
+    },
+    ib_diploma: {
+      group: "curFields_ib_diploma",
+      rigorLabel: "IB Course Rigor Index (Full IB Diploma w/ 3 HLs = 10; 4 HLs = 12)",
+      defaultRigor: 10,
+      showRank: false,
+      subLabel: "IB Score (/45 or /42)",
+      subPlaceholder: "e.g., 43/45 or 40/42",
+      hint: "Supports total score out of 45 (including TOK/EE core) or subject score out of 42 (6 subjects x 7)."
+    },
+    french_bac: {
+      group: "curFields_french_bac",
+      rigorLabel: "Baccalaureat Specialites Rigor (Full Bac = 9; BFI/OIB = 11)",
+      defaultRigor: 9,
+      showRank: false,
+      subLabel: "French Baccalaureat Average (/20)",
+      subPlaceholder: "e.g., 16.8/20",
+      hint: "Mapped to official French Ministry Mention bands (16.0+/20 Mention Tres Bien = 3.96-4.00; 14.0-15.9 = 3.78-3.94)."
+    },
+    german_abitur: {
+      group: "curFields_german_abitur",
+      rigorLabel: "Abitur Leistungskurse Rigor (Full Abitur = 9-10)",
+      defaultRigor: 9,
+      showRank: false,
+      subLabel: "German Abitur Score (1.0-4.0)",
+      subPlaceholder: "e.g., 1.1",
+      hint: "Inverted scale: 1.0 is the highest distinction (4.00 equivalent) and 4.0 is the minimum passing mark."
+    },
+    china_gaokao: {
+      group: "curFields_pct",
+      pctLabel: "3-Year High School Average (%)",
+      showGaokao: true,
+      rigorLabel: "National Track + AP/Contest Rigor Index",
+      defaultRigor: 9,
+      showRank: false,
+      subLabel: "High School % or Gaokao (/750)",
+      subPlaceholder: "e.g., 94% or Gaokao 665/750",
+      hint: "Enter 3-year senior high average (%) and/or Gaokao total score (e.g., 665 out of 750)."
+    },
+    australia_atar: {
+      group: "curFields_australia_atar",
+      rigorLabel: "Senior Extension / ATAR Subject Rigor Index",
+      defaultRigor: 8,
+      showRank: false,
+      subLabel: "ATAR Percentile (0.00-99.95)",
+      subPlaceholder: "e.g., 99.30",
+      hint: "Enter ATAR percentile rank from 0.00 to 99.95 (99.0+ = 4.00; 97.5 = 3.95; 95.0 = 3.87)."
+    },
+    scale_10: {
+      group: "curFields_scale_10",
+      rigorLabel: "National Track / Advanced Course Rigor Index",
+      defaultRigor: 8,
+      showRank: false,
+      subLabel: "Transcript Average (/10.0)",
+      subPlaceholder: "e.g., 9.6/10",
+      hint: "For transcripts graded out of 10.0 (9.5-10.0 = 4.00; 9.0-9.4 = 3.90; 8.5-8.9 = 3.75)."
+    },
+    swiss_6: {
+      group: "curFields_swiss_6",
+      rigorLabel: "Federal Matura Rigor Index (Full Matura = 9-10)",
+      defaultRigor: 9,
+      showRank: false,
+      subLabel: "Swiss Matura Average (/6.0)",
+      subPlaceholder: "e.g., 5.55/6.0",
+      hint: "Swiss Federal Matura grading where 6.0 is maximum, 5.5+ is top honors (4.00), and 4.0 is passing."
+    },
+    custom_any: {
+      group: "curFields_custom",
+      advancedCustom: true,
+      rigorLabel: "# of Advanced / University-Prep Courses",
+      defaultRigor: 8,
+      showRank: true,
+      subLabel: "Native Transcript Score & Scale",
+      subPlaceholder: "e.g., 18.2/20 or 1.2 (1-5 inverted)",
+      hint: "Universal converter for any high school grading scale worldwide (normal or inverted)."
+    }
+  };
+
+  const PRESETS = {
+    us_public_cs: {
       fieldCode: "GRP_CS",
       citizenship: "us_domestic",
       homeState: "NJ",
@@ -66,12 +166,11 @@
       schoolType: "public",
       round: "EA",
       needsAid: false,
-      curriculum: "us_ap",
+      curriculum: "us_4_0",
       gpaUw: 3.96,
-      ibScore: "",
-      percentGrade: "",
       gpaW: 4.52,
-      apIbCount: 12,
+      apIbCount: 11,
+      classRankBand: "top_5",
       sat: 1550,
       act: "",
       testOptional: false,
@@ -94,7 +193,7 @@
         { role: "Math & Coding Tutor", title: "Paid After-School Math Instructor", description: "Tutored middle school algebra and geometry 8 hours per week.", years: 2, category: "work_family", relatedToMajor: false }
       ]
     },
-    to_polisci: {
+    us_to_polisci: {
       fieldCode: "GRP_POLISCI",
       citizenship: "us_domestic",
       homeState: "VA",
@@ -102,12 +201,11 @@
       schoolType: "public",
       round: "RD",
       needsAid: true,
-      curriculum: "us_ap",
+      curriculum: "us_4_0",
       gpaUw: 3.92,
-      ibScore: "",
-      percentGrade: "",
       gpaW: 4.35,
       apIbCount: 9,
+      classRankBand: "top_10",
       sat: "",
       act: "",
       testOptional: true,
@@ -127,6 +225,142 @@
       activities: [
         { role: "Student Board Representative", title: "County School Board Student Advisory Delegate", description: "Represented 14,000 students on district policy reviews over 2 years.", years: 2, category: "club_leadership", relatedToMajor: true },
         { role: "Family Caregiver & Cashier", title: "Evening Grocery Shift + Younger Sibling Care", description: "Worked 15 hrs/wk and managed household evening routine.", years: 3, category: "work_family", relatedToMajor: false }
+      ]
+    },
+    uk_alevel_econ: {
+      fieldCode: "GRP_ECON",
+      citizenship: "international",
+      homeState: "",
+      gender: "unspecified",
+      schoolType: "private",
+      round: "RD",
+      needsAid: false,
+      curriculum: "uk_alevel",
+      alevelGrades: "A*A*A*A",
+      gcseTopCount: 10,
+      apIbCount: 11,
+      classRankBand: "unranked",
+      sat: 1560,
+      act: "",
+      testOptional: false,
+      hookFirstGen: false,
+      hookLegacy: false,
+      legacySchool: "",
+      hookAthlete: false,
+      hookQuestbridge: false,
+      hookFaculty: false,
+      awardTier: "national",
+      traitOwnership: true,
+      traitMultiYear: true,
+      traitResponsibility: true,
+      traitCoherence: true,
+      traitResearch: true,
+      traitAdoption: false,
+      activities: [
+        { role: "Economics Society Chair", title: "Regional Sixth-Form Macroeconomics Symposium", description: "Founded inter-school policy essay competition across 12 UK schools.", years: 3, category: "club_leadership", relatedToMajor: true },
+        { role: "Independent Econometrics Author", title: "UK Regional Rail Fare Elasticity Empirical Paper", description: "Analyzed Office of Rail and Road ticket series in R; shortlisted in Royal Economic Society essay prize.", years: 2, category: "research", relatedToMajor: true }
+      ]
+    },
+    india_cbse_eng: {
+      fieldCode: "GRP_ENG_ALL",
+      citizenship: "international",
+      homeState: "",
+      gender: "unspecified",
+      schoolType: "private",
+      round: "EA",
+      needsAid: false,
+      curriculum: "india_board",
+      india10Pct: 96.6,
+      india11Pct: 86.5,
+      india12Pct: 96.2,
+      apIbCount: 9,
+      classRankBand: "unranked",
+      sat: 1550,
+      act: "",
+      testOptional: false,
+      hookFirstGen: false,
+      hookLegacy: false,
+      legacySchool: "",
+      hookAthlete: false,
+      hookQuestbridge: false,
+      hookFaculty: false,
+      awardTier: "national",
+      traitOwnership: true,
+      traitMultiYear: true,
+      traitResponsibility: true,
+      traitCoherence: true,
+      traitResearch: true,
+      traitAdoption: true,
+      activities: [
+        { role: "Robotics Subsystem Lead", title: "National Autonomous Robotics Competition Winner", description: "Designed embedded motor-control PCB and sensor fusion loop over 3 seasons.", years: 3, category: "competition_arts_sports", relatedToMajor: true },
+        { role: "Low-Cost Air Quality Sensor Lead", title: "Neighborhood PM2.5 Calibration Network", description: "Deployed 14 solar particulate nodes piloted with local resident welfare association.", years: 2, category: "research", relatedToMajor: true }
+      ]
+    },
+    euro_abitur_policy: {
+      fieldCode: "GRP_POLICY",
+      citizenship: "us_abroad",
+      homeState: "",
+      gender: "unspecified",
+      schoolType: "public",
+      round: "ED",
+      needsAid: false,
+      curriculum: "german_abitur",
+      abiturScore: 1.1,
+      apIbCount: 10,
+      classRankBand: "unranked",
+      sat: 1560,
+      act: "",
+      testOptional: false,
+      hookFirstGen: false,
+      hookLegacy: false,
+      legacySchool: "",
+      hookAthlete: false,
+      hookQuestbridge: false,
+      hookFaculty: false,
+      awardTier: "national",
+      traitOwnership: true,
+      traitMultiYear: true,
+      traitResponsibility: true,
+      traitCoherence: true,
+      traitResearch: true,
+      traitAdoption: true,
+      activities: [
+        { role: "Municipal Mobility Researcher", title: "Regional Transit Headway Audit & Policy Brief", description: "Built open GTFS Python audit and submitted 2-page brief to regional transport authority.", years: 2, category: "research", relatedToMajor: true },
+        { role: "National Debate Coach", title: "Weekly Youth Debate Coaching & Tournament Director", description: "Mentored 35 younger students weekly across 3 school years.", years: 3, category: "service_coaching", relatedToMajor: true }
+      ]
+    },
+    ib_biomed: {
+      fieldCode: "GRP_BIO",
+      citizenship: "us_domestic",
+      homeState: "CA",
+      gender: "unspecified",
+      schoolType: "public",
+      round: "RD",
+      needsAid: false,
+      curriculum: "ib_diploma",
+      ibScore: 43,
+      ibMaxScale: 45,
+      apIbCount: 10,
+      classRankBand: "unranked",
+      sat: 1540,
+      act: "",
+      testOptional: false,
+      hookFirstGen: false,
+      hookLegacy: false,
+      legacySchool: "",
+      hookAthlete: false,
+      hookQuestbridge: false,
+      hookFaculty: false,
+      awardTier: "state_regional",
+      traitOwnership: true,
+      traitMultiYear: true,
+      traitResponsibility: true,
+      traitCoherence: true,
+      traitResearch: true,
+      traitAdoption: false,
+      activities: [
+        { role: "Wet-Lab Student Researcher", title: "Antimicrobial Peptide Assay Extended Project", description: "Ran inhibition-zone replicates and published open protocol repository.", years: 2, category: "research", relatedToMajor: true },
+        { role: "Hospital Emergency Volunteer", title: "Weekly Patient Transport & Triage Desk Shift", description: "Completed 240 hours over 2.5 years.", years: 3, category: "service_coaching", relatedToMajor: true }
       ]
     }
   };
@@ -179,7 +413,7 @@
 
   function populateFieldSelector(filterText) {
     const sel = el("fieldSelect");
-    const currentVal = sel.value || "GRP_POLICY";
+    const currentVal = sel.value || "GRP_CS";
     const q = (filterText || "").toLowerCase().trim();
     const fields = CATALOG.fields || [];
 
@@ -289,6 +523,52 @@
     });
   }
 
+  function syncCurriculumFieldVisibility(resetRigorToDefault) {
+    const cur = el("curriculumSelect").value || "us_4_0";
+    const meta = CURRICULUM_UI_META[cur] || CURRICULUM_UI_META.us_4_0;
+
+    document.querySelectorAll(".cur-field-group").forEach((grp) => {
+      grp.classList.toggle("hidden", grp.id !== meta.group);
+    });
+    if (meta.pctLabel) {
+      el("percentGradeLabel").textContent = meta.pctLabel;
+    }
+    el("cegepWrap").classList.toggle("hidden", !meta.showCegep);
+    el("gaokaoWrap").classList.toggle("hidden", !meta.showGaokao);
+    el("customAdvancedWrap").classList.toggle("hidden", !meta.advancedCustom);
+    el("customMaxLabel").textContent = el("customInvertedCheck").checked
+      ? "Best Possible Score (e.g., 1.0)"
+      : "Scale Maximum Score (e.g., 5.0 or 20.0)";
+    el("rigorCountLabel").textContent = meta.rigorLabel;
+    el("curriculumHintText").textContent = meta.hint;
+    el("classRankWrap").classList.toggle("hidden", !meta.showRank);
+    if (resetRigorToDefault) {
+      el("apIbCountInput").value = meta.defaultRigor;
+    }
+  }
+
+  function syncSubCurriculumLabels() {
+    const cur = el("subCurriculumSelect").value || "us_4_0";
+    const meta = CURRICULUM_UI_META[cur] || CURRICULUM_UI_META.us_4_0;
+    el("subNativeGradeLabel").textContent = meta.subLabel;
+    el("subNativeGradeInput").placeholder = meta.subPlaceholder;
+  }
+
+  function clearAllGradeInputs() {
+    [
+      "gpaUwInput", "gpaWInput", "percentGradeInput", "cegepRScoreInput",
+      "gaokaoScoreInput", "alevelGradesInput", "gcseTopCountInput",
+      "india10Input", "india11Input", "india12Input", "ibScoreInput",
+      "bacScore20Input", "abiturScoreInput", "atarScoreInput",
+      "score10Input", "swissScore6Input", "customScoreInput",
+      "customMaxInput", "customPassInput", "customTopDecileInput"
+    ].forEach((id) => {
+      if (el(id)) el(id).value = "";
+    });
+    el("ibMaxScaleSelect").value = "45";
+    el("customInvertedCheck").checked = false;
+  }
+
   function applyPresetObject(p) {
     if (p.fieldCode) {
       el("fieldSearchInput").value = "";
@@ -296,18 +576,42 @@
       el("fieldSelect").value = p.fieldCode;
       updateSelectedFieldNote();
     }
+    clearAllGradeInputs();
     el("citizenshipSelect").value = p.citizenship || "us_domestic";
     el("homeStateInput").value = p.homeState || "";
     el("genderSelect").value = p.gender || "unspecified";
     el("schoolTypeSelect").value = p.schoolType || "public";
     el("roundSelect").value = p.round || "RD";
     el("needsAidCheck").checked = Boolean(p.needsAid);
-    el("curriculumSelect").value = p.curriculum || "us_ap";
-    el("gpaUwInput").value = p.gpaUw !== undefined ? p.gpaUw : "";
-    el("ibScoreInput").value = p.ibScore !== undefined ? p.ibScore : "";
-    el("percentGradeInput").value = p.percentGrade !== undefined ? p.percentGrade : "";
-    el("gpaWInput").value = p.gpaW !== undefined ? p.gpaW : "";
-    el("apIbCountInput").value = p.apIbCount !== undefined ? p.apIbCount : 8;
+
+    const normCur = p.curriculum === "us_ap" ? "us_4_0" : (p.curriculum === "ib" ? "ib_diploma" : (p.curriculum === "cbse_isc" ? "india_board" : (p.curriculum === "alevel" ? "uk_alevel" : (p.curriculum || "us_4_0"))));
+    el("curriculumSelect").value = normCur;
+    if (p.gpaUw !== undefined && p.gpaUw !== "") el("gpaUwInput").value = p.gpaUw;
+    if (p.gpaW !== undefined && p.gpaW !== "") el("gpaWInput").value = p.gpaW;
+    if (p.percentGrade !== undefined && p.percentGrade !== "") el("percentGradeInput").value = p.percentGrade;
+    if (p.cegepRScore !== undefined && p.cegepRScore !== "") el("cegepRScoreInput").value = p.cegepRScore;
+    if (p.gaokaoScore !== undefined && p.gaokaoScore !== "") el("gaokaoScoreInput").value = p.gaokaoScore;
+    if (p.alevelGrades !== undefined && p.alevelGrades !== "") el("alevelGradesInput").value = p.alevelGrades;
+    if (p.gcseTopCount !== undefined && p.gcseTopCount !== "") el("gcseTopCountInput").value = p.gcseTopCount;
+    if (p.india10Pct !== undefined && p.india10Pct !== "") el("india10Input").value = p.india10Pct;
+    if (p.india11Pct !== undefined && p.india11Pct !== "") el("india11Input").value = p.india11Pct;
+    if (p.india12Pct !== undefined && p.india12Pct !== "") el("india12Input").value = p.india12Pct;
+    if (p.ibScore !== undefined && p.ibScore !== "") el("ibScoreInput").value = p.ibScore;
+    if (p.ibMaxScale) el("ibMaxScaleSelect").value = String(p.ibMaxScale);
+    if (p.bacScore20 !== undefined && p.bacScore20 !== "") el("bacScore20Input").value = p.bacScore20;
+    if (p.abiturScore !== undefined && p.abiturScore !== "") el("abiturScoreInput").value = p.abiturScore;
+    if (p.atarScore !== undefined && p.atarScore !== "") el("atarScoreInput").value = p.atarScore;
+    if (p.score10 !== undefined && p.score10 !== "") el("score10Input").value = p.score10;
+    if (p.swissScore6 !== undefined && p.swissScore6 !== "") el("swissScore6Input").value = p.swissScore6;
+    if (p.customScore !== undefined && p.customScore !== "") el("customScoreInput").value = p.customScore;
+    if (p.customMax !== undefined && p.customMax !== "") el("customMaxInput").value = p.customMax;
+    if (p.customPass !== undefined && p.customPass !== "") el("customPassInput").value = p.customPass;
+    if (p.customTopDecile !== undefined && p.customTopDecile !== "") el("customTopDecileInput").value = p.customTopDecile;
+    el("customInvertedCheck").checked = Boolean(p.customInverted);
+
+    syncCurriculumFieldVisibility(false);
+    el("apIbCountInput").value = p.apIbCount !== undefined ? p.apIbCount : (CURRICULUM_UI_META[normCur] ? CURRICULUM_UI_META[normCur].defaultRigor : 8);
+    el("classRankSelect").value = p.classRankBand || "unranked";
     el("satInput").value = p.sat !== undefined ? p.sat : "";
     el("actInput").value = p.act !== undefined ? p.act : "";
     el("testOptionalCheck").checked = Boolean(p.testOptional);
@@ -341,10 +645,30 @@
       needsAid: el("needsAidCheck").checked,
       curriculum: el("curriculumSelect").value,
       gpaUw: el("gpaUwInput").value,
-      ibScore: el("ibScoreInput").value,
-      percentGrade: el("percentGradeInput").value,
       gpaW: el("gpaWInput").value,
+      percentGrade: el("percentGradeInput").value,
+      cegepRScore: el("cegepRScoreInput").value,
+      gaokaoScore: el("gaokaoScoreInput").value,
+      gaokaoMax: 750,
+      alevelGrades: el("alevelGradesInput").value,
+      gcseTopCount: el("gcseTopCountInput").value,
+      india10Pct: el("india10Input").value,
+      india11Pct: el("india11Input").value,
+      india12Pct: el("india12Input").value,
+      ibScore: el("ibScoreInput").value,
+      ibMaxScale: el("ibMaxScaleSelect").value,
+      bacScore20: el("bacScore20Input").value,
+      abiturScore: el("abiturScoreInput").value,
+      atarScore: el("atarScoreInput").value,
+      score10: el("score10Input").value,
+      swissScore6: el("swissScore6Input").value,
+      customScore: el("customScoreInput").value,
+      customMax: el("customMaxInput").value,
+      customPass: el("customPassInput").value,
+      customTopDecile: el("customTopDecileInput").value,
+      customInverted: el("customInvertedCheck").checked,
       apIbCount: el("apIbCountInput").value,
+      classRankBand: el("classRankSelect").value,
       sat: el("satInput").value,
       act: el("actInput").value,
       testOptional: el("testOptionalCheck").checked,
@@ -394,8 +718,8 @@
           const stTxt = [
             p.stats.sat ? `${p.stats.sat} SAT` : null,
             p.stats.act ? `${p.stats.act} ACT` : null,
-            p.stats.gpa ? `${p.stats.gpa} GPA` : null,
-            p.stats.ib ? `${p.stats.ib}/45 IB` : null
+            p.stats.cur_note ? p.stats.cur_note : (p.stats.gpa ? `${p.stats.gpa} GPA` : null),
+            (!p.stats.cur_note && p.stats.ib) ? `${p.stats.ib}/45 IB` : null
           ].filter(Boolean).join(", ") || "Test-opt / partial stats";
           return `<li><span class="pill ${mp.outcome === "accepted" ? "pill-green" : "pill-red"}">${escapeHtml(mp.outcome)}</span> <strong>[${escapeHtml(p.source)} • ${p.conf_pct}% confidence]</strong> (${escapeHtml(stTxt)}): ${escapeHtml((p.excerpt || "").slice(0, 140))} <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">source</a></li>`;
         }).join("") + `</ul></div>`
@@ -527,10 +851,10 @@
       const statChips = [
         st.sat ? `SAT ${st.sat}` : null,
         st.act ? `ACT ${st.act}` : null,
-        st.gpa ? `UW GPA ${st.gpa}` : null,
-        st.ib ? `IB ${st.ib}/45` : null,
+        st.cur_note ? st.cur_note : (st.gpa ? `4.0-Index / UW GPA ${st.gpa}` : null),
+        (!st.cur_note && st.ib) ? `IB ${st.ib}/45` : null,
         st.to ? "Test-Optional" : null,
-        st.intl ? "International / Non-U.S. HS" : null,
+        st.intl ? "International / Non-U.S. Citizen" : null,
         ...(st.hooks || []).map((h) => `Hook: ${h}`)
       ].filter(Boolean).join(" • ");
 
@@ -571,8 +895,8 @@
       else if (profile.rawAct && ps.act) dist += Math.abs(profile.rawAct - ps.act) / 2.5;
       else dist += 0.55;
 
-      if (ps.gpa) dist += Math.abs(profile.gpa4 - ps.gpa) / 0.14;
-      else if (profile.ibScore && ps.ib) dist += Math.abs(profile.ibScore - ps.ib) / 2.5;
+      const peerGpa4 = ps.gpa ? Number(ps.gpa) : (ps.ib ? window.CollegeChancesEngine.convertIbToGpa4(ps.ib, 45) : null);
+      if (peerGpa4) dist += Math.abs(profile.gpa4 - peerGpa4) / 0.14;
       else dist += 0.55;
 
       const sim = Math.exp(-0.5 * dist);
@@ -589,6 +913,9 @@
     const res = window.CollegeChancesEngine.rankFieldForProfile(CATALOG, CROWDSOURCED, rawProfile);
     if (!res) return;
     LAST_EVAL = res;
+    if (el("liveConcordanceText")) {
+      el("liveConcordanceText").textContent = `${res.profile.gpa4.toFixed(2)} / 4.00 (${res.profile.gpaBasis})`;
+    }
 
     renderSummary(res);
 
@@ -790,13 +1117,66 @@
     `).join("");
   }
 
+  function parseSubNativeGradeToConcorded(cur, rawGradeStr) {
+    const s = String(rawGradeStr || "").trim();
+    if (!s) return { gpa4: null, ib: null, note: "Not disclosed" };
+    const data = { curriculum: cur };
+    if (cur === "us_4_0") data.gpaUw = parseFloat(s);
+    else if (cur === "us_100") data.percentGrade = parseFloat(s);
+    else if (cur === "us_custom_scale") {
+      const parts = s.split("/");
+      data.customScore = parseFloat(parts[0]);
+      data.customMax = parts[1] ? parseFloat(parts[1]) : 5.0;
+    } else if (cur === "uk_alevel") data.alevelGrades = s;
+    else if (cur === "india_board") data.india12Pct = parseFloat(s.replace("%", ""));
+    else if (cur === "canada_pct") {
+      if (/r[\s\-]?score/i.test(s) || (parseFloat(s) >= 18 && parseFloat(s) <= 40 && !s.includes("%"))) {
+        data.cegepRScore = parseFloat(s.replace(/[^0-9.]/g, ""));
+      } else {
+        data.percentGrade = parseFloat(s.replace("%", ""));
+      }
+    } else if (cur === "ib_diploma") {
+      const parts = s.split("/");
+      data.ibScore = parseFloat(parts[0]);
+      data.ibMaxScale = parts[1] && parts[1].trim() === "42" ? 42 : 45;
+    } else if (cur === "french_bac") data.bacScore20 = parseFloat(s.split("/")[0]);
+    else if (cur === "german_abitur") data.abiturScore = parseFloat(s);
+    else if (cur === "china_gaokao") {
+      const v = parseFloat(s.split("/")[0].replace(/[^0-9.]/g, ""));
+      if (v > 105) data.gaokaoScore = v;
+      else data.percentGrade = v;
+    } else if (cur === "australia_atar") data.atarScore = parseFloat(s);
+    else if (cur === "scale_10") data.score10 = parseFloat(s.split("/")[0]);
+    else if (cur === "swiss_6") data.swissScore6 = parseFloat(s.split("/")[0]);
+    else {
+      const parts = s.split("/");
+      data.customScore = parseFloat(parts[0]);
+      data.customMax = parts[1] ? parseFloat(parts[1]) : 100;
+      data.customInverted = /inv/i.test(s);
+    }
+    const c = window.CollegeChancesEngine.concordTranscriptToGpa4(data, cur);
+    return {
+      gpa4: c.gpa4,
+      ib: cur === "ib_diploma" && data.ibScore ? Math.round(data.ibScore) : null,
+      note: c.gpaBasis
+    };
+  }
+
   function setupSubmissionHandlers() {
+    el("subCurriculumSelect").addEventListener("change", syncSubCurriculumLabels);
+    syncSubCurriculumLabels();
+
     el("btnGradeAndSaveLocal").addEventListener("click", async () => {
       const major = el("subMajorInput").value.trim() || "Undecided";
       const cohort = el("subCohortSelect").value;
-      const gpa = el("subGpaInput").value ? Number(el("subGpaInput").value) : null;
+      const subCur = el("subCurriculumSelect").value || "us_4_0";
+      const subCit = el("subCitizenshipSelect").value || "us_domestic";
+      const rawGradeStr = el("subNativeGradeInput").value.trim();
+      const parsedGrade = parseSubNativeGradeToConcorded(subCur, rawGradeStr);
+      const gpa = parsedGrade.gpa4;
+      const ib = parsedGrade.ib;
       const sat = el("subSatInput").value ? Number(el("subSatInput").value) : null;
-      const ib = el("subIbInput").value ? Number(el("subIbInput").value) : null;
+      const act = el("subActInput").value ? Number(el("subActInput").value) : null;
       const decisions = [
         ...parseSchoolList(el("subAcceptedInput").value, "accepted"),
         ...parseSchoolList(el("subWaitlistedInput").value, "waitlisted"),
@@ -857,13 +1237,15 @@
         major,
         stats: {
           sat,
-          act: null,
+          act,
           gpa,
           ib,
-          to: !sat,
+          cur: subCur,
+          cur_note: parsedGrade.note,
+          to: !sat && !act,
           rnd: "ED/RD",
           hooks: [],
-          intl: Boolean(ib),
+          intl: subCit === "international",
           aid: false
         },
         traits: actsText.length > 30 ? ["personal_ownership", "multi_year"] : [],
@@ -881,9 +1263,13 @@
     el("btnSubmitGithubIssue").addEventListener("click", () => {
       const major = el("subMajorInput").value.trim() || "Undecided";
       const cohort = el("subCohortSelect").value;
-      const gpa = el("subGpaInput").value || "";
+      const subCur = el("subCurriculumSelect").value || "us_4_0";
+      const subCitSel = el("subCitizenshipSelect");
+      const citLabel = subCitSel.options[subCitSel.selectedIndex].text;
+      const rawGradeStr = el("subNativeGradeInput").value.trim();
+      const parsedGrade = parseSubNativeGradeToConcorded(subCur, rawGradeStr);
       const sat = el("subSatInput").value || "";
-      const ib = el("subIbInput").value || "";
+      const act = el("subActInput").value || "";
       const acc = el("subAcceptedInput").value || "";
       const wl = el("subWaitlistedInput").value || "";
       const rej = el("subRejectedInput").value || "";
@@ -895,7 +1281,8 @@
         title: `[Profile Submission] ${cohort} - ${major}`,
         cohort,
         major,
-        academics: `UW GPA: ${gpa || "N/A"} | SAT: ${sat || "Test-Optional"} | IB: ${ib || "N/A"}`,
+        citizenship: citLabel,
+        academics: `Curriculum: ${subCur} (${rawGradeStr || "N/A"}, 4.0-index ${parsedGrade.gpa4 || "N/A"}) | SAT: ${sat || "N/A"} | ACT: ${act || "N/A"}`,
         accepted: acc,
         waitlisted: wl,
         rejected: rej,
@@ -951,16 +1338,31 @@
       recalculate();
     });
 
+    el("curriculumSelect").addEventListener("change", () => {
+      syncCurriculumFieldVisibility(true);
+      recalculate();
+    });
+    el("customInvertedCheck").addEventListener("change", () => {
+      syncCurriculumFieldVisibility(false);
+      recalculate();
+    });
+
     [
       "citizenshipSelect", "homeStateInput", "genderSelect", "schoolTypeSelect",
-      "roundSelect", "needsAidCheck", "curriculumSelect", "gpaUwInput",
-      "ibScoreInput", "percentGradeInput", "gpaWInput", "apIbCountInput",
+      "roundSelect", "needsAidCheck", "gpaUwInput", "gpaWInput",
+      "percentGradeInput", "cegepRScoreInput", "gaokaoScoreInput",
+      "alevelGradesInput", "gcseTopCountInput", "india10Input", "india11Input",
+      "india12Input", "ibScoreInput", "ibMaxScaleSelect", "bacScore20Input",
+      "abiturScoreInput", "atarScoreInput", "score10Input", "swissScore6Input",
+      "customScoreInput", "customMaxInput", "customPassInput", "customTopDecileInput",
+      "apIbCountInput", "classRankSelect",
       "satInput", "actInput", "testOptionalCheck", "hookFirstGen", "hookLegacy",
       "legacySchoolInput", "hookAthlete", "hookQuestbridge", "hookFaculty",
       "awardTierSelect", "traitOwnership", "traitMultiYear", "traitResponsibility",
       "traitCoherence", "traitResearch", "traitAdoption"
     ].forEach((id) => {
       const node = el(id);
+      if (!node) return;
       node.addEventListener("input", () => {
         if (id === "hookLegacy") {
           el("legacySchoolWrap").classList.toggle("hidden", !el("hookLegacy").checked);
@@ -1022,8 +1424,8 @@
 
     el("peerSourceFilter").addEventListener("change", renderPeersList);
 
-    // Default initial load: sample IB 44 / 1580 Public Policy profile
-    applyPresetObject(PRESETS.ib_econ_policy);
+    // Default initial load: curriculum-neutral U.S. 4.0 GPA public high school sample
+    applyPresetObject(PRESETS.us_public_cs);
   }
 
   document.addEventListener("DOMContentLoaded", init);

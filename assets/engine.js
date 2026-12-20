@@ -41,55 +41,425 @@
     return 1 / (1 + Math.exp(-x));
   }
 
-  function convertIbToGpa4(ibScore) {
-    const ib = Number(ibScore);
-    if (!ib || ib < 20) return null;
-    if (ib >= 43) return 4.00;
-    if (ib >= 41) return 3.96;
-    if (ib >= 39) return 3.90;
-    if (ib >= 37) return 3.82;
-    if (ib >= 35) return 3.70;
-    if (ib >= 33) return 3.55;
-    if (ib >= 30) return 3.35;
+  const ALEVEL_STOPWORDS = new Set([
+    "CAB", "BAD", "DAD", "BED", "ADD", "ADDED", "DEAD", "BEAD", "ACED", "CAFE", "FACE", "DEAF", "BEE", "CEE", "DEC", "FEB"
+  ]);
+
+  function numOrNull(v) {
+    if (v === undefined || v === null || String(v).trim() === "") return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function convertIbToGpa4(ibScore, maxScale) {
+    const ib = numOrNull(ibScore);
+    if (!ib || ib < 18) return null;
+    const mx = Number(maxScale) === 42 ? 42 : 45;
+    const scaled45 = mx === 42 ? ib * (45.0 / 42.0) : ib;
+    if (scaled45 >= 43) return 4.00;
+    if (scaled45 >= 41) return 3.96;
+    if (scaled45 >= 39) return 3.90;
+    if (scaled45 >= 37) return 3.82;
+    if (scaled45 >= 35) return 3.70;
+    if (scaled45 >= 33) return 3.55;
+    if (scaled45 >= 30) return 3.35;
     return 3.05;
   }
 
-  function convertPercentToGpa4(pct, scaleType) {
-    const p = Number(pct);
-    if (!p || p <= 0) return null;
-    // CBSE / ISC / UK / international percentage marks are stricter at the top than U.S. high school percentages
-    if (scaleType === "cbse_isc") {
-      if (p >= 96) return 4.00;
-      if (p >= 93) return 3.94;
-      if (p >= 90) return 3.85;
-      if (p >= 85) return 3.70;
-      if (p >= 80) return 3.50;
-      return clamp(2.5 + (p - 65) * 0.06, 2.0, 3.45);
+  function parseAlevelString(gradesStr) {
+    let s = String(gradesStr || "").trim().toUpperCase();
+    if (!s) return { gpa4: null, rigor: 8 };
+    s = s.replace(/\bA[\s\-]*LEVELS?\b/g, " ");
+    const tokens = [];
+    const cntRe = /(?<![A-Z])([1-6])\s*(A\*|[ABCDE])S?(?![A-Z])/g;
+    let m;
+    while ((m = cntRe.exec(s)) !== null) {
+      const cnt = Number(m[1]);
+      for (let k = 0; k < cnt; k++) tokens.push(m[2]);
     }
-    if (p >= 95) return 4.00;
-    if (p >= 92) return 3.90;
-    if (p >= 89) return 3.75;
-    if (p >= 85) return 3.55;
-    if (p >= 80) return 3.30;
-    return clamp(2.0 + (p - 65) * 0.08, 1.8, 3.25);
+    if (!tokens.length) {
+      const scanRe = /(?<![A-Z])((?:A\*|[ABCDE]){2,6})(?![A-Z])|(?<![A-Z])(A\*|[ABCDE])(?![A-Z\*])/g;
+      while ((m = scanRe.exec(s)) !== null) {
+        if (m[1]) {
+          if (ALEVEL_STOPWORDS.has(m[1])) continue;
+          const parts = m[1].match(/A\*|[ABCDE]/g) || [];
+          parts.forEach((p) => tokens.push(p));
+        } else if (m[2]) {
+          tokens.push(m[2]);
+        }
+      }
+    }
+    if (tokens.length < 2) return { gpa4: null, rigor: 8 };
+    const ptsMap = { "A*": 4.04, A: 3.92, B: 3.54, C: 3.05, D: 2.40, E: 1.85 };
+    const vals = tokens.map((t) => ptsMap[t]).filter((v) => v !== undefined).sort((a, b) => b - a);
+    if (vals.length < 2) return { gpa4: null, rigor: 8 };
+    const top3 = vals.slice(0, 3);
+    const mean3 = top3.reduce((acc, v) => acc + v, 0) / top3.length;
+    const bonus = vals.length >= 4 && vals[3] >= 3.90 ? 0.03 : 0.0;
+    const gpa4 = clamp(Number((mean3 + bonus).toFixed(2)), 1.8, 4.0);
+    const rigor = 9 + Math.max(0, Math.min(4, vals.length - 3) * 2);
+    return { gpa4, rigor };
+  }
+
+  function concordTranscriptToGpa4(raw, explicitCur) {
+    const cur = String(explicitCur || raw.curriculum || "us_4_0").trim().toLowerCase();
+    const rigorIn = numOrNull(raw.apIbCount);
+
+    if (cur === "us_4_0" || cur === "us_ap") {
+      const g = numOrNull(raw.gpaUw);
+      if (g !== null) {
+        const gc = clamp(g, 1.8, 4.0);
+        return {
+          curriculum: "us_4_0",
+          gpa4: gc,
+          gpaBasis: `U.S. Unweighted GPA ${gc.toFixed(2)}/4.00`,
+          defaultRigor: rigorIn !== null ? rigorIn : 8
+        };
+      }
+    }
+
+    if (cur === "us_100") {
+      const p = numOrNull(raw.percentGrade);
+      if (p !== null) {
+        let g;
+        if (p >= 95) g = 4.00;
+        else if (p >= 93) g = 3.94;
+        else if (p >= 90) g = 3.82;
+        else if (p >= 87) g = 3.55;
+        else if (p >= 83) g = 3.25;
+        else if (p >= 80) g = 3.00;
+        else g = clamp(2.0 + (p - 70.0) * 0.10, 1.8, 2.95);
+        return {
+          curriculum: "us_100",
+          gpa4: Number(g.toFixed(2)),
+          gpaBasis: `U.S. 100-Point Average ${p.toFixed(1)}/100 (concorded to ${g.toFixed(2)})`,
+          defaultRigor: rigorIn !== null ? rigorIn : 8
+        };
+      }
+    }
+
+    if (cur === "us_custom_scale") {
+      const sc = numOrNull(raw.customScore);
+      const mx = numOrNull(raw.customMax) || 5.0;
+      if (sc !== null && mx > 0) {
+        let g;
+        if (mx <= 4.35) {
+          g = clamp(sc, 1.8, 4.0);
+        } else {
+          const ratio = sc / mx;
+          g = ratio >= 0.93 ? 4.00 : clamp(2.0 + ((ratio - 0.60) / 0.33) * 2.0, 1.8, 3.98);
+        }
+        return {
+          curriculum: "us_custom_scale",
+          gpa4: Number(g.toFixed(2)),
+          gpaBasis: `U.S. Scale ${sc}/${mx} (concorded to ${g.toFixed(2)})`,
+          defaultRigor: rigorIn !== null ? rigorIn : 8
+        };
+      }
+    }
+
+    if (cur === "uk_alevel" || cur === "alevel") {
+      const astr = String(raw.alevelGrades || "").trim();
+      const parsed = parseAlevelString(astr);
+      const gcse = numOrNull(raw.gcseTopCount);
+      if (parsed.gpa4 !== null) {
+        let g = parsed.gpa4;
+        if (gcse !== null && gcse >= 7) g = clamp(Number((g + 0.02).toFixed(2)), 1.8, 4.0);
+        return {
+          curriculum: "uk_alevel",
+          gpa4: g,
+          gpaBasis: `GCE A-Levels (${astr.toUpperCase()}${gcse ? ", " + gcse + " top GCSEs" : ""}) concorded to ${g.toFixed(2)}`,
+          defaultRigor: rigorIn !== null ? rigorIn : parsed.rigor
+        };
+      }
+    }
+
+    if (cur === "india_board" || cur === "cbse_isc") {
+      const p10 = numOrNull(raw.india10Pct);
+      const p11 = numOrNull(raw.india11Pct);
+      const p12 = numOrNull(raw.india12Pct) !== null ? numOrNull(raw.india12Pct) : numOrNull(raw.percentGrade);
+      let eff = null;
+      const parts = [];
+      if (p10 && p11 && p12) {
+        const adj11 = Math.min(0.5 * (p10 + p12), p11 + 5.0);
+        eff = 0.40 * p12 + 0.40 * p10 + 0.20 * adj11;
+        parts.push(`10th ${p10}%, 11th ${p11}% deflation-adj, 12th ${p12}%`);
+      } else if (p10 && p12) {
+        eff = 0.55 * p12 + 0.45 * p10;
+        parts.push(`10th ${p10}%, 12th ${p12}%`);
+      } else if (p12 || p10 || p11) {
+        eff = p12 || p10 || (p11 ? p11 + 4.0 : 88.0);
+        parts.push(`${eff}%`);
+      }
+      if (eff !== null) {
+        let g;
+        if (eff >= 95.5) g = 4.00;
+        else if (eff >= 93.0) g = 3.95;
+        else if (eff >= 90.0) g = 3.86;
+        else if (eff >= 86.0) g = 3.74;
+        else if (eff >= 82.0) g = 3.56;
+        else if (eff >= 76.0) g = 3.30;
+        else g = clamp(2.2 + (eff - 60.0) * 0.065, 1.8, 3.25);
+        return {
+          curriculum: "india_board",
+          gpa4: Number(g.toFixed(2)),
+          gpaBasis: `Indian Board (${parts.join(", ")}) concorded to ${g.toFixed(2)}`,
+          defaultRigor: rigorIn !== null ? rigorIn : 8
+        };
+      }
+    }
+
+    if (cur === "ib_diploma" || cur === "ib") {
+      const ib = numOrNull(raw.ibScore);
+      const mx = Number(raw.ibMaxScale) === 42 ? 42 : 45;
+      const g = convertIbToGpa4(ib, mx);
+      if (g !== null) {
+        return {
+          curriculum: "ib_diploma",
+          gpa4: g,
+          gpaBasis: `IB Diploma ${ib}/${mx} (concorded to ${g.toFixed(2)})`,
+          defaultRigor: rigorIn !== null ? rigorIn : 10
+        };
+      }
+    }
+
+    if (cur === "canada_pct") {
+      const rsc = numOrNull(raw.cegepRScore);
+      const p = numOrNull(raw.percentGrade);
+      if (rsc !== null && rsc >= 15) {
+        let g;
+        if (rsc >= 35.0) g = 4.00;
+        else if (rsc >= 33.0) g = 3.94;
+        else if (rsc >= 31.0) g = 3.84;
+        else if (rsc >= 28.0) g = 3.62;
+        else g = 3.25;
+        return {
+          curriculum: "canada_pct",
+          gpa4: g,
+          gpaBasis: `Quebec CEGEP R-Score ${rsc} (concorded to ${g.toFixed(2)})`,
+          defaultRigor: rigorIn !== null ? rigorIn : 9
+        };
+      }
+      if (p !== null) {
+        let g;
+        if (p >= 95) g = 4.00;
+        else if (p >= 92) g = 3.95;
+        else if (p >= 89) g = 3.87;
+        else if (p >= 85) g = 3.74;
+        else if (p >= 80) g = 3.55;
+        else g = clamp(2.3 + (p - 65.0) * 0.08, 1.8, 3.50);
+        return {
+          curriculum: "canada_pct",
+          gpa4: Number(g.toFixed(2)),
+          gpaBasis: `Canadian Senior Average ${p}% (concorded to ${g.toFixed(2)})`,
+          defaultRigor: rigorIn !== null ? rigorIn : 8
+        };
+      }
+    }
+
+    if (cur === "french_bac") {
+      const b = numOrNull(raw.bacScore20);
+      if (b !== null) {
+        let g;
+        if (b >= 17.0) g = 4.00;
+        else if (b >= 16.0) g = 3.96;
+        else if (b >= 15.0) g = 3.88;
+        else if (b >= 14.0) g = 3.78;
+        else if (b >= 12.0) g = 3.40 + (b - 12.0) * 0.18;
+        else if (b >= 10.0) g = 2.85 + (b - 10.0) * 0.27;
+        else g = 2.20;
+        return {
+          curriculum: "french_bac",
+          gpa4: Number(g.toFixed(2)),
+          gpaBasis: `French Baccalaureat ${b}/20 (concorded to ${g.toFixed(2)})`,
+          defaultRigor: rigorIn !== null ? rigorIn : 9
+        };
+      }
+    }
+
+    if (cur === "german_abitur") {
+      const ab = numOrNull(raw.abiturScore);
+      if (ab !== null) {
+        let g;
+        if (ab <= 1.2) g = 4.00;
+        else if (ab <= 1.5) g = 3.92 + (1.5 - ab) * 0.25;
+        else if (ab <= 2.0) g = 3.68 + (2.0 - ab) * 0.48;
+        else if (ab <= 2.5) g = 3.35 + (2.5 - ab) * 0.65;
+        else if (ab <= 4.0) g = 2.00 + (4.0 - ab) * 0.90;
+        else g = 1.80;
+        const gc = Number(clamp(g, 1.8, 4.0).toFixed(2));
+        return {
+          curriculum: "german_abitur",
+          gpa4: gc,
+          gpaBasis: `German Abitur ${ab.toFixed(1)} on inverted 1.0-4.0 scale (concorded to ${gc.toFixed(2)})`,
+          defaultRigor: rigorIn !== null ? rigorIn : 9
+        };
+      }
+    }
+
+    if (cur === "china_gaokao") {
+      const gk = numOrNull(raw.gaokaoScore);
+      const gkmx = numOrNull(raw.gaokaoMax) || 750.0;
+      const p = numOrNull(raw.percentGrade);
+      if (gk !== null && gkmx > 0) {
+        const ratio = gk / gkmx;
+        let g;
+        if (ratio >= 0.88) g = 4.00;
+        else if (ratio >= 0.83) g = 3.92;
+        else if (ratio >= 0.77) g = 3.78;
+        else g = clamp(2.5 + (ratio - 0.55) * 5.5, 1.8, 3.74);
+        return {
+          curriculum: "china_gaokao",
+          gpa4: Number(g.toFixed(2)),
+          gpaBasis: `Gaokao ${gk}/${gkmx} (concorded to ${g.toFixed(2)})`,
+          defaultRigor: rigorIn !== null ? rigorIn : 9
+        };
+      }
+      if (p !== null) {
+        const g = p >= 94 ? 4.00 : (p >= 90 ? 3.92 : (p >= 85 ? 3.76 : 3.45));
+        return {
+          curriculum: "china_gaokao",
+          gpa4: g,
+          gpaBasis: `Chinese High School Average ${p}% (concorded to ${g.toFixed(2)})`,
+          defaultRigor: rigorIn !== null ? rigorIn : 9
+        };
+      }
+    }
+
+    if (cur === "australia_atar") {
+      const at = numOrNull(raw.atarScore);
+      if (at !== null) {
+        let g;
+        if (at >= 99.0) g = 4.00;
+        else if (at >= 97.5) g = 3.95;
+        else if (at >= 95.0) g = 3.87;
+        else if (at >= 90.0) g = 3.72;
+        else if (at >= 80.0) g = 3.45;
+        else g = clamp(2.4 + (at - 60.0) * 0.05, 1.8, 3.40);
+        return {
+          curriculum: "australia_atar",
+          gpa4: Number(g.toFixed(2)),
+          gpaBasis: `Australian ATAR ${at.toFixed(2)} (concorded to ${g.toFixed(2)})`,
+          defaultRigor: rigorIn !== null ? rigorIn : 8
+        };
+      }
+    }
+
+    if (cur === "scale_10") {
+      const s10 = numOrNull(raw.score10);
+      if (s10 !== null) {
+        let g;
+        if (s10 >= 9.5) g = 4.00;
+        else if (s10 >= 9.0) g = 3.90;
+        else if (s10 >= 8.5) g = 3.75;
+        else if (s10 >= 8.0) g = 3.55;
+        else g = clamp(2.0 + (s10 - 6.0) * 0.75, 1.8, 3.50);
+        return {
+          curriculum: "scale_10",
+          gpa4: Number(g.toFixed(2)),
+          gpaBasis: `10-Point Transcript ${s10}/10 (concorded to ${g.toFixed(2)})`,
+          defaultRigor: rigorIn !== null ? rigorIn : 8
+        };
+      }
+    }
+
+    if (cur === "swiss_6") {
+      const s6 = numOrNull(raw.swissScore6);
+      if (s6 !== null) {
+        let g;
+        if (s6 >= 5.5) g = 4.00;
+        else if (s6 >= 5.2) g = 3.92;
+        else if (s6 >= 4.8) g = 3.76;
+        else if (s6 >= 4.0) g = 3.00 + (s6 - 4.0) * 0.90;
+        else g = 2.20;
+        return {
+          curriculum: "swiss_6",
+          gpa4: Number(g.toFixed(2)),
+          gpaBasis: `Swiss Matura ${s6}/6.0 (concorded to ${g.toFixed(2)})`,
+          defaultRigor: rigorIn !== null ? rigorIn : 9
+        };
+      }
+    }
+
+    if (cur === "custom_any") {
+      const sc = numOrNull(raw.customScore);
+      const mx = numOrNull(raw.customMax) || 100.0;
+      const ps = numOrNull(raw.customPass);
+      const topD = numOrNull(raw.customTopDecile);
+      const inv = Boolean(raw.customInverted);
+      if (sc !== null) {
+        let g;
+        if (inv) {
+          let highBest;
+          let lowPass;
+          if (ps !== null && mx < ps) {
+            highBest = mx;
+            lowPass = ps;
+          } else if (ps !== null) {
+            highBest = 1.0;
+            lowPass = ps;
+          } else {
+            highBest = 1.0;
+            lowPass = mx > 1.5 ? mx : 4.0;
+          }
+          const topCut = topD !== null ? topD : (highBest + 0.16 * (lowPass - highBest));
+          if (sc <= highBest) g = 4.00;
+          else if (sc <= topCut) g = 3.93 + 0.07 * clamp((topCut - sc) / Math.max(0.05, topCut - highBest), 0.0, 1.0);
+          else if (sc <= lowPass) g = 2.05 + 1.88 * ((lowPass - sc) / Math.max(0.1, lowPass - topCut));
+          else g = 1.85;
+        } else {
+          const passMark = ps !== null ? ps : 0.60 * mx;
+          const topCut = topD !== null ? topD : (passMark + 0.82 * (mx - passMark));
+          if (sc >= topCut) g = 3.93 + 0.07 * clamp((sc - topCut) / Math.max(0.05, mx - topCut), 0.0, 1.0);
+          else if (sc >= passMark) g = 2.10 + 1.83 * ((sc - passMark) / Math.max(0.1, topCut - passMark));
+          else g = 1.85;
+        }
+        const gc = Number(clamp(g, 1.8, 4.0).toFixed(2));
+        return {
+          curriculum: "custom_any",
+          gpa4: gc,
+          gpaBasis: `Custom Scale ${sc}${inv ? " (inverted)" : "/" + mx} concorded to ${gc.toFixed(2)}`,
+          defaultRigor: rigorIn !== null ? rigorIn : 8
+        };
+      }
+    }
+
+    // Cross-field fallback if caller passed a specific grade field without matching curriculum string
+    if (!explicitCur) {
+      const fallbacks = [
+        ["us_4_0", "gpaUw"],
+        ["uk_alevel", "alevelGrades"],
+        ["india_board", "india12Pct"],
+        ["ib_diploma", "ibScore"],
+        ["french_bac", "bacScore20"],
+        ["german_abitur", "abiturScore"],
+        ["australia_atar", "atarScore"],
+        ["canada_pct", "cegepRScore"],
+        ["scale_10", "score10"],
+        ["swiss_6", "swissScore6"],
+        ["us_100", "percentGrade"],
+        ["custom_any", "customScore"]
+      ];
+      for (let i = 0; i < fallbacks.length; i++) {
+        const [fbCur, fbKey] = fallbacks[i];
+        if (raw[fbKey] !== undefined && raw[fbKey] !== null && String(raw[fbKey]).trim() !== "") {
+          return concordTranscriptToGpa4(raw, fbCur);
+        }
+      }
+    }
+
+    return {
+      curriculum: cur || "us_4_0",
+      gpa4: 3.85,
+      gpaBasis: "Default 3.85/4.00 baseline (enter your high school grades to personalize)",
+      defaultRigor: rigorIn !== null ? rigorIn : 8
+    };
   }
 
   function normalizeProfile(raw) {
-    let gpa4 = raw.gpaUw ? Number(raw.gpaUw) : null;
-    let gpaBasis = gpa4 ? `Unweighted GPA ${gpa4.toFixed(2)}/4.00` : null;
-
-    if (!gpa4 && raw.ibScore) {
-      gpa4 = convertIbToGpa4(raw.ibScore);
-      gpaBasis = `IB Diploma ${raw.ibScore}/45 (concorded to ${gpa4 ? gpa4.toFixed(2) : "N/A"})`;
-    }
-    if (!gpa4 && raw.percentGrade) {
-      gpa4 = convertPercentToGpa4(raw.percentGrade, raw.curriculum || "us_ap");
-      gpaBasis = `Percentage ${raw.percentGrade}% (${raw.curriculum === "cbse_isc" ? "CBSE/ISC" : "100-pt"} concorded to ${gpa4 ? gpa4.toFixed(2) : "N/A"})`;
-    }
-    if (!gpa4) {
-      gpa4 = 3.85;
-      gpaBasis = "Assumed 3.85/4.00 GPA (enter exact GPA or IB score to refine)";
-    }
+    const concorded = concordTranscriptToGpa4(raw);
+    const gpa4 = concorded.gpa4;
+    const gpaBasis = concorded.gpaBasis;
 
     let satEq = raw.sat ? Number(raw.sat) : null;
     let testBasis = satEq ? `SAT ${satEq}` : null;
@@ -129,7 +499,8 @@
       /\b(olympiad|isef|usamo|usaco\s+platinum|usaco\s+gold|regeneron|toc|national\s+champion|national\s+team|all-state|state\s+champion|national\s+merit)\b/i.test(`${raw.awardsText || ""} ${actBlob}`);
 
     return {
-      fieldCode: raw.fieldCode || "GRP_ECON",
+      fieldCode: raw.fieldCode || "GRP_CS",
+      curriculum: concorded.curriculum,
       gpa4: clamp(gpa4, 1.8, 4.0),
       gpaW: raw.gpaW ? Number(raw.gpaW) : null,
       ibScore: raw.ibScore ? Number(raw.ibScore) : null,
@@ -139,7 +510,7 @@
       rawAct: actVal,
       testOptional,
       testBasis,
-      apIbCount: raw.apIbCount !== undefined && raw.apIbCount !== "" ? Number(raw.apIbCount) : 8,
+      apIbCount: concorded.defaultRigor,
       classRankBand: raw.classRankBand || "unranked",
       citizenship: raw.citizenship || "us_domestic", // us_domestic | us_abroad | international
       homeState: (raw.homeState || "").toUpperCase().trim(),
@@ -199,10 +570,9 @@
         }
       }
 
-      if (ps.gpa) {
-        dist += Math.abs(profile.gpa4 - ps.gpa) / 0.12;
-      } else if (profile.ibScore && ps.ib) {
-        dist += Math.abs(profile.ibScore - ps.ib) / 2.5;
+      const peerGpa4 = ps.gpa ? Number(ps.gpa) : (ps.ib ? convertIbToGpa4(ps.ib, 45) : null);
+      if (peerGpa4) {
+        dist += Math.abs(profile.gpa4 - peerGpa4) / 0.12;
       } else {
         dist += 0.55;
       }
@@ -326,7 +696,30 @@
       factors.push({ label: "Direct-Admit Major Cap", impact: `${(effBaseRate * 100).toFixed(1)}%`, detail: majorCap.note });
     }
 
+    let hasTexasAutoAdmit = false;
+    if (uid === "228778" && isInState && (profile.classRankBand === "top_1" || profile.classRankBand === "top_5")) {
+      hasTexasAutoAdmit = true;
+      if (!hasRestrictedMajorGate) {
+        effBaseRate = Math.max(effBaseRate, 0.78);
+        factors.push({
+          label: "Texas Top-5% Statutory Auto-Admit",
+          impact: "Auto-Admit",
+          detail: "Texas Education Code Section 51.803 guarantees UT Austin campus admission for top-5% Texas high school graduates in open liberal arts and science majors."
+        });
+      } else {
+        warnings.push("Texas Top-5% Statutory Rule guarantees UT Austin campus admission, while competitive first-choice review still governs Computer Science, Cockrell Engineering, and McCombs Business.");
+      }
+    }
+
     let logOdds = logit(effBaseRate);
+    if (hasTexasAutoAdmit && hasRestrictedMajorGate) {
+      logOdds += 0.25;
+      factors.push({
+        label: "Texas Top-5% Class Rank",
+        impact: "+0.25 log-odds",
+        detail: "Campus admission guaranteed by Texas statute; direct entry to this capped major remains holistically competitive."
+      });
+    }
 
     // 3. Application Round Adjustment (Judgment J3: discount athlete/legacy share in raw CDS ED rates)
     if (profile.round === "ED" && school.early_type && school.early_type.includes("ED")) {
@@ -360,14 +753,22 @@
       const slope = effBaseRate < 0.15 ? 6.2 : 4.5;
       gpaDelta = clamp(gpaDiff * slope, -2.2, 0);
     }
-    // Course rigor adjustment
+    // Course rigor & class rank adjustment
     const expectedRigor = effBaseRate < 0.15 ? 9 : (effBaseRate < 0.35 ? 6 : 4);
     const rigorDelta = clamp((profile.apIbCount - expectedRigor) * 0.035, -0.35, 0.20);
-    logOdds += gpaDelta + rigorDelta;
+    let rankDelta = 0;
+    if (!hasTexasAutoAdmit) {
+      if (profile.classRankBand === "top_1") rankDelta = 0.10;
+      else if (profile.classRankBand === "top_5") rankDelta = 0.05;
+      else if (profile.classRankBand === "top_25" && effBaseRate < 0.20) rankDelta = -0.12;
+    }
+    const totalAcadDelta = gpaDelta + rigorDelta + rankDelta;
+    logOdds += totalAcadDelta;
+    const rankTxt = profile.classRankBand && profile.classRankBand !== "unranked" ? `, class rank ${profile.classRankBand.replace("_", " ")}` : "";
     factors.push({
-      label: "Grades & Course Rigor",
-      impact: `${gpaDelta + rigorDelta >= 0 ? "+" : ""}${(gpaDelta + rigorDelta).toFixed(2)} log-odds`,
-      detail: `${profile.gpaBasis}; ${profile.apIbCount} AP / IB Higher Level / college courses vs ~${targetGpa.toFixed(2)} target GPA.`
+      label: "Transcript Grades & Rigor",
+      impact: `${totalAcadDelta >= 0 ? "+" : ""}${totalAcadDelta.toFixed(2)} log-odds`,
+      detail: `${profile.gpaBasis}; rigor index ${profile.apIbCount} advanced course units${rankTxt} vs ~${targetGpa.toFixed(2)} target 4.0-equivalent.`
     });
 
     // 5. Standardized Test Score Comparison (respecting permanent Test-Blind institutions!)
@@ -636,6 +1037,8 @@
   global.CollegeChancesEngine = {
     ACT_TO_SAT,
     convertIbToGpa4,
+    parseAlevelString,
+    concordTranscriptToGpa4,
     normalizeProfile,
     evaluateSchoolForProfile,
     rankFieldForProfile

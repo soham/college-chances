@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Any
 
 from .confidence_grader import grade_crowdsourced_post
+from .curricula import SUPPORTED_CURRICULA, extract_any_curriculum_from_text
 from .config import (
     CACHE_DIR,
     CANONICAL_FIELD_GROUPS,
@@ -912,6 +913,10 @@ def build_crowdsourced_dataset() -> tuple[dict[str, Any], dict[str, int]]:
                 }
                 links = r.get("post_links") or []
                 url = links[0] if links else (r.get("url") or "https://www.reddit.com/r/collegeresults/")
+                excerpt_str = str(r.get("review_note") or r.get("title") or r.get("excerpt") or "")[:380]
+                gpa_val = round(float(r["unweighted_gpa"]), 2) if r.get("unweighted_gpa") and float(r["unweighted_gpa"]) <= 4.0 else None
+                ib_val = int(r["ib_score"]) if r.get("ib_score") else None
+                cur_det = extract_any_curriculum_from_text(excerpt_str) if (not gpa_val and not ib_val) else {"curriculum": "ib_diploma" if ib_val else "us_4_0", "gpa_concorded": gpa_val, "native_summary": None}
                 all_raw.append({
                     "id": str(r.get("record_id") or r.get("account_id")),
                     "source": "reddit_close_read" if is_close_read else sub_name,
@@ -924,8 +929,10 @@ def build_crowdsourced_dataset() -> tuple[dict[str, Any], dict[str, int]]:
                     "stats": {
                         "sat": int(r["sat"]) if r.get("sat") else None,
                         "act": int(r["act"]) if r.get("act") else None,
-                        "gpa_uw": round(float(r["unweighted_gpa"]), 2) if r.get("unweighted_gpa") and float(r["unweighted_gpa"]) <= 4.0 else None,
-                        "ib_score": int(r["ib_score"]) if r.get("ib_score") else None,
+                        "gpa_uw": gpa_val or cur_det.get("gpa_concorded"),
+                        "ib_score": ib_val,
+                        "curriculum": cur_det.get("curriculum"),
+                        "curriculum_summary": cur_det.get("native_summary"),
                         "test_optional": bool(r.get("test_optional")),
                         "round": "ED/EA+RD",
                         "hooks": hooks,
@@ -940,7 +947,7 @@ def build_crowdsourced_dataset() -> tuple[dict[str, Any], dict[str, int]]:
                     "traits": traits,
                     "has_activities": any(traits.values()),
                     "decisions": decisions,
-                    "excerpt": str(r.get("review_note") or r.get("title") or r.get("excerpt") or "")[:380],
+                    "excerpt": excerpt_str,
                 })
 
     # 3. College Confidential harvest + local CC UChicago survey/forum records
@@ -1115,13 +1122,15 @@ def build_crowdsourced_dataset() -> tuple[dict[str, Any], dict[str, int]]:
             "stats": {
                 "sat": p["stats"].get("sat"),
                 "act": p["stats"].get("act"),
-                "gpa": p["stats"].get("gpa_uw"),
-                "ib": p["stats"].get("ib_score"),
-                "to": bool(p["stats"].get("test_optional")),
-                "rnd": p["stats"].get("round"),
+                "gpa": p["stats"].get("gpa_uw") or p["stats"].get("gpa"),
+                "ib": p["stats"].get("ib_score") or p["stats"].get("ib"),
+                "cur": p["stats"].get("curriculum") or p["stats"].get("cur"),
+                "cur_note": p["stats"].get("curriculum_summary") or p["stats"].get("cur_note"),
+                "to": bool(p["stats"].get("test_optional") or p["stats"].get("to")),
+                "rnd": p["stats"].get("round") or p["stats"].get("rnd"),
                 "hooks": p["stats"].get("hooks") or [],
-                "intl": bool(p["stats"].get("is_international")),
-                "aid": bool(p["stats"].get("needs_aid")),
+                "intl": bool(p["stats"].get("is_international") or p["stats"].get("intl")),
+                "aid": bool(p["stats"].get("needs_aid") or p["stats"].get("aid")),
             },
             "traits": [k for k, v in (p.get("traits") or {}).items() if v],
             "decisions": p["decisions"][:16],
@@ -1162,6 +1171,7 @@ def build_all(refresh_remote: bool = False) -> dict[str, Any]:
 
     catalog_payload = {
         "generated_at_utc": now_iso,
+        "supported_curricula": SUPPORTED_CURRICULA,
         "verification_tiers": VERIFICATION_TIERS,
         "documented_judgments": DOCUMENTED_JUDGMENTS,
         "field_count": len(fields),

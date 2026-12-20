@@ -128,12 +128,31 @@
       hookQuestbridge: false,
       hookFaculty: false,
       majorFreeText: "",
-      fieldCode: "GRP_ECON",
+      fieldCode: "GRP_CS",
+      curriculum: "us_4_0",
       gpaUw: "",
       gpaW: "",
-      ibScore: "",
       percentGrade: "",
-      curriculum: "us_ap",
+      alevelGrades: "",
+      gcseTopCount: "",
+      india10Pct: "",
+      india11Pct: "",
+      india12Pct: "",
+      ibScore: "",
+      ibMaxScale: 45,
+      cegepRScore: "",
+      bacScore20: "",
+      abiturScore: "",
+      gaokaoScore: "",
+      gaokaoMax: 750,
+      atarScore: "",
+      score10: "",
+      swissScore6: "",
+      customScore: "",
+      customMax: "",
+      customPass: "",
+      customTopDecile: "",
+      customInverted: false,
       sat: "",
       act: "",
       testOptional: false,
@@ -182,15 +201,33 @@
       }
     }
 
-    // School Type / Curriculum
+    // School Type
     const typeLine = (text.match(/\*?\*?Type\s+of\s+School\*?\*?\s*[:\-]\s*([^\n]+)/i) || [])[1] || "";
     if (/\b(magnet|charter)\b/i.test(typeLine)) out.schoolType = "magnet";
     else if (/\b(private|independent|boarding|feeder|parochial)\b/i.test(typeLine)) out.schoolType = "private";
     else if (/\b(international)\b/i.test(typeLine)) out.schoolType = "international";
 
-    if (/\b(ib\s+diploma|ibdp|\bib\s*[:\/]?\s*[34]\d\s*\/\s*4[25])\b/i.test(text)) out.curriculum = "ib";
-    else if (/\b(cbse|icse|isc)\b/i.test(text)) out.curriculum = "cbse_isc";
-    else if (/\b(a[\s-]?levels?)\b/i.test(text)) out.curriculum = "alevel";
+    // Class Rank detection
+    const rankLine = (text.match(/\*?\*?Class\s+Rank\*?\*?\s*[:\-]\s*([^\n]+)/i) || [])[1] || "";
+    if (rankLine && !/\b(unranked|none|n\/?a|doesn'?t\s+rank|does\s+not\s+rank)\b/i.test(rankLine)) {
+      const frac = rankLine.match(/\b(\d{1,3})\s*\/\s*(\d{2,4})\b/);
+      const topPct = rankLine.match(/\btop\s*(\d{1,2}(?:\.\d)?)\s*%/i);
+      if (/\b(valedictorian|salutatorian)\b/i.test(rankLine)) {
+        out.classRankBand = "top_1";
+      } else if (frac && Number(frac[2]) > 0) {
+        const pct = (Number(frac[1]) / Number(frac[2])) * 100;
+        if (pct <= 1.5) out.classRankBand = "top_1";
+        else if (pct <= 5.5) out.classRankBand = "top_5";
+        else if (pct <= 10.5) out.classRankBand = "top_10";
+        else if (pct <= 25.5) out.classRankBand = "top_25";
+      } else if (topPct) {
+        const pct = Number(topPct[1]);
+        if (pct <= 1.5) out.classRankBand = "top_1";
+        else if (pct <= 5.5) out.classRankBand = "top_5";
+        else if (pct <= 10.5) out.classRankBand = "top_10";
+        else if (pct <= 25.5) out.classRankBand = "top_25";
+      }
+    }
 
     // Hooks (strip parenthetical prompt headers FIRST so template prompt words never false-trigger!)
     const hookMatch = text.match(/\*?\*?Hooks?\s*(?:\([^)\n]{0,120}\))?\*?\*?\s*[:\-]\s*([^\n]+)/i);
@@ -217,34 +254,97 @@
       out.fieldCode = matchFieldCode(out.majorFreeText, catalogFields);
     }
 
-    // GPA / IB / Percentage
-    const uwMatch = text.match(/(?:UW|Unweighted)[^\n\d]{0,18}([23]\.\d{1,3}|4\.0{0,3})\b/i) ||
-                    text.match(/\b([23]\.\d{1,3}|4\.0{1,3})\s*(?:\/\s*4\.0+)?\s*(?:UW|unweighted)/i) ||
-                    text.match(/\*?\*?GPA\*?\*?\s*[:\-]\s*([23]\.\d{1,2}|4\.0{0,2})\s*(?:UW|\(|\/|\n|$)/i);
-    if (uwMatch) out.gpaUw = uwMatch[1];
-
+    // Multi-Curriculum Transcript Grade Detection (supports all 14 secondary school systems)
     const wMatch = text.match(/(?:\bW\b|Weighted)[^\n\d]{0,18}([345]\.\d{1,3})\b/i) ||
                    text.match(/\b([45]\.\d{1,3})\s*(?:W|weighted)\b/i);
     if (wMatch) out.gpaW = wMatch[1];
 
-    const ibMatch = text.match(/\bIB(?:\s+Predicted|\s+Score|\s+Diploma)?\s*[:\-]?\s*([234]\d)\s*\/\s*4[25]\b/i) ||
-                    text.match(/\b([34]\d)\s*\/\s*45\s*IB\b/i);
-    if (ibMatch) {
-      out.ibScore = ibMatch[1];
-      out.curriculum = "ib";
+    const abMatch = text.match(/\bAbitur\s*[:=\-]?\s*([1-3]\.\d|4\.0)\b/i) || text.match(/\b([1-2]\.\d)\s*Abitur\b/i);
+    const bacMatch = text.match(/\b(?:French\s+Bac|Baccalaureat|Baccalauréat|Moyenne)[^\n\d]{0,18}(1\d(?:\.\d{1,2})?|20(?:\.0)?)\s*\/\s*20\b/i);
+    const atarMatch = text.match(/\bATAR\s*[:=\-]?\s*(9\d(?:\.\d{1,2})?|8\d(?:\.\d{1,2})?)\b/i) || text.match(/\b(9\d\.\d{2})\s*ATAR\b/i);
+    const alevelMatch = text.match(/\b(?:A[\s\-]?Levels?|GCE|Predicted\s+A[\s\-]?Levels?)\s*[:=\-]\s*([1-6]?\s*A\*[A\*ABCDE,\s\/]{0,24}|(?:A\*|[ABC]){3,5})\b/i) ||
+                        text.match(/\b([345]\s*A\*s?|(?:A\*){2,4}[AB]?)\s*(?:at\s+|in\s+|predicted\s+)?A[\s\-]?Levels?\b/i);
+    const ibMatch = text.match(/\bIB(?:DP|\s+Predicted|\s+Score|\s+Diploma)?\s*[:=\-]?\s*([234]\d)\s*\/\s*(45|42)\b/i) ||
+                    text.match(/\b([34]\d)\s*\/\s*(45|42)\s*IB\b/i);
+    const cegepMatch = text.match(/\b(?:R[\s\-]?Score|Cote\s+R)\s*[:=\-]?\s*([23]\d(?:\.\d{1,2})?)\b/i);
+    const gaokaoMatch = text.match(/\bGaokao[^\n\d]{0,14}([4567]\d{2})(?:\s*\/\s*(750))?\b/i);
+    const swissMatch = text.match(/\bMatura[^\n\d]{0,14}([45]\.\d{1,2}|6\.0)\b/i);
+    const uwMatch = text.match(/(?:UW|Unweighted)[^\n\d]{0,18}([23]\.\d{1,3}|4\.0{0,3})\b/i) ||
+                    text.match(/\b([23]\.\d{1,3}|4\.0{1,3})\s*(?:\/\s*4\.0+)?\s*(?:UW|unweighted)/i) ||
+                    text.match(/\*?\*?GPA\*?\*?\s*[:\-]\s*([23]\.\d{1,2}|4\.0{0,2})\s*(?:UW|\(|\/|\n|$)/i);
+    const usCustomMatch = text.match(/\b(\d{1,2}\.\d{1,2})\s*\/\s*(4\.33|4\.3|5\.0|6\.0|12\.0)\s*(?:UW|unweighted)\b/i);
+
+    if (abMatch) {
+      out.curriculum = "german_abitur";
+      out.abiturScore = abMatch[1] || abMatch[2];
+      out.apIbCount = 9;
+    } else if (bacMatch) {
+      out.curriculum = "french_bac";
+      out.bacScore20 = bacMatch[1];
+      out.apIbCount = 9;
+    } else if (atarMatch) {
+      out.curriculum = "australia_atar";
+      out.atarScore = atarMatch[1] || atarMatch[2];
+      out.apIbCount = 8;
+    } else if (alevelMatch) {
+      out.curriculum = "uk_alevel";
+      out.alevelGrades = (alevelMatch[1] || alevelMatch[2]).trim();
+      const gcseM = text.match(/\b(\d{1,2})\s*(?:x\s*)?(?:9s|9\/8s|A\*s?)\s*(?:at\s+|in\s+)?(?:I?GCSE)/i) ||
+                    text.match(/\bI?GCSEs?\s*[:=\-]\s*(\d{1,2})\s*(?:9s|A\*s)/i);
+      if (gcseM) out.gcseTopCount = gcseM[1];
+      out.apIbCount = 9;
+    } else if (/\b(CBSE|CISCE|ISC|ICSE|State\s+Board)\b/i.test(text) && !uwMatch && !ibMatch) {
+      out.curriculum = "india_board";
+      const c10 = text.match(/\b(?:10th|Class\s*10|X|ICSE)[^\d\n]{0,14}(8\d(?:\.\d)?|9\d(?:\.\d)?)\s*%/i);
+      const c11 = text.match(/\b(?:11th|Class\s*11|XI)[^\d\n]{0,14}(7\d(?:\.\d)?|8\d(?:\.\d)?|9\d(?:\.\d)?)\s*%/i);
+      const c12 = text.match(/\b(?:12th|Class\s*12|XII|ISC|Predicted)[^\d\n]{0,16}(8\d(?:\.\d)?|9\d(?:\.\d)?)\s*%/i);
+      const anyPct = text.match(/\b(8\d(?:\.\d)?|9\d(?:\.\d)?)\s*%/);
+      if (c10) out.india10Pct = c10[1];
+      if (c11) out.india11Pct = c11[1];
+      if (c12) out.india12Pct = c12[1];
+      else if (anyPct) out.india12Pct = anyPct[1];
+      out.apIbCount = 8;
+    } else if (ibMatch) {
+      out.curriculum = "ib_diploma";
+      out.ibScore = ibMatch[1] || ibMatch[3];
+      out.ibMaxScale = Number(ibMatch[2] || ibMatch[4] || 45);
+      out.apIbCount = 10;
+    } else if (cegepMatch) {
+      out.curriculum = "canada_pct";
+      out.cegepRScore = cegepMatch[1];
+      out.apIbCount = 9;
+    } else if (gaokaoMatch) {
+      out.curriculum = "china_gaokao";
+      out.gaokaoScore = gaokaoMatch[1];
+      out.gaokaoMax = 750;
+      out.apIbCount = 9;
+    } else if (swissMatch) {
+      out.curriculum = "swiss_6";
+      out.swissScore6 = swissMatch[1];
+      out.apIbCount = 9;
+    } else if (usCustomMatch) {
+      out.curriculum = "us_custom_scale";
+      out.customScore = usCustomMatch[1];
+      out.customMax = usCustomMatch[2];
+    } else if (uwMatch) {
+      out.curriculum = "us_4_0";
+      out.gpaUw = uwMatch[1];
+    } else {
+      const p100 = text.match(/\b(8\d(?:\.\d{1,2})?|9\d(?:\.\d{1,2})?|100)\s*(?:\/\s*100\b|%\s*(?:UW|unweighted|average|avg|OSSD|Ontario)?)/i);
+      const s10 = text.match(/\b([789]\.\d{1,2}|10\.0)\s*\/\s*10(?:\.0)?\b/);
+      if (p100) {
+        out.percentGrade = p100[1];
+        out.curriculum = /\b(Ontario|OSSD|Canada|Alberta|BC|British\s+Columbia)\b/i.test(text) ? "canada_pct" : "us_100";
+      } else if (s10) {
+        out.curriculum = "scale_10";
+        out.score10 = s10[1];
+      }
     }
 
-    const pctMatch = text.match(/\b(8\d(?:\.\d)?|9\d(?:\.\d)?)\s*%\s*(?:CBSE|ISC|ICSE|overall|avg|average)?/i);
-    if (pctMatch && !out.gpaUw && !out.ibScore) {
-      out.percentGrade = pctMatch[1];
-    }
-
-    // Rigor (# of APs / IB HLs)
-    const apCountMatch = text.match(/\b(\d{1,2})\s*APs?\b/i);
+    // Rigor (# of APs / Dual Enrollment) override if explicitly stated
+    const apCountMatch = text.match(/\b(\d{1,2})\s*(?:APs?|AP\s+courses)\b/i);
     if (apCountMatch) {
       out.apIbCount = Math.min(24, Number(apCountMatch[1]));
-    } else if (out.curriculum === "ib") {
-      out.apIbCount = 10;
     }
 
     // SAT / ACT / Test-Optional

@@ -376,6 +376,15 @@ textarea {
   font-size: 12px;
 }
 
+.concordance-pill-bar {
+  background: #eef6f9;
+  border: 1px solid #cbdce3;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12.2px;
+  color: #164e63;
+}
+
 .summary-banner {
   border-left: 5px solid var(--primary);
   background: #fbfdff;

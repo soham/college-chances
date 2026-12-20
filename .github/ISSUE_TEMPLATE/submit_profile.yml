@@ -19,14 +19,25 @@ body:
     id: major
     attributes:
       label: Intended Major / Field
-      placeholder: "Economics and Public Policy"
+      placeholder: "Computer Science, Economics, Mechanical Engineering, Biology..."
+    validations:
+      required: true
+  - type: dropdown
+    id: citizenship
+    attributes:
+      label: Citizenship & Residency Context
+      options:
+        - "U.S. Citizen / Permanent Resident (attending U.S. High School)"
+        - "U.S. Citizen / Permanent Resident (attending High School Abroad)"
+        - "International Non-U.S. Citizen"
     validations:
       required: true
   - type: input
     id: academics
     attributes:
-      label: Academics & Standardized Scores
-      placeholder: "UW GPA: 3.96 | SAT: 1560 | IB: 44/45"
+      label: High School Curriculum, Transcript Grades & Standardized Scores
+      description: Any high school grading system is supported (U.S. 4.0 GPA, 100-pt average, UK A-Levels, Indian CBSE/ISC, Canadian %/CEGEP, French Bac /20, German Abitur 1.0-4.0, Australian ATAR, IB /45 or /42, or custom scale).
+      placeholder: "U.S. UW GPA: 3.95 (11 APs) | SAT: 1540  or  A-Levels: A*A*A | CBSE: 95.6% | Abitur: 1.2 | IB: 43/45"
     validations:
       required: true
   - type: textarea

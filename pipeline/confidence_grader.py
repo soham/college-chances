@@ -100,17 +100,21 @@ def grade_crowdsourced_post(record: dict[str, Any]) -> dict[str, Any]:
         score = 0.12
         signals.append("Shared 'Anonymous' parent forum handle (+0.12)")
 
-    # Academic completeness
+    # Academic completeness across any high school curriculum
     sat = stats.get("sat")
     act = stats.get("act")
-    gpa = stats.get("gpa_uw")
-    ib = stats.get("ib_score")
-    if sat or act or stats.get("test_optional"):
+    gpa = stats.get("gpa_uw") if stats.get("gpa_uw") is not None else stats.get("gpa")
+    ib = stats.get("ib_score") if stats.get("ib_score") is not None else stats.get("ib")
+    has_other_cur = any(
+        stats.get(k) not in (None, "")
+        for k in ("curriculum_summary", "cur_note", "alevel_grades", "percent_grade", "bac_20", "abitur", "atar", "score_10", "custom_score")
+    )
+    if sat or act or stats.get("test_optional") or stats.get("to"):
         score += 0.10
         signals.append("Standardized test score or test-optional status disclosed (+0.10)")
-    if gpa or ib:
+    if gpa or ib or has_other_cur:
         score += 0.10
-        signals.append("Unweighted GPA or IB Diploma score disclosed (+0.10)")
+        signals.append("Secondary school transcript grade or curriculum score disclosed (+0.10)")
 
     # Activity / holistic detail
     trait_count = sum(1 for v in traits.values() if v is True or v == "Y")
@@ -136,10 +140,22 @@ def grade_crowdsourced_post(record: dict[str, Any]) -> dict[str, Any]:
             signals.append("Penalty: SAT score outside valid 10-point modern scale (-0.30)")
     if gpa is not None and (gpa < 1.5 or gpa > 4.0):
         score -= 0.25
-        signals.append("Penalty: Unweighted GPA outside 4.00 scale (-0.25)")
+        signals.append("Penalty: Unweighted 4.0-scale GPA outside valid range (-0.25)")
     if ib is not None and (ib < 20 or ib > 45):
         score -= 0.25
         signals.append("Penalty: IB score outside 45-point scale (-0.25)")
+    abitur = stats.get("abitur")
+    if abitur is not None and (float(abitur) < 0.7 or float(abitur) > 4.0):
+        score -= 0.25
+        signals.append("Penalty: German Abitur score outside 1.0-4.0 scale (-0.25)")
+    bac_20 = stats.get("bac_20")
+    if bac_20 is not None and (float(bac_20) <= 0 or float(bac_20) > 20.5):
+        score -= 0.25
+        signals.append("Penalty: French Baccalaureat score outside 20-point scale (-0.25)")
+    atar = stats.get("atar")
+    if atar is not None and (float(atar) < 30 or float(atar) > 99.95):
+        score -= 0.25
+        signals.append("Penalty: ATAR percentile outside 99.95 maximum (-0.25)")
 
     hyper_admits = [
         d for d in decisions

@@ -124,6 +124,19 @@ DOCUMENTED_JUDGMENTS: list[dict[str, str]] = [
             "Instead, they calibrate holistic profile adjustments (research, external awards, sustained responsibility, and peer similarity) weighted by each post's 0%-100% correctness confidence score, capping anonymous DC Urban Moms anecdotes at 0.28 weight."
         ),
     },
+    {
+        "id": "J6_MULTI_CURRICULUM_CONCORDANCE",
+        "title": "Nonlinear National-Distribution Concordance Across Global High School Curricula",
+        "confidence": "unscored judgment confidence: 78%-88%; reason: university international admissions readers evaluate transcripts within each national examination distribution rather than dividing raw marks linearly by maximum points",
+        "detail": (
+            "Applicants from different secondary school systems cannot be compared by linear percentage arithmetic. "
+            "A French Baccalaureat 16.5/20 (Mention Tres Bien, top ~10% nationally), British GCE A-Levels of A*AA to A*A*A, "
+            "an Indian CBSE or CISCE student with 96% in external Class 10 and Class 12 boards alongside internal Class 11 school exam deflation (82%-88%), "
+            "a German Abitur 1.1 on an inverted 1.0-4.0 scale, an Australian ATAR of 99.0+, a Quebec CEGEP R-Score of 35+, and an International Baccalaureate 43/45 or 40/42 "
+            "all sit in the top academic tier of selective U.S. university pools and map to 3.95-4.00 on our unified 4.00 academic index. "
+            "Reversing this nonlinear percentile concordance in favor of naive linear division (score / max * 4.0) would falsely penalize a French 16.5/20 student to a 3.30 GPA and misclassify reach and backup probabilities by 15 to 35 percentage points."
+        ),
+    },
 ]
 
 # Military service academies excluded from civilian recommendations by default.

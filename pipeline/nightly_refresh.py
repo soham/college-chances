@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from .confidence_grader import grade_crowdsourced_post
+from .curricula import extract_any_curriculum_from_text
 from .config import (
     ARCTIC_SHIFT_API_URL,
     CC_BASE_URL,
@@ -64,8 +65,11 @@ def _extract_stats_and_decisions_from_post(title: str, body: str) -> tuple[dict[
     gpa = float(gpa_m.group(1) or gpa_m.group(2)) if gpa_m else None
     if gpa and gpa > 4.0:
         gpa = None
-    ib_m = re.search(r"\bIB[^\n\d]{0,14}([234]\d)\s*/\s*4[25]\b|\b([34]\d)\s*/\s*45\b", blob, re.I)
+    ib_m = re.search(r"\bIB[^\n\d]{0,14}([234]\d)\s*/\s*4[25]\b|\b([34]\d)\s*/\s*4[25]\b", blob, re.I)
     ib = int(ib_m.group(1) or ib_m.group(2)) if ib_m else None
+    cur_det = extract_any_curriculum_from_text(blob) if not gpa else {"curriculum": "us_4_0", "gpa_concorded": gpa, "native_summary": None}
+    if not gpa and cur_det.get("gpa_concorded"):
+        gpa = cur_det["gpa_concorded"]
 
     decisions: list[dict[str, str]] = []
     seen: set[str] = set()
@@ -100,15 +104,22 @@ def _extract_stats_and_decisions_from_post(title: str, body: str) -> tuple[dict[
                 seen.add(school_name)
                 decisions.append({"school": school_name, "outcome": bucket})
 
+    blob_cit = re.sub(r"\bnon[\s\-]?u\.?s\.?\s*citizen\b", "INTERNATIONAL_APPLICANT", blob, flags=re.I)
+    is_intl = bool(
+        re.search(r"\binternational\b|INTERNATIONAL_APPLICANT", blob_cit, re.I)
+        and not re.search(r"\bu\.?s\.?\s*citizen\b", blob_cit, re.I)
+    )
     stats = {
         "sat": sat,
         "act": act,
         "gpa": gpa,
         "ib": ib,
+        "cur": cur_det.get("curriculum"),
+        "cur_note": cur_det.get("native_summary"),
         "to": bool(not sat and not act and re.search(r"test[\s-]optional", blob, re.I)),
         "rnd": "ED" if re.search(r"\bED[12I0]?\b", blob) else ("EA" if re.search(r"\b(?:EA|REA|SCEA)\b", blob) else "RD"),
         "hooks": [],
-        "intl": bool(ib or re.search(r"\binternational\b", blob, re.I)),
+        "intl": is_intl,
         "aid": bool(re.search(r"\bneed(?:s|ing)?\s+(?:full\s+)?aid\b|\bfgli\b", blob, re.I)),
     }
     return stats, decisions

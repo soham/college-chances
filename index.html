@@ -40,9 +40,12 @@
           </div>
           <div class="preset-btns">
             <button type="button" class="btn btn-secondary btn-sm" id="btnTogglePaste">Paste r/collegeresults Post</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-preset="ib_econ_policy">Sample: U.S. Abroad IB 44 / 1580 (Public Policy)</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-preset="stem_cs">Sample: Public HS 1550 / 3.96 (Computer Science)</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-preset="to_polisci">Sample: Test-Optional 3.92 (Political Science)</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="us_public_cs">Sample: U.S. 4.0 GPA + AP (Computer Science)</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="us_to_polisci">Sample: U.S. Test-Optional (Political Science)</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="uk_alevel_econ">Sample: GCE A-Levels A*A*A (Economics)</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="india_cbse_eng">Sample: Indian CBSE 96% (Engineering)</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="euro_abitur_policy">Sample: German Abitur 1.1 (Public Policy)</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="ib_biomed">Sample: IB Diploma 43/45 (Biology)</button>
           </div>
         </div>
         <div id="pasteBoxWrap" class="paste-wrap hidden">
@@ -120,46 +123,180 @@
           </fieldset>
 
           <fieldset class="form-section">
-            <legend>Academics &amp; Standardized Testing</legend>
-            <div class="grid-3">
+            <legend>Academics, High School Curriculum &amp; Testing</legend>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label for="curriculumSelect" class="field-label">High School Curriculum / Grading Scale</label>
+              <select id="curriculumSelect">
+                <optgroup label="United States Grading Systems">
+                  <option value="us_4_0" selected>U.S. Standard 4.0 Unweighted GPA (AP / Honors / Dual Enrollment)</option>
+                  <option value="us_100">U.S. 100-Point Numeric Average (0-100 Transcript)</option>
+                  <option value="us_custom_scale">U.S. Non-4.0 Unweighted Scale (4.33 / 5.0 / 6.0 / 12.0)</option>
+                </optgroup>
+                <optgroup label="Global &amp; Custom Secondary Curricula">
+                  <option value="uk_alevel">British / Cambridge / Singapore GCE A-Levels (&amp; IGCSE / GCSE)</option>
+                  <option value="india_board">Indian Boards: CBSE, CISCE (ISC / ICSE), &amp; State Boards</option>
+                  <option value="canada_pct">Canadian Provincial Diploma (Ontario OSSD, BC, Alberta, Quebec CEGEP)</option>
+                  <option value="ib_diploma">International Baccalaureate Diploma Programme (IBDP /45 or /42)</option>
+                  <option value="french_bac">French Baccalaureat General / BFI / OIB (/20 Scale)</option>
+                  <option value="german_abitur">German Abitur (1.0 to 4.0 Inverted Scale, 1.0 Highest)</option>
+                  <option value="china_gaokao">Chinese National High School &amp; Gaokao Curriculum (% or /750)</option>
+                  <option value="australia_atar">Australian ATAR / State Certificate (HSC, VCE, QCE) &amp; NZ NCEA</option>
+                  <option value="scale_10">10-Point National Scale (Latin America, Spain, Italy, Eastern Europe, Vietnam)</option>
+                  <option value="swiss_6">Swiss Matura / 6-Point Scale (1.0 to 6.0, 6.0 Highest, 4.0 Pass)</option>
+                  <option value="custom_any">Any Other High School Curriculum / Custom Grading Scale</option>
+                </optgroup>
+              </select>
+              <div id="curriculumHintText" class="micro-note">Standard 4.00 unweighted scale used by most U.S. public, magnet, and independent high schools.</div>
+            </div>
+
+            <!-- Dynamic curriculum-specific native inputs -->
+            <div id="curFields_us_4_0" class="cur-field-group grid-2">
               <div>
-                <label for="curriculumSelect" class="field-label">Grading System</label>
-                <select id="curriculumSelect">
-                  <option value="us_ap">U.S. 4.0 GPA / AP</option>
-                  <option value="ib">International Baccalaureate (/45)</option>
-                  <option value="cbse_isc">Indian CBSE / ISC (%)</option>
-                  <option value="alevel">UK A-Levels / 100-pt (%)</option>
-                </select>
-              </div>
-              <div>
-                <label for="gpaUwInput" class="field-label">Unweighted GPA (4.0)</label>
+                <label for="gpaUwInput" class="field-label">Unweighted GPA (4.00 Scale)</label>
                 <input type="number" id="gpaUwInput" min="1.5" max="4.0" step="0.01" placeholder="e.g., 3.95" />
               </div>
               <div>
-                <label for="ibScoreInput" class="field-label">IB Diploma (/45)</label>
-                <input type="number" id="ibScoreInput" min="24" max="45" step="1" placeholder="e.g., 44" />
+                <label for="gpaWInput" class="field-label">Weighted GPA (optional)</label>
+                <input type="number" id="gpaWInput" min="2.0" max="6.5" step="0.01" placeholder="e.g., 4.48" />
               </div>
             </div>
 
-            <div class="grid-3">
+            <div id="curFields_pct" class="cur-field-group hidden">
+              <div class="grid-2">
+                <div>
+                  <label for="percentGradeInput" id="percentGradeLabel" class="field-label">Cumulative Unweighted Average (%)</label>
+                  <input type="number" id="percentGradeInput" min="40" max="100" step="0.1" placeholder="e.g., 95.5" />
+                </div>
+                <div id="cegepWrap" class="hidden">
+                  <label for="cegepRScoreInput" class="field-label">Or Quebec CEGEP R-Score (opt.)</label>
+                  <input type="number" id="cegepRScoreInput" min="15" max="40" step="0.1" placeholder="e.g., 34.8" />
+                </div>
+                <div id="gaokaoWrap" class="hidden">
+                  <label for="gaokaoScoreInput" class="field-label">Or Gaokao Score (/750, opt.)</label>
+                  <input type="number" id="gaokaoScoreInput" min="300" max="750" step="1" placeholder="e.g., 668" />
+                </div>
+              </div>
+            </div>
+
+            <div id="curFields_uk_alevel" class="cur-field-group grid-2 hidden">
               <div>
-                <label for="percentGradeInput" class="field-label">Or Exam % (if no GPA)</label>
-                <input type="number" id="percentGradeInput" min="50" max="100" step="0.1" placeholder="e.g., 95.5" />
+                <label for="alevelGradesInput" class="field-label">A-Level Predicted or Final Grades</label>
+                <input type="text" id="alevelGradesInput" placeholder="e.g., A*A*A, A*AA, AAA, 4 A*s" />
               </div>
               <div>
-                <label for="gpaWInput" class="field-label">Weighted GPA (opt.)</label>
-                <input type="number" id="gpaWInput" min="2.0" max="6.0" step="0.01" placeholder="e.g., 4.45" />
+                <label for="gcseTopCountInput" class="field-label">GCSE / IGCSE 9/8/A* Count (opt.)</label>
+                <input type="number" id="gcseTopCountInput" min="0" max="14" step="1" placeholder="e.g., 9" />
+              </div>
+            </div>
+
+            <div id="curFields_india_board" class="cur-field-group grid-3 hidden">
+              <div>
+                <label for="india10Input" class="field-label">Class 10 Board (%)</label>
+                <input type="number" id="india10Input" min="45" max="100" step="0.1" placeholder="e.g., 96.4" />
               </div>
               <div>
-                <label for="apIbCountInput" class="field-label"># AP / IB HL / DE</label>
+                <label for="india11Input" class="field-label">Class 11 Final (%)</label>
+                <input type="number" id="india11Input" min="45" max="100" step="0.1" placeholder="e.g., 86.0" />
+              </div>
+              <div>
+                <label for="india12Input" class="field-label">Class 12 Pred/Final (%)</label>
+                <input type="number" id="india12Input" min="45" max="100" step="0.1" placeholder="e.g., 96.8" />
+              </div>
+            </div>
+
+            <div id="curFields_ib_diploma" class="cur-field-group grid-2 hidden">
+              <div>
+                <label for="ibScoreInput" class="field-label">IB Predicted or Final Score</label>
+                <input type="number" id="ibScoreInput" min="20" max="45" step="1" placeholder="e.g., 43" />
+              </div>
+              <div>
+                <label for="ibMaxScaleSelect" class="field-label">IB Reporting Scale</label>
+                <select id="ibMaxScaleSelect">
+                  <option value="45" selected>Out of 45 (Includes TOK / EE Core)</option>
+                  <option value="42">Out of 42 (6 Subjects Only)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="curFields_french_bac" class="cur-field-group hidden" style="margin-bottom:10px;">
+              <label for="bacScore20Input" class="field-label">French Baccalaureat Average (/20 Scale)</label>
+              <input type="number" id="bacScore20Input" min="8" max="20" step="0.1" placeholder="e.g., 16.8" />
+            </div>
+
+            <div id="curFields_german_abitur" class="cur-field-group hidden" style="margin-bottom:10px;">
+              <label for="abiturScoreInput" class="field-label">German Abitur Average (1.0 Best to 4.0 Pass)</label>
+              <input type="number" id="abiturScoreInput" min="0.7" max="4.0" step="0.1" placeholder="e.g., 1.1" />
+            </div>
+
+            <div id="curFields_australia_atar" class="cur-field-group hidden" style="margin-bottom:10px;">
+              <label for="atarScoreInput" class="field-label">Australian ATAR Percentile (0.00 to 99.95)</label>
+              <input type="number" id="atarScoreInput" min="50" max="99.95" step="0.05" placeholder="e.g., 99.25" />
+            </div>
+
+            <div id="curFields_scale_10" class="cur-field-group hidden" style="margin-bottom:10px;">
+              <label for="score10Input" class="field-label">Cumulative Transcript Score (/10.0 Scale)</label>
+              <input type="number" id="score10Input" min="5.0" max="10.0" step="0.05" placeholder="e.g., 9.6" />
+            </div>
+
+            <div id="curFields_swiss_6" class="cur-field-group hidden" style="margin-bottom:10px;">
+              <label for="swissScore6Input" class="field-label">Swiss Federal Matura Average (1.0 to 6.0, 6.0 Best)</label>
+              <input type="number" id="swissScore6Input" min="3.0" max="6.0" step="0.05" placeholder="e.g., 5.55" />
+            </div>
+
+            <div id="curFields_custom" class="cur-field-group hidden">
+              <div class="grid-2">
+                <div>
+                  <label for="customScoreInput" class="field-label">Your Transcript Average</label>
+                  <input type="number" id="customScoreInput" step="0.01" placeholder="e.g., 4.85 or 18.2" />
+                </div>
+                <div>
+                  <label for="customMaxInput" id="customMaxLabel" class="field-label">Scale Maximum Score</label>
+                  <input type="number" id="customMaxInput" step="0.01" placeholder="e.g., 5.0 or 20.0" />
+                </div>
+              </div>
+              <div id="customAdvancedWrap" class="hidden">
+                <div class="grid-2">
+                  <div>
+                    <label for="customPassInput" class="field-label">Minimum Passing Mark (opt.)</label>
+                    <input type="number" id="customPassInput" step="0.01" placeholder="e.g., 10.0 or 4.0" />
+                  </div>
+                  <div>
+                    <label for="customTopDecileInput" class="field-label">Top-10% / Honors Cutoff (opt.)</label>
+                    <input type="number" id="customTopDecileInput" step="0.01" placeholder="e.g., 16.0 or 1.4" />
+                  </div>
+                </div>
+                <label class="checkbox-row" style="margin-bottom:8px;">
+                  <input type="checkbox" id="customInvertedCheck" />
+                  <span>Inverted grading scale (lower number is better, such as 1.0 highest and 5.0 passing)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label for="apIbCountInput" id="rigorCountLabel" class="field-label"># of AP, Dual-Enrollment, or Post-AP Courses</label>
                 <input type="number" id="apIbCountInput" min="0" max="25" step="1" value="8" />
               </div>
+              <div id="classRankWrap">
+                <label for="classRankSelect" class="field-label">High School Class Rank (if reported)</label>
+                <select id="classRankSelect">
+                  <option value="unranked" selected>School Does Not Rank / Unreported</option>
+                  <option value="top_1">Top 1% / Valedictorian / Salutatorian</option>
+                  <option value="top_5">Top 5% (Texas Statutory Auto-Admit Band)</option>
+                  <option value="top_10">Top 10%</option>
+                  <option value="top_25">Top 25%</option>
+                </select>
+              </div>
             </div>
 
-            <div class="grid-3">
+            <div id="liveConcordanceBox" class="concordance-pill-bar">
+              Unified Academic Index: <strong id="liveConcordanceText">3.96 / 4.00</strong>
+            </div>
+
+            <div class="grid-3" style="margin-top:10px;">
               <div>
                 <label for="satInput" class="field-label">SAT Total (400-1600)</label>
-                <input type="number" id="satInput" min="400" max="1600" step="10" placeholder="e.g., 1560" />
+                <input type="number" id="satInput" min="400" max="1600" step="10" placeholder="e.g., 1550" />
               </div>
               <div>
                 <label for="actInput" class="field-label">ACT Composite (1-36)</label>
@@ -319,18 +456,48 @@
             </div>
           </div>
 
+          <div class="grid-2">
+            <div>
+              <label for="subCurriculumSelect" class="field-label">High School Curriculum / Grading System</label>
+              <select id="subCurriculumSelect">
+                <option value="us_4_0" selected>U.S. Standard 4.0 Unweighted GPA</option>
+                <option value="us_100">U.S. 100-Point Numeric Average</option>
+                <option value="us_custom_scale">U.S. Non-4.0 Scale (4.33 / 5.0 / 6.0 / 12.0)</option>
+                <option value="uk_alevel">GCE A-Levels (&amp; IGCSE / GCSE)</option>
+                <option value="india_board">Indian CBSE / CISCE (ISC / ICSE) / State Board</option>
+                <option value="canada_pct">Canadian Provincial % / Quebec CEGEP R-Score</option>
+                <option value="ib_diploma">International Baccalaureate (IBDP /45 or /42)</option>
+                <option value="french_bac">French Baccalaureat (/20)</option>
+                <option value="german_abitur">German Abitur (1.0-4.0 Inverted)</option>
+                <option value="china_gaokao">Chinese High School % / Gaokao (/750)</option>
+                <option value="australia_atar">Australian ATAR (0.00-99.95)</option>
+                <option value="scale_10">10-Point National Scale (/10)</option>
+                <option value="swiss_6">Swiss Matura (1.0-6.0)</option>
+                <option value="custom_any">Other / Custom Grading Scale</option>
+              </select>
+            </div>
+            <div>
+              <label for="subCitizenshipSelect" class="field-label">Citizenship &amp; Residency</label>
+              <select id="subCitizenshipSelect">
+                <option value="us_domestic" selected>U.S. Citizen / Permanent Resident (in U.S.)</option>
+                <option value="us_abroad">U.S. Citizen Studying Abroad</option>
+                <option value="international">International Non-U.S. Citizen</option>
+              </select>
+            </div>
+          </div>
+
           <div class="grid-3">
             <div>
-              <label for="subGpaInput" class="field-label">Unweighted GPA (4.0)</label>
-              <input type="number" id="subGpaInput" min="1.5" max="4.0" step="0.01" placeholder="e.g., 3.96" />
+              <label for="subNativeGradeInput" id="subNativeGradeLabel" class="field-label">Transcript Score (4.00 Scale)</label>
+              <input type="text" id="subNativeGradeInput" placeholder="e.g., 3.96" />
             </div>
             <div>
-              <label for="subSatInput" class="field-label">SAT (or blank if TO)</label>
-              <input type="number" id="subSatInput" min="400" max="1600" step="10" placeholder="e.g., 1560" />
+              <label for="subSatInput" class="field-label">SAT Total (blank if TO)</label>
+              <input type="number" id="subSatInput" min="400" max="1600" step="10" placeholder="e.g., 1550" />
             </div>
             <div>
-              <label for="subIbInput" class="field-label">IB Score (/45, opt.)</label>
-              <input type="number" id="subIbInput" min="24" max="45" step="1" placeholder="e.g., 43" />
+              <label for="subActInput" class="field-label">ACT Composite (opt.)</label>
+              <input type="number" id="subActInput" min="1" max="36" step="1" placeholder="e.g., 35" />
             </div>
           </div>
 

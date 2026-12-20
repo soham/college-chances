@@ -25,6 +25,7 @@ from typing import Any
 
 from .confidence_grader import grade_crowdsourced_post, grade_uploaded_proof
 from .config import DATA_DIR, HTTP_TIMEOUT_SECONDS, HTTP_USER_AGENT, LOG_LEVEL
+from .curricula import extract_any_curriculum_from_text
 
 logging.basicConfig(level=LOG_LEVEL, format="%(levelname)s: %(message)s")
 LOGGER = logging.getLogger("process_issue_submission")
@@ -93,20 +94,31 @@ def process_submission_event(event_payload: dict[str, Any], comment_out: Path) -
 
     cohort = get_sec("cohort", "class") or "Recent Cycle"
     major = get_sec("major", "field") or "Undecided"
-    acad = get_sec("academic", "gpa", "sat")
+    citizenship_sec = get_sec("citizenship", "residency", "location")
+    acad = get_sec("academic", "gpa", "sat", "curriculum", "transcript")
     accepted_raw = get_sec("accepted")
     waitlisted_raw = get_sec("waitlisted", "deferred")
     rejected_raw = get_sec("rejected", "denied")
     activities_raw = get_sec("activities", "awards")
     proof_sec = get_sec("proof", "upload", "verification")
 
-    gpa_m = re.search(r"([23]\.\d{1,2}|4\.0{0,2})", acad)
+    gpa_m = re.search(r"(?:UW\s*GPA|GPA|4\.0\s*equiv)[^\d\n]{0,12}([23]\.\d{1,2}|4\.0{0,2})\b", acad, re.I) or re.search(r"\b([23]\.\d{2}|4\.00)\b", acad)
     sat_m = re.search(r"\b(1[0-5]\d0|1600)\b", acad)
-    ib_m = re.search(r"\b([234]\d)\s*(?:/\s*45)?\b", acad) if "ib" in acad.lower() else None
+    act_m = re.search(r"\bACT\s*[:=\-]?\s*(2\d|3[0-6])\b", acad, re.I)
+    ib_m = re.search(r"\b([234]\d)\s*/\s*(?:45|42)\b", acad) if "ib" in acad.lower() else None
 
-    gpa = float(gpa_m.group(1)) if gpa_m and float(gpa_m.group(1)) <= 4.0 else None
+    cur_det = extract_any_curriculum_from_text(acad)
+    gpa = float(gpa_m.group(1)) if gpa_m and float(gpa_m.group(1)) <= 4.0 else cur_det.get("gpa_concorded")
     sat = int(sat_m.group(1)) if sat_m else None
+    act = int(act_m.group(1)) if act_m else None
     ib = int(ib_m.group(1)) if ib_m and 24 <= int(ib_m.group(1)) <= 45 else None
+    cur_id = cur_det.get("curriculum") or ("ib_diploma" if ib else "us_4_0")
+    cur_note = cur_det.get("native_summary") or acad.strip()[:100]
+    cit_clean = re.sub(r"\bnon[\s\-]?u\.?s\.?\s*citizen\b", "INTERNATIONAL_APPLICANT", f"{citizenship_sec} {acad}", flags=re.I)
+    is_intl = bool(
+        re.search(r"\binternational\b|INTERNATIONAL_APPLICANT", cit_clean, re.I)
+        and not re.search(r"\bu\.?s\.?\s*citizen\b|\bpermanent\s+resident\b", cit_clean, re.I)
+    )
 
     decisions = (
         _parse_school_csv(accepted_raw, "accepted")
@@ -143,7 +155,7 @@ def process_submission_event(event_payload: dict[str, Any], comment_out: Path) -
     else:
         fallback = grade_crowdsourced_post({
             "source": "collegeconfidential",
-            "stats": {"sat": sat, "gpa_uw": gpa, "ib_score": ib},
+            "stats": {"sat": sat, "act": act, "gpa_uw": gpa, "ib_score": ib, "curriculum_summary": cur_note},
             "has_activities": len(activities_raw) > 40,
             "decisions": decisions,
             "excerpt": activities_raw,
@@ -174,13 +186,15 @@ def process_submission_event(event_payload: dict[str, Any], comment_out: Path) -
             "major": major[:70],
             "stats": {
                 "sat": sat,
-                "act": None,
+                "act": act,
                 "gpa": gpa,
                 "ib": ib,
-                "to": sat is None,
+                "cur": cur_id,
+                "cur_note": cur_note,
+                "to": sat is None and act is None,
                 "rnd": "ED/RD",
                 "hooks": [],
-                "intl": ib is not None,
+                "intl": is_intl,
                 "aid": False,
             },
             "traits": ["personal_ownership"] if len(clean_act) > 30 else [],
@@ -206,7 +220,7 @@ def process_submission_event(event_payload: dict[str, Any], comment_out: Path) -
     comment_md = (
         f"### Automated Forensic Proof & Profile Audit\n\n"
         f"- **Outcome:** {verdict_line}\n"
-        f"- **Parsed Academics:** GPA `{gpa}` | SAT `{sat}` | IB `{ib}` | Decisions `{len(decisions)}`\n"
+        f"- **Parsed Academics:** Curriculum `{cur_id}` (`{cur_note}`) | 4.0-Index `{gpa}` | SAT `{sat}` | ACT `{act}` | Decisions `{len(decisions)}`\n"
         f"- **Proof SHA-256:** `{sha256 or 'none'}`\n\n"
         f"#### Forensic Signals\n{sig_bullets}{pii_note}\n"
     )
