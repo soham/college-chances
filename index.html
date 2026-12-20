@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Field-Specific College Chances &amp; Verifiable Backups</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <div class="eyebrow">DATA-BACKED UNDERGRADUATE ADMISSIONS ENGINE</div>
+        <h1>Top 20 Field Chances &amp; Verifiable Backups</h1>
+        <p class="subtitle">
+          Anchored in U.S. Department of Education College Scorecard filings, Common Data Sets, U.S. News 2027 peer reputation, OpenAlex research citations, and confidence-graded student and parent outcomes refreshed nightly.
+        </p>
+      </div>
+      <div class="meta-pill-box" id="datasetMetaBox">
+        <div class="meta-stat"><span id="metaFieldCount">330</span> undergraduate fields</div>
+        <div class="meta-stat"><span id="metaSchoolCount">1,232</span> U.S. colleges</div>
+        <div class="meta-stat"><span id="metaPeerCount">3,892</span> graded outcome posts</div>
+        <div class="meta-updated" id="metaUpdatedText">Loading latest nightly snapshot...</div>
+      </div>
+    </div>
+    <nav class="container nav-tabs" aria-label="Primary sections">
+      <button type="button" class="tab-btn active" data-tab="evaluator">1. Evaluate Profile &amp; Field Chances</button>
+      <button type="button" class="tab-btn" data-tab="submit">2. Submit Results &amp; Upload Proof</button>
+      <button type="button" class="tab-btn" data-tab="methodology">3. Verification Tiers &amp; Judgments</button>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- TAB 1: EVALUATOR -->
+    <section id="tab-evaluator" class="tab-panel active">
+      <div class="quick-bar card">
+        <div class="quick-bar-top">
+          <div>
+            <strong>Fast Input:</strong> Paste a raw <code>r/collegeresults</code> post or load a sample applicant to test how field rankings and backups shift.
+          </div>
+          <div class="preset-btns">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnTogglePaste">Paste r/collegeresults Post</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="ib_econ_policy">Sample: U.S. Abroad IB 44 / 1580 (Public Policy)</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="stem_cs">Sample: Public HS 1550 / 3.96 (Computer Science)</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="to_polisci">Sample: Test-Optional 3.92 (Political Science)</button>
+          </div>
+        </div>
+        <div id="pasteBoxWrap" class="paste-wrap hidden">
+          <label for="rawRedditInput" class="field-label">Paste full <code>r/collegeresults</code> text (Demographics, Academics, Extracurriculars, Awards):</label>
+          <textarea id="rawRedditInput" rows="7" placeholder="**Demographics**&#10;* Gender: ...&#10;* Residence: ...&#10;* Hooks: None&#10;**Intended Major(s)**: Economics and Public Policy&#10;**Academics**&#10;* GPA (UW/W): 3.96 UW&#10;* SAT I: 1560&#10;**Extracurriculars**&#10;1. ..."></textarea>
+          <div class="paste-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btnRunParse">Parse into Structured Form &amp; Calculate</button>
+            <span id="parseStatusMsg" class="muted-note"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- LEFT FORM -->
+        <aside class="profile-form card" id="profileFormCard">
+          <h2>Applicant Profile (<code>r/collegeresults</code> Format)</h2>
+
+          <div class="form-group">
+            <label for="fieldSearchInput" class="field-label">Intended Field of Study (All 330 Federal Fields)</label>
+            <input type="text" id="fieldSearchInput" placeholder="Filter 330 fields (e.g., Economics, Computer Science, Neuroscience, Architecture)..." />
+            <select id="fieldSelect" size="6" aria-label="Select undergraduate field"></select>
+            <div id="selectedFieldNote" class="micro-note"></div>
+          </div>
+
+          <fieldset class="form-section">
+            <legend>Demographics, Residency &amp; Round</legend>
+            <div class="grid-2">
+              <div>
+                <label for="citizenshipSelect" class="field-label">Citizenship &amp; Location</label>
+                <select id="citizenshipSelect">
+                  <option value="us_domestic">U.S. Citizen / Permanent Resident (in U.S.)</option>
+                  <option value="us_abroad">U.S. Citizen Studying Abroad (Domestic Need-Blind, Out-of-State Public)</option>
+                  <option value="international">International Non-U.S. Citizen</option>
+                </select>
+              </div>
+              <div>
+                <label for="homeStateInput" class="field-label">U.S. Domicile State (2-letter)</label>
+                <input type="text" id="homeStateInput" maxlength="2" placeholder="e.g., VA, CA, TX (blank if abroad)" />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div>
+                <label for="genderSelect" class="field-label">Gender</label>
+                <select id="genderSelect">
+                  <option value="unspecified">Unspecified</option>
+                  <option value="female">Female</option>
+                  <option value="male">Male</option>
+                  <option value="nonbinary">Non-binary</option>
+                </select>
+              </div>
+              <div>
+                <label for="schoolTypeSelect" class="field-label">High School Type</label>
+                <select id="schoolTypeSelect">
+                  <option value="public">Public High School</option>
+                  <option value="private">Private / Independent</option>
+                  <option value="magnet">Magnet / Charter</option>
+                  <option value="international">International School</option>
+                </select>
+              </div>
+              <div>
+                <label for="roundSelect" class="field-label">Application Round</label>
+                <select id="roundSelect">
+                  <option value="RD">Regular Decision (RD)</option>
+                  <option value="EA">Early Action / REA / SCEA</option>
+                  <option value="ED">Binding Early Decision (ED / SSEN)</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="needsAidCheck" />
+              <span>Applying for institutional need-based financial aid (crucial for international need-aware schools)</span>
+            </label>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend>Academics &amp; Standardized Testing</legend>
+            <div class="grid-3">
+              <div>
+                <label for="curriculumSelect" class="field-label">Grading System</label>
+                <select id="curriculumSelect">
+                  <option value="us_ap">U.S. 4.0 GPA / AP</option>
+                  <option value="ib">International Baccalaureate (/45)</option>
+                  <option value="cbse_isc">Indian CBSE / ISC (%)</option>
+                  <option value="alevel">UK A-Levels / 100-pt (%)</option>
+                </select>
+              </div>
+              <div>
+                <label for="gpaUwInput" class="field-label">Unweighted GPA (4.0)</label>
+                <input type="number" id="gpaUwInput" min="1.5" max="4.0" step="0.01" placeholder="e.g., 3.95" />
+              </div>
+              <div>
+                <label for="ibScoreInput" class="field-label">IB Diploma (/45)</label>
+                <input type="number" id="ibScoreInput" min="24" max="45" step="1" placeholder="e.g., 44" />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div>
+                <label for="percentGradeInput" class="field-label">Or Exam % (if no GPA)</label>
+                <input type="number" id="percentGradeInput" min="50" max="100" step="0.1" placeholder="e.g., 95.5" />
+              </div>
+              <div>
+                <label for="gpaWInput" class="field-label">Weighted GPA (opt.)</label>
+                <input type="number" id="gpaWInput" min="2.0" max="6.0" step="0.01" placeholder="e.g., 4.45" />
+              </div>
+              <div>
+                <label for="apIbCountInput" class="field-label"># AP / IB HL / DE</label>
+                <input type="number" id="apIbCountInput" min="0" max="25" step="1" value="8" />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div>
+                <label for="satInput" class="field-label">SAT Total (400-1600)</label>
+                <input type="number" id="satInput" min="400" max="1600" step="10" placeholder="e.g., 1560" />
+              </div>
+              <div>
+                <label for="actInput" class="field-label">ACT Composite (1-36)</label>
+                <input type="number" id="actInput" min="1" max="36" step="1" placeholder="e.g., 35" />
+              </div>
+              <div class="checkbox-align">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="testOptionalCheck" />
+                  <span>Test-Optional</span>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend>Hooks &amp; Institutional Priorities</legend>
+            <div class="hooks-grid">
+              <label class="checkbox-row"><input type="checkbox" id="hookFirstGen" /><span>First-Generation College</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="hookLegacy" /><span>Alumni Legacy</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="hookAthlete" /><span>Recruited Varsity Athlete</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="hookQuestbridge" /><span>QuestBridge Finalist</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="hookFaculty" /><span>Faculty / Staff Child</span></label>
+            </div>
+            <div id="legacySchoolWrap" class="hidden">
+              <label for="legacySchoolInput" class="field-label">Legacy University Name (optional, restricts legacy boost to that school)</label>
+              <input type="text" id="legacySchoolInput" placeholder="e.g., University of Pennsylvania" />
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend>Awards &amp; Extracurricular Activities (Up to 10)</legend>
+            <div>
+              <label for="awardTierSelect" class="field-label">Highest Selective Distinction / Award Tier</label>
+              <select id="awardTierSelect">
+                <option value="none">None / School Honor Roll Only</option>
+                <option value="school_local">School or Local Award</option>
+                <option value="state_regional">State / Regional Championship, All-State, or AIME Qualifier</option>
+                <option value="national">National Distinction (USAMO/USACO Gold+, National Team/TOC, National Merit)</option>
+                <option value="international">International Olympiad Medalist, ISEF Grand/1st, or Regeneron STS Finalist</option>
+              </select>
+            </div>
+
+            <div class="trait-checks">
+              <div class="field-label">Empirically Calibrated Holistic Signals (auto-detected from activities or toggleable):</div>
+              <label class="checkbox-row"><input type="checkbox" id="traitOwnership" checked /><span>Personal ownership of a concrete deliverable, team build, or organization</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="traitMultiYear" checked /><span>Multi-year commitment (2+ school years documented)</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="traitResponsibility" /><span>Ongoing responsibility to others (paid job, family duty, or regular coaching/tutoring)</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="traitCoherence" checked /><span>2+ substantive activities connected to your intended field</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="traitResearch" /><span>Formal or independent research with explicit method, codebase, or paper/brief</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="traitAdoption" /><span>Outside organization, agency, or community piloted or used your work</span></label>
+            </div>
+
+            <details class="activities-accordion">
+              <summary>Edit Individual Common App / <code>r/collegeresults</code> Activities (<span id="actCountBadge">0</span>/10)</summary>
+              <div id="activitiesList" class="activities-list"></div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAddActivity">+ Add Activity Slot</button>
+            </details>
+          </fieldset>
+        </aside>
+
+        <!-- RIGHT RESULTS -->
+        <div class="results-column">
+          <div class="card summary-banner" id="summaryBanner">
+            <h2 id="summaryHeadline">Calculating your field rankings and calibrated chances...</h2>
+            <p id="summaryBody" class="summary-prose"></p>
+            <div class="blindspot-box" id="summaryBlindspots"></div>
+          </div>
+
+          <!-- TOP 20 IN FIELD -->
+          <div class="card">
+            <div class="section-header-row">
+              <div>
+                <h2 id="top20Title">Top 20 Programs in Your Field</h2>
+                <p class="muted-note">
+                  Ranked by verified field research citations (OpenAlex + IPEDS PhD intensity + U.S. News 2027 peer score) and undergraduate selectivity. Click any school for full factor math, Common Data Set notes, and graded similar peers.
+                </p>
+              </div>
+              <div class="sort-toggle">
+                <button type="button" class="btn btn-sm active" id="sortTop20ByChance">Sort by Best Chance</button>
+                <button type="button" class="btn btn-sm" id="sortTop20ByRank">Sort by Field Rank (#1-#20)</button>
+              </div>
+            </div>
+            <div id="top20Container" class="school-cards-list"></div>
+          </div>
+
+          <!-- REALISTIC BACKUPS -->
+          <div class="card">
+            <div class="section-header-row">
+              <div>
+                <h2>Qualified Realistic Backups in Your Field (Top 21-90 Pool)</h2>
+                <p class="muted-note">
+                  Every school below passes Judgment J2: at least an 18% major-adjusted and residency-adjusted baseline admit rate, at least a 52% point estimate for your profile, and a lower-bound 80% interval of at least 38%.
+                </p>
+              </div>
+            </div>
+            <div id="backupsContainer" class="school-cards-list"></div>
+          </div>
+
+          <!-- TARGET BRIDGES & TRAP DISQUALIFICATIONS -->
+          <div class="grid-2-equal">
+            <div class="card">
+              <h3>Target / Match Bridges (#21-#60)</h3>
+              <p class="muted-note">Strong field programs outside the Top 20 sitting between 22% and 51% for your profile (solid targets, though too selective to treat as true backups).</p>
+              <div id="targetsContainer" class="compact-school-list"></div>
+            </div>
+            <div class="card">
+              <h3>Disqualified "Trap Backups" &amp; Exclusions Audit</h3>
+              <p class="muted-note">Programs whose campus-wide admit rate looks safe on paper yet were explicitly disqualified as backups due to restricted direct-admit major caps, out-of-state quotas, or cohort exclusions.</p>
+              <div id="trapsContainer" class="compact-school-list"></div>
+            </div>
+          </div>
+
+          <!-- CONFIDENCE-GRADED SIMILAR PEERS -->
+          <div class="card">
+            <div class="section-header-row">
+              <div>
+                <h2>Closest Confidence-Graded Peer Outcomes</h2>
+                <p class="muted-note">
+                  Matched from 3,892 graded posts across <code>r/collegeresults</code>, <code>r/IntlToUSA</code>, College Confidential, DC Urban Moms, and proof-backed submissions. Weighted by each post's forensic correctness score.
+                </p>
+              </div>
+              <div>
+                <select id="peerSourceFilter" aria-label="Filter peer outcomes by source">
+                  <option value="all">All Sources (Weighted)</option>
+                  <option value="tier_2">Proof-Backed Community (Tier 2A/2B)</option>
+                  <option value="reddit">Reddit r/collegeresults &amp; r/IntlToUSA (Tier 3A)</option>
+                  <option value="collegeconfidential">College Confidential (Tier 3B)</option>
+                  <option value="dcurbanmom">DC Urban Moms Forum 47 (Tier 3C)</option>
+                </select>
+              </div>
+            </div>
+            <div id="peersContainer" class="peers-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SUBMIT RESULTS & UPLOAD PROOF -->
+    <section id="tab-submit" class="tab-panel hidden">
+      <div class="workspace-grid">
+        <div class="card">
+          <h2>Contribute Admissions Results &amp; Upload Verification Proof</h2>
+          <p class="muted-note">
+            Every submitted record is forensically graded for authenticity before entering future calculations. High-authenticity proof uploads receive up to <strong>0.90 calibration weight (Tier 2A)</strong>, while unverified or edited images are downweighted or quarantined.
+          </p>
+
+          <div class="form-group">
+            <label for="subMajorInput" class="field-label">Intended Major &amp; Graduating High School Class</label>
+            <div class="grid-2">
+              <input type="text" id="subMajorInput" placeholder="e.g., Economics &amp; Public Policy" />
+              <select id="subCohortSelect">
+                <option value="Class of 2031 (Fall 2027)">Applying for Fall 2027 (Class of 2031)</option>
+                <option value="Class of 2030 (Fall 2026)" selected>Entered Fall 2026 (Class of 2030)</option>
+                <option value="Class of 2029 (Fall 2025)">Entered Fall 2025 (Class of 2029)</option>
+                <option value="Class of 2028 (Fall 2024)">Entered Fall 2024 (Class of 2028)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div>
+              <label for="subGpaInput" class="field-label">Unweighted GPA (4.0)</label>
+              <input type="number" id="subGpaInput" min="1.5" max="4.0" step="0.01" placeholder="e.g., 3.96" />
+            </div>
+            <div>
+              <label for="subSatInput" class="field-label">SAT (or blank if TO)</label>
+              <input type="number" id="subSatInput" min="400" max="1600" step="10" placeholder="e.g., 1560" />
+            </div>
+            <div>
+              <label for="subIbInput" class="field-label">IB Score (/45, opt.)</label>
+              <input type="number" id="subIbInput" min="24" max="45" step="1" placeholder="e.g., 43" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="subAcceptedInput" class="field-label">Accepted Colleges (comma-separated, include round like <code>Cornell (ED)</code>)</label>
+            <input type="text" id="subAcceptedInput" placeholder="e.g., University of Chicago (ED), University of Michigan (EA), University of Wisconsin, Madison" />
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="subWaitlistedInput" class="field-label">Waitlisted / Deferred Colleges</label>
+              <input type="text" id="subWaitlistedInput" placeholder="e.g., Northwestern University, UCLA" />
+            </div>
+            <div>
+              <label for="subRejectedInput" class="field-label">Rejected Colleges (listing denials increases credibility score!)</label>
+              <input type="text" id="subRejectedInput" placeholder="e.g., Princeton University, Yale University" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="subActivitiesInput" class="field-label">Summary of Top Activities, Research, Jobs &amp; Awards (<code>r/collegeresults</code> format)</label>
+            <textarea id="subActivitiesInput" rows="4" placeholder="1. Debate team captain (4 yrs, national qualifier)&#10;2. Transit research brief reviewed by university faculty&#10;3. Family business or tutoring responsibility..."></textarea>
+          </div>
+
+          <div class="form-group proof-upload-box">
+            <label for="proofFileInput" class="field-label">Upload Proof Document (Portal Decision Screenshot <code>.png/.jpg</code> or Official Decision / Score Report <code>.pdf</code>)</label>
+            <input type="file" id="proofFileInput" accept=".png,.jpg,.jpeg,.webp,.pdf" />
+            <p class="micro-note">
+              Privacy protection: For images, use the interactive redaction tool on the right to black out your name, street address, and portal reference number right in your browser before submitting. Raw files stay in your browser unless you attach the redacted copy to the GitHub verification issue.
+            </p>
+          </div>
+
+          <div id="redactorWrap" class="redactor-wrap hidden">
+            <div class="redactor-toolbar">
+              <strong>Privacy Redactor:</strong> Drag across your name or street address to draw black redaction bars.
+              <div>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnClearRedactions">Reset Image</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadRedacted">Download Redacted PNG</button>
+              </div>
+            </div>
+            <canvas id="redactionCanvas" class="redaction-canvas"></canvas>
+          </div>
+
+          <div class="submit-actions">
+            <button type="button" class="btn btn-primary" id="btnGradeAndSaveLocal">1. Run Forensic Proof Audit &amp; Apply to My Browser Now</button>
+            <button type="button" class="btn btn-secondary" id="btnSubmitGithubIssue">2. Submit Graded Profile + Redacted Proof to Public GitHub Dataset</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Live Forensic Authenticity Scorecard</h2>
+          <p class="muted-note">
+            Checks SHA-256 file integrity, EXIF and PDF producer headers (such as Technolutions Slate vs Canva or Photoshop), Error Level Analysis (ELA) pixel recompression uniformity, portal aspect ratio, and claimed school/score consistency.
+          </p>
+          <div id="proofAuditOutput" class="audit-result-box">
+            Upload a screenshot or PDF and click <strong>Run Forensic Proof Audit</strong> to see your verification tier, authenticity percentage, and exact calibration weight.
+          </div>
+
+          <h3 class="mt-lg">Your Locally Added &amp; Community Verified Submissions</h3>
+          <div id="communitySubmissionsList" class="peers-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: METHODOLOGY & JUDGMENTS -->
+    <section id="tab-methodology" class="tab-panel hidden">
+      <div class="card">
+        <h2>Source Verification Tiers &amp; Maximum Calibration Weights</h2>
+        <p class="muted-note">
+          Institutional baseline admit rates and test-score distributions come strictly from Tier 1 official records. Crowdsourced posts are weighted proportionally to their graded correctness confidence score and capped by their source verification tier.
+        </p>
+        <div id="tiersTableWrap" class="tiers-grid"></div>
+      </div>
+
+      <div class="card mt-lg">
+        <h2>Explicit Documented Judgments &amp; Sensitivity Analysis</h2>
+        <p class="muted-note">
+          Every modeling choice that cannot be settled purely by mechanical counting is documented below with its unscored judgment confidence range and what would change if that judgment were reversed.
+        </p>
+        <div id="judgmentsListWrap" class="judgments-list"></div>
+      </div>
+
+      <div class="card mt-lg">
+        <h2>Nightly Automated Refresh &amp; Server-Side Proof Verification</h2>
+        <p class="summary-prose">
+          A scheduled GitHub Actions workflow runs every night at 02:15 UTC to pull fresh student outcome posts from Arctic Shift (<code>r/collegeresults</code> and <code>r/IntlToUSA</code>), College Confidential's JSON feed, DC Urban Moms Forum 47, OpenAlex citation updates, and U.S. Department of Education College Scorecard releases. A second event-driven GitHub Actions workflow runs automatically whenever a contributor submits a profile issue with an uploaded proof document, executing server-side optical character recognition (Tesseract), PDF metadata verification, and Error Level Analysis before merging verified profiles into <code>data/verified_submissions.json</code>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/engine.js"></script>
+  <script src="assets/parser.js"></script>
+  <script src="assets/proof_grader.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+name: Grade Submitted Profile & Proof
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: data-pipeline-main
+  cancel-in-progress: false
+
+jobs:
+  grade-proof:
+    if: contains(github.event.issue.labels.*.name, 'profile-submission') || startsWith(github.event.issue.title, '[Profile Submission]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Tesseract OCR and Python dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr
+          python3 -m pip install --quiet -r requirements.txt
+
+      - name: Run forensic proof & profile grader
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 -m pipeline.process_issue_submission \
+            --event-path "$GITHUB_EVENT_PATH" \
+            --comment-out /tmp/submission_audit_comment.md
+
+      - name: Post forensic grading scorecard on issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --body-file /tmp/submission_audit_comment.md
+
+      - name: Merge verified submission into live dataset and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/verified_submissions.json
+          if ! git diff --cached --quiet; then
+            python3 -m pipeline.nightly_refresh
+            git add data/catalog.json data/crowdsourced.json data/meta.json data/verified_submissions.json
+            git commit -m "feat(data): merge proof-graded community submission #${{ github.event.issue.number }}"
+            git push origin HEAD:main
+          fi

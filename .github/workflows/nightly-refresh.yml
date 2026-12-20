@@ -1,0 +1,41 @@
+name: Nightly Admissions Data Refresh
+
+on:
+  schedule:
+    - cron: "15 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-pipeline-main
+  cancel-in-progress: false
+
+jobs:
+  refresh-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run incremental multi-source refresh and confidence grading
+        run: python -m pipeline.nightly_refresh
+
+      - name: Commit and push updated dataset snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/catalog.json data/crowdsourced.json data/meta.json data/verified_submissions.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(data): nightly multi-source admissions refresh ($(date -u +%Y-%m-%d))"
+            git push origin HEAD:main
+          fi

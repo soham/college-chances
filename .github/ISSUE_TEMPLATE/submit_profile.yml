@@ -1,0 +1,58 @@
+name: Submit Admissions Profile & Verification Proof
+description: Contribute an admissions outcome profile with an uploaded decision screenshot or score report PDF for automated forensic grading.
+title: "[Profile Submission] "
+labels: ["profile-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Privacy First
+        Before dragging in a screenshot or PDF below, black out your **full name, street address, and application reference ID** (you can use the **Privacy Redactor** inside the web app's *Submit Results & Upload Proof* tab). Never upload Social Security numbers or financial tax documents.
+  - type: input
+    id: cohort
+    attributes:
+      label: Cohort / Entering Class
+      placeholder: "Class of 2030 (Fall 2026)"
+    validations:
+      required: true
+  - type: input
+    id: major
+    attributes:
+      label: Intended Major / Field
+      placeholder: "Economics and Public Policy"
+    validations:
+      required: true
+  - type: input
+    id: academics
+    attributes:
+      label: Academics & Standardized Scores
+      placeholder: "UW GPA: 3.96 | SAT: 1560 | IB: 44/45"
+    validations:
+      required: true
+  - type: textarea
+    id: accepted
+    attributes:
+      label: Accepted Colleges
+      placeholder: "University of Chicago (ED), University of Michigan, Ann Arbor (EA)"
+  - type: textarea
+    id: waitlisted
+    attributes:
+      label: Waitlisted or Deferred Colleges
+      placeholder: "Northwestern University"
+  - type: textarea
+    id: rejected
+    attributes:
+      label: Rejected Colleges
+      description: Listing denials alongside offers raises your profile's counterfactual credibility score.
+      placeholder: "Princeton University, Yale University"
+  - type: textarea
+    id: activities
+    attributes:
+      label: Key Activities, Research, Responsibilities & Awards
+      placeholder: "1. Debate team captain (3 yrs)\n2. Transit policy research brief..."
+  - type: textarea
+    id: proof
+    attributes:
+      label: Upload Redacted Proof Screenshot or PDF
+      description: Drag and drop a redacted portal decision screenshot (.png/.jpg) or PDF here. Our automated GitHub Action runs OCR, metadata inspection, and Error Level Analysis to assign a Tier 2A/2B authenticity weight.
+      placeholder: "Drag and drop your redacted .png, .jpg, or .pdf file into this box..."
