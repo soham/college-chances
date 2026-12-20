@@ -1,0 +1,6292 @@
+[
+  {
+    "unitid": "166683",
+    "usnews_id": "2178",
+    "name": "Massachusetts Institute of Technology",
+    "state": "MA",
+    "city": "Cambridge",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#1",
+    "rank_sort": 1,
+    "overall_score": "100",
+    "acceptance_rate_pct": 5,
+    "hs_gpa_avg": null,
+    "sat_avg": 1520,
+    "act_avg": 34,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1520-1580",
+          "name": "SAT"
+        },
+        {
+          "value": "34-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 67140,
+    "cost_after_aid": 18490,
+    "enrollment": 4561,
+    "rep_engineering": "4.9",
+    "rep_business": "4.7",
+    "rep_cs": "4.9",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "4.9"
+  },
+  {
+    "unitid": "186131",
+    "usnews_id": "2627",
+    "name": "Princeton University",
+    "state": "NJ",
+    "city": "Princeton",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#2",
+    "rank_sort": 2,
+    "overall_score": "99",
+    "acceptance_rate_pct": 4,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1500,
+    "act_avg": 34,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1500-1580",
+          "name": "SAT"
+        },
+        {
+          "value": "34-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 68454,
+    "cost_after_aid": 10593,
+    "enrollment": 5916,
+    "rep_engineering": "4.1",
+    "rep_business": null,
+    "rep_cs": "4.6",
+    "rep_nursing": null,
+    "rep_psychology": "4.6",
+    "rep_economics": "4.9"
+  },
+  {
+    "unitid": "166027",
+    "usnews_id": "2155",
+    "name": "Harvard University",
+    "state": "MA",
+    "city": "Cambridge",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#3",
+    "rank_sort": 3,
+    "overall_score": "96",
+    "acceptance_rate_pct": 4,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1450,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1450-1560",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 68442,
+    "cost_after_aid": 13277,
+    "enrollment": 6738,
+    "rep_engineering": "3.8",
+    "rep_business": null,
+    "rep_cs": "4.4",
+    "rep_nursing": null,
+    "rep_psychology": "4.7",
+    "rep_economics": "4.9"
+  },
+  {
+    "unitid": "130794",
+    "usnews_id": "1426",
+    "name": "Yale University",
+    "state": "CT",
+    "city": "New Haven",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#4",
+    "rank_sort": 4,
+    "overall_score": "95",
+    "acceptance_rate_pct": 5,
+    "hs_gpa_avg": null,
+    "sat_avg": 1470,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1470-1570",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 72500,
+    "cost_after_aid": 20130,
+    "enrollment": 6667,
+    "rep_engineering": "3.5",
+    "rep_business": null,
+    "rep_cs": "4.2",
+    "rep_nursing": null,
+    "rep_psychology": "4.6",
+    "rep_economics": "4.8"
+  },
+  {
+    "unitid": "110404",
+    "usnews_id": "1131",
+    "name": "California Institute of Technology",
+    "state": "CA",
+    "city": "Pasadena",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#5",
+    "rank_sort": 5,
+    "overall_score": "94",
+    "acceptance_rate_pct": 4,
+    "hs_gpa_avg": null,
+    "sat_avg": 1550,
+    "act_avg": 35,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1550-1580",
+          "name": "SAT"
+        },
+        {
+          "value": "35-36",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 71229,
+    "cost_after_aid": 21813,
+    "enrollment": 971,
+    "rep_engineering": "4.6",
+    "rep_business": null,
+    "rep_cs": "4.5",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "4.4"
+  },
+  {
+    "unitid": "243744",
+    "usnews_id": "1305",
+    "name": "Stanford University",
+    "state": "CA",
+    "city": "Stanford",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#5",
+    "rank_sort": 5,
+    "overall_score": "94",
+    "acceptance_rate_pct": 4,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1520,
+    "act_avg": 34,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1520-1580",
+          "name": "SAT"
+        },
+        {
+          "value": "34-36",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 68574,
+    "cost_after_aid": 22513,
+    "enrollment": 7346,
+    "rep_engineering": "4.7",
+    "rep_business": null,
+    "rep_cs": "4.9",
+    "rep_nursing": null,
+    "rep_psychology": "4.8",
+    "rep_economics": "4.8"
+  },
+  {
+    "unitid": "215062",
+    "usnews_id": "3378",
+    "name": "University of Pennsylvania",
+    "state": "PA",
+    "city": "Philadelphia",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#7",
+    "rank_sort": 7,
+    "overall_score": "93",
+    "acceptance_rate_pct": 5,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1510,
+    "act_avg": 34,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1510-1570",
+          "name": "SAT"
+        },
+        {
+          "value": "34-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 73978,
+    "cost_after_aid": 25397,
+    "enrollment": 9989,
+    "rep_engineering": "3.7",
+    "rep_business": "4.8",
+    "rep_cs": "4.2",
+    "rep_nursing": "4.3",
+    "rep_psychology": "4.4",
+    "rep_economics": "4.7"
+  },
+  {
+    "unitid": "198419",
+    "usnews_id": "2920",
+    "name": "Duke University",
+    "state": "NC",
+    "city": "Durham",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#8",
+    "rank_sort": 8,
+    "overall_score": "92",
+    "acceptance_rate_pct": 5,
+    "hs_gpa_avg": null,
+    "sat_avg": 1510,
+    "act_avg": 34,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1510-1570",
+          "name": "SAT"
+        },
+        {
+          "value": "34-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 76375,
+    "cost_after_aid": 25078,
+    "enrollment": 6525,
+    "rep_engineering": "3.8",
+    "rep_business": null,
+    "rep_cs": "4.0",
+    "rep_nursing": null,
+    "rep_psychology": "4.5",
+    "rep_economics": "4.4"
+  },
+  {
+    "unitid": "162928",
+    "usnews_id": "2077",
+    "name": "Johns Hopkins University",
+    "state": "MD",
+    "city": "Baltimore",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#9",
+    "rank_sort": 9,
+    "overall_score": "91",
+    "acceptance_rate_pct": 6,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1530,
+    "act_avg": 35,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1530-1580",
+          "name": "SAT"
+        },
+        {
+          "value": "35-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 69170,
+    "cost_after_aid": 24569,
+    "enrollment": 6354,
+    "rep_engineering": "4.1",
+    "rep_business": null,
+    "rep_cs": "4.2",
+    "rep_nursing": null,
+    "rep_psychology": "4.4",
+    "rep_economics": "4.2"
+  },
+  {
+    "unitid": "147767",
+    "usnews_id": "1739",
+    "name": "Northwestern University",
+    "state": "IL",
+    "city": "Evanston",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#9",
+    "rank_sort": 9,
+    "overall_score": "91",
+    "acceptance_rate_pct": 7,
+    "hs_gpa_avg": null,
+    "sat_avg": 1510,
+    "act_avg": 35,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1510-1560",
+          "name": "SAT"
+        },
+        {
+          "value": "35-36",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 73062,
+    "cost_after_aid": 29974,
+    "enrollment": 9039,
+    "rep_engineering": "4.1",
+    "rep_business": null,
+    "rep_cs": "4.0",
+    "rep_nursing": null,
+    "rep_psychology": "4.4",
+    "rep_economics": "4.7"
+  },
+  {
+    "unitid": "235316",
+    "usnews_id": "3778",
+    "name": "Gonzaga University",
+    "state": "WA",
+    "city": "Spokane",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#90",
+    "rank_sort": 90,
+    "overall_score": "64",
+    "acceptance_rate_pct": 80,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1250,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1250-1410",
+          "name": "SAT"
+        },
+        {
+          "value": "29-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 59510,
+    "cost_after_aid": 62240,
+    "enrollment": 4976,
+    "rep_engineering": "3.4",
+    "rep_business": "3.0",
+    "rep_cs": "2.4",
+    "rep_nursing": "3.5",
+    "rep_psychology": "2.8",
+    "rep_economics": null
+  },
+  {
+    "unitid": "239105",
+    "usnews_id": "3863",
+    "name": "Marquette University",
+    "state": "WI",
+    "city": "Milwaukee",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#90",
+    "rank_sort": 90,
+    "overall_score": "64",
+    "acceptance_rate_pct": 78,
+    "hs_gpa_avg": 3.6,
+    "sat_avg": 1210,
+    "act_avg": 26,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1210-1380",
+          "name": "SAT"
+        },
+        {
+          "value": "26-30",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 55090,
+    "cost_after_aid": 39440,
+    "enrollment": 8206,
+    "rep_engineering": "2.5",
+    "rep_business": "3.0",
+    "rep_cs": "2.6",
+    "rep_nursing": "3.6",
+    "rep_psychology": "3.2",
+    "rep_economics": "2.7"
+  },
+  {
+    "unitid": "228875",
+    "usnews_id": "3636",
+    "name": "Texas Christian University",
+    "state": "TX",
+    "city": "Fort Worth",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#90",
+    "rank_sort": 90,
+    "overall_score": "64",
+    "acceptance_rate_pct": 48,
+    "hs_gpa_avg": null,
+    "sat_avg": 1170,
+    "act_avg": 27,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1170-1350",
+          "name": "SAT"
+        },
+        {
+          "value": "27-31",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 66610,
+    "cost_after_aid": 37252,
+    "enrollment": 11152,
+    "rep_engineering": "2.7",
+    "rep_business": "3.1",
+    "rep_cs": "2.2",
+    "rep_nursing": "3.2",
+    "rep_psychology": "2.4",
+    "rep_economics": "2.4"
+  },
+  {
+    "unitid": "197708",
+    "usnews_id": "2903",
+    "name": "Yeshiva University",
+    "state": "NY",
+    "city": "New York",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#90",
+    "rank_sort": 90,
+    "overall_score": "64",
+    "acceptance_rate_pct": 50,
+    "hs_gpa_avg": 3.5,
+    "sat_avg": 1340,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1340-1510",
+          "name": "SAT"
+        },
+        {
+          "value": "29-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 54500,
+    "cost_after_aid": 38031,
+    "enrollment": 2318,
+    "rep_engineering": null,
+    "rep_business": "2.3",
+    "rep_cs": "1.8",
+    "rep_nursing": null,
+    "rep_psychology": "2.6",
+    "rep_economics": null
+  },
+  {
+    "unitid": "131159",
+    "usnews_id": "1434",
+    "name": "American University",
+    "state": "DC",
+    "city": "Washington",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#95",
+    "rank_sort": 95,
+    "overall_score": "63",
+    "acceptance_rate_pct": 66,
+    "hs_gpa_avg": null,
+    "sat_avg": 1310,
+    "act_avg": 30,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1310-1450",
+          "name": "SAT"
+        },
+        {
+          "value": "30-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 64402,
+    "cost_after_aid": 48312,
+    "enrollment": 6730,
+    "rep_engineering": null,
+    "rep_business": "3.2",
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": "3.4",
+    "rep_economics": "2.9"
+  },
+  {
+    "unitid": "195003",
+    "usnews_id": "2806",
+    "name": "Rochester Institute of Technology",
+    "state": "NY",
+    "city": "Rochester",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#95",
+    "rank_sort": 95,
+    "overall_score": "63",
+    "acceptance_rate_pct": 71,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1290,
+    "act_avg": 30,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1290-1460",
+          "name": "SAT"
+        },
+        {
+          "value": "30-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 64608,
+    "cost_after_aid": 39535,
+    "enrollment": 14145,
+    "rep_engineering": "3.1",
+    "rep_business": "3.3",
+    "rep_cs": "3.5",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  },
+  {
+    "unitid": "186371",
+    "usnews_id": "4741",
+    "name": "Rutgers University--Camden",
+    "state": "NJ",
+    "city": "Camden",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#95",
+    "rank_sort": 95,
+    "overall_score": "63",
+    "acceptance_rate_pct": 67,
+    "hs_gpa_avg": null,
+    "sat_avg": 1025,
+    "act_avg": 23,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1025-1280",
+          "name": "SAT"
+        },
+        {
+          "value": "23-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 40660,
+    "cost_after_aid": 46165,
+    "enrollment": 4020,
+    "rep_engineering": null,
+    "rep_business": "2.6",
+    "rep_cs": "2.2",
+    "rep_nursing": "3.6",
+    "rep_psychology": "3.0",
+    "rep_economics": null
+  },
+  {
+    "unitid": "145600",
+    "usnews_id": "1776",
+    "name": "University of Illinois Chicago",
+    "state": "IL",
+    "city": "Chicago",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#95",
+    "rank_sort": 95,
+    "overall_score": "63",
+    "acceptance_rate_pct": 76,
+    "hs_gpa_avg": 3.5,
+    "sat_avg": 1020,
+    "act_avg": 24,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1020-1310",
+          "name": "SAT"
+        },
+        {
+          "value": "24-31",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 35670,
+    "cost_after_aid": 47639,
+    "enrollment": 24260,
+    "rep_engineering": "2.9",
+    "rep_business": "3.0",
+    "rep_cs": "3.2",
+    "rep_nursing": "4.0",
+    "rep_psychology": "3.7",
+    "rep_economics": "3.1"
+  },
+  {
+    "unitid": "178396",
+    "usnews_id": "2516",
+    "name": "University of Missouri",
+    "state": "MO",
+    "city": "Columbia",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#95",
+    "rank_sort": 95,
+    "overall_score": "63",
+    "acceptance_rate_pct": 76,
+    "hs_gpa_avg": null,
+    "sat_avg": 1170,
+    "act_avg": 23,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1170-1350",
+          "name": "SAT"
+        },
+        {
+          "value": "23-30",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 39324,
+    "cost_after_aid": 33757,
+    "enrollment": 25141,
+    "rep_engineering": "2.6",
+    "rep_business": "3.1",
+    "rep_cs": "2.9",
+    "rep_nursing": "3.4",
+    "rep_psychology": "3.7",
+    "rep_economics": "2.8"
+  },
+  {
+    "unitid": "100858",
+    "usnews_id": "1009",
+    "name": "Auburn University",
+    "state": "AL",
+    "city": "Auburn",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#100",
+    "rank_sort": 100,
+    "overall_score": "62",
+    "acceptance_rate_pct": 47,
+    "hs_gpa_avg": null,
+    "sat_avg": 1270,
+    "act_avg": 27,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1270-1400",
+          "name": "SAT"
+        },
+        {
+          "value": "27-31",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 37596,
+    "cost_after_aid": 43141,
+    "enrollment": 28953,
+    "rep_engineering": "3.2",
+    "rep_business": "3.3",
+    "rep_cs": "3.1",
+    "rep_nursing": "3.7",
+    "rep_psychology": "3.6",
+    "rep_economics": "2.7"
+  },
+  {
+    "unitid": "111948",
+    "usnews_id": "1164",
+    "name": "Chapman University",
+    "state": "CA",
+    "city": "Orange",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#100",
+    "rank_sort": 100,
+    "overall_score": "62",
+    "acceptance_rate_pct": 72,
+    "hs_gpa_avg": null,
+    "sat_avg": 1230,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1230-1430",
+          "name": "SAT"
+        },
+        {
+          "value": "28-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 70394,
+    "cost_after_aid": 65902,
+    "enrollment": 7630,
+    "rep_engineering": null,
+    "rep_business": "2.7",
+    "rep_cs": "2.0",
+    "rep_nursing": null,
+    "rep_psychology": "3.0",
+    "rep_economics": "2.9"
+  },
+  {
+    "unitid": "181002",
+    "usnews_id": "2542",
+    "name": "Creighton University",
+    "state": "NE",
+    "city": "Omaha",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#100",
+    "rank_sort": 100,
+    "overall_score": "62",
+    "acceptance_rate_pct": 92,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1270,
+    "act_avg": 26,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1270-1420",
+          "name": "SAT"
+        },
+        {
+          "value": "26-31",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 52902,
+    "cost_after_aid": 41385,
+    "enrollment": 4833,
+    "rep_engineering": null,
+    "rep_business": "3.1",
+    "rep_cs": null,
+    "rep_nursing": "3.6",
+    "rep_psychology": "3.1",
+    "rep_economics": null
+  },
+  {
+    "unitid": "198516",
+    "usnews_id": "2927",
+    "name": "Elon University",
+    "state": "NC",
+    "city": "Elon",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#100",
+    "rank_sort": 100,
+    "overall_score": "62",
+    "acceptance_rate_pct": 63,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1170,
+    "act_avg": 25,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1170-1350",
+          "name": "SAT"
+        },
+        {
+          "value": "25-31",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 51368,
+    "cost_after_aid": 45355,
+    "enrollment": 6191,
+    "rep_engineering": "2.6",
+    "rep_business": "2.9",
+    "rep_cs": "2.0",
+    "rep_nursing": null,
+    "rep_psychology": "3.5",
+    "rep_economics": null
+  },
+  {
+    "unitid": "133951",
+    "usnews_id": "9635",
+    "name": "Florida International University",
+    "state": "FL",
+    "city": "Miami",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#100",
+    "rank_sort": 100,
+    "overall_score": "62",
+    "acceptance_rate_pct": 61,
+    "hs_gpa_avg": 3.5,
+    "sat_avg": 1070,
+    "act_avg": 22,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1070-1270",
+          "name": "SAT"
+        },
+        {
+          "value": "22-27",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 20204,
+    "cost_after_aid": 30597,
+    "enrollment": 46249,
+    "rep_engineering": "2.2",
+    "rep_business": "2.8",
+    "rep_cs": "2.8",
+    "rep_nursing": "2.9",
+    "rep_psychology": "3.3",
+    "rep_economics": "2.2"
+  },
+  {
+    "unitid": "179159",
+    "usnews_id": "2506",
+    "name": "Saint Louis University",
+    "state": "MO",
+    "city": "St. Louis",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#100",
+    "rank_sort": 100,
+    "overall_score": "62",
+    "acceptance_rate_pct": 75,
+    "hs_gpa_avg": null,
+    "sat_avg": 1200,
+    "act_avg": 25,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1200-1410",
+          "name": "SAT"
+        },
+        {
+          "value": "25-31",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 59690,
+    "cost_after_aid": 40304,
+    "enrollment": 9331,
+    "rep_engineering": "2.3",
+    "rep_business": "3.0",
+    "rep_cs": "2.4",
+    "rep_nursing": "3.6",
+    "rep_psychology": "3.4",
+    "rep_economics": null
+  },
+  {
+    "unitid": "153658",
+    "usnews_id": "1892",
+    "name": "University of Iowa",
+    "state": "IA",
+    "city": "Iowa City",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#100",
+    "rank_sort": 100,
+    "overall_score": "62",
+    "acceptance_rate_pct": 80,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1110,
+    "act_avg": 21,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1110-1330",
+          "name": "SAT"
+        },
+        {
+          "value": "21-28",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 34247,
+    "cost_after_aid": 38360,
+    "enrollment": 23407,
+    "rep_engineering": "3.0",
+    "rep_business": "3.6",
+    "rep_cs": "3.3",
+    "rep_nursing": "4.2",
+    "rep_psychology": "4.0",
+    "rep_economics": "3.2"
+  },
+  {
+    "unitid": "122436",
+    "usnews_id": "10395",
+    "name": "University of San Diego",
+    "state": "CA",
+    "city": "San Diego",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#100",
+    "rank_sort": 100,
+    "overall_score": "62",
+    "acceptance_rate_pct": 54,
+    "hs_gpa_avg": null,
+    "sat_avg": null,
+    "act_avg": null,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "N/A",
+          "name": "SAT"
+        },
+        {
+          "value": "N/A",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 65199,
+    "cost_after_aid": 34718,
+    "enrollment": 6049,
+    "rep_engineering": "3.5",
+    "rep_business": "3.1",
+    "rep_cs": "2.9",
+    "rep_nursing": null,
+    "rep_psychology": "3.1",
+    "rep_economics": null
+  },
+  {
+    "unitid": "137351",
+    "usnews_id": "1537",
+    "name": "University of South Florida",
+    "state": "FL",
+    "city": "Tampa",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#100",
+    "rank_sort": 100,
+    "overall_score": "62",
+    "acceptance_rate_pct": 41,
+    "hs_gpa_avg": null,
+    "sat_avg": 1150,
+    "act_avg": 25,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1150-1340",
+          "name": "SAT"
+        },
+        {
+          "value": "25-29",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 18416,
+    "cost_after_aid": 25148,
+    "enrollment": 39093,
+    "rep_engineering": "2.6",
+    "rep_business": "2.9",
+    "rep_cs": "2.8",
+    "rep_nursing": "3.3",
+    "rep_psychology": "3.1",
+    "rep_economics": "2.3"
+  },
+  {
+    "unitid": "129242",
+    "usnews_id": "1385",
+    "name": "Fairfield University",
+    "state": "CT",
+    "city": "Fairfield",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#109",
+    "rank_sort": 109,
+    "overall_score": "61",
+    "acceptance_rate_pct": 25,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1270,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1270-1390",
+          "name": "SAT"
+        },
+        {
+          "value": "29-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 62415,
+    "cost_after_aid": 52636,
+    "enrollment": 5671,
+    "rep_engineering": "2.7",
+    "rep_business": "2.8",
+    "rep_cs": "2.0",
+    "rep_nursing": "3.4",
+    "rep_psychology": "2.6",
+    "rep_economics": null
+  },
+  {
+    "unitid": "117946",
+    "usnews_id": "11649",
+    "name": "Loyola Marymount University",
+    "state": "CA",
+    "city": "Los Angeles",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#109",
+    "rank_sort": 109,
+    "overall_score": "61",
+    "acceptance_rate_pct": 48,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1250,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1250-1420",
+          "name": "SAT"
+        },
+        {
+          "value": "28-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 68940,
+    "cost_after_aid": 57015,
+    "enrollment": 7187,
+    "rep_engineering": "3.4",
+    "rep_business": "3.1",
+    "rep_cs": "2.6",
+    "rep_nursing": null,
+    "rep_psychology": "3.2",
+    "rep_economics": "2.8"
+  },
+  {
+    "unitid": "216339",
+    "usnews_id": "3371",
+    "name": "Temple University",
+    "state": "PA",
+    "city": "Philadelphia",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#109",
+    "rank_sort": 109,
+    "overall_score": "61",
+    "acceptance_rate_pct": 86,
+    "hs_gpa_avg": null,
+    "sat_avg": 1020,
+    "act_avg": 23,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1020-1320",
+          "name": "SAT"
+        },
+        {
+          "value": "23-30",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 41571,
+    "cost_after_aid": 40390,
+    "enrollment": 21031,
+    "rep_engineering": "2.6",
+    "rep_business": "3.1",
+    "rep_cs": "2.9",
+    "rep_nursing": "3.1",
+    "rep_psychology": "3.8",
+    "rep_economics": "2.8"
+  },
+  {
+    "unitid": "110714",
+    "usnews_id": "1321",
+    "name": "University of California, Santa Cruz",
+    "state": "CA",
+    "city": "Santa Cruz",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#109",
+    "rank_sort": 109,
+    "overall_score": "61",
+    "acceptance_rate_pct": 73,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": null,
+    "act_avg": null,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "N/A",
+          "name": "SAT"
+        },
+        {
+          "value": "N/A",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 52241,
+    "cost_after_aid": 60439,
+    "enrollment": 18194,
+    "rep_engineering": "2.6",
+    "rep_business": null,
+    "rep_cs": "3.3",
+    "rep_nursing": null,
+    "rep_psychology": "3.6",
+    "rep_economics": "3.3"
+  },
+  {
+    "unitid": "126614",
+    "usnews_id": "1370",
+    "name": "University of Colorado Boulder",
+    "state": "CO",
+    "city": "Boulder",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#109",
+    "rank_sort": 109,
+    "overall_score": "61",
+    "acceptance_rate_pct": 71,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1230,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1230-1420",
+          "name": "SAT"
+        },
+        {
+          "value": "28-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 44748,
+    "cost_after_aid": 51580,
+    "enrollment": 34101,
+    "rep_engineering": "3.7",
+    "rep_business": "3.6",
+    "rep_cs": "3.8",
+    "rep_nursing": null,
+    "rep_psychology": "4.0",
+    "rep_economics": "3.6"
+  },
+  {
+    "unitid": "183044",
+    "usnews_id": "2589",
+    "name": "University of New Hampshire",
+    "state": "NH",
+    "city": "Durham",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#109",
+    "rank_sort": 109,
+    "overall_score": "61",
+    "acceptance_rate_pct": 89,
+    "hs_gpa_avg": 3.6,
+    "sat_avg": 1100,
+    "act_avg": 26,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1100-1330",
+          "name": "SAT"
+        },
+        {
+          "value": "26-30",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 41864,
+    "cost_after_aid": 40986,
+    "enrollment": 10900,
+    "rep_engineering": "2.4",
+    "rep_business": "2.8",
+    "rep_cs": "2.7",
+    "rep_nursing": "3.3",
+    "rep_psychology": "3.3",
+    "rep_economics": "2.7"
+  },
+  {
+    "unitid": "221759",
+    "usnews_id": "3530",
+    "name": "University of Tennessee--Knoxville",
+    "state": "TN",
+    "city": "Knoxville",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#109",
+    "rank_sort": 109,
+    "overall_score": "61",
+    "acceptance_rate_pct": 44,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1270,
+    "act_avg": 26,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1270-1400",
+          "name": "SAT"
+        },
+        {
+          "value": "26-31",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 34136,
+    "cost_after_aid": 44126,
+    "enrollment": 32041,
+    "rep_engineering": "3.0",
+    "rep_business": "3.5",
+    "rep_cs": "3.2",
+    "rep_nursing": "3.6",
+    "rep_psychology": "3.2",
+    "rep_economics": "3.1"
+  },
+  {
+    "unitid": "230038",
+    "usnews_id": "3670",
+    "name": "Brigham Young University",
+    "state": "UT",
+    "city": "Provo",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#116",
+    "rank_sort": 116,
+    "overall_score": "60",
+    "acceptance_rate_pct": 69,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1270,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1270-1460",
+          "name": "SAT"
+        },
+        {
+          "value": "28-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 7096,
+    "cost_after_aid": 12680,
+    "enrollment": 34354,
+    "rep_engineering": "2.7",
+    "rep_business": "3.5",
+    "rep_cs": "3.1",
+    "rep_nursing": "3.3",
+    "rep_psychology": "2.9",
+    "rep_economics": "3.5"
+  },
+  {
+    "unitid": "153603",
+    "usnews_id": "1869",
+    "name": "Iowa State University of Science and Technology",
+    "state": "IA",
+    "city": "Ames",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#116",
+    "rank_sort": 116,
+    "overall_score": "60",
+    "acceptance_rate_pct": 88,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1150,
+    "act_avg": 21,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1150-1370",
+          "name": "SAT"
+        },
+        {
+          "value": "21-28",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 31450,
+    "cost_after_aid": 28528,
+    "enrollment": 26346,
+    "rep_engineering": "3.2",
+    "rep_business": "3.1",
+    "rep_cs": "3.1",
+    "rep_nursing": null,
+    "rep_psychology": "2.7",
+    "rep_economics": "2.6"
+  },
+  {
+    "unitid": "207500",
+    "usnews_id": "3184",
+    "name": "The University of Oklahoma",
+    "state": "OK",
+    "city": "Norman",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#116",
+    "rank_sort": 116,
+    "overall_score": "60",
+    "acceptance_rate_pct": 78,
+    "hs_gpa_avg": 3.6,
+    "sat_avg": 1140,
+    "act_avg": 23,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1140-1310",
+          "name": "SAT"
+        },
+        {
+          "value": "23-28",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 28301,
+    "cost_after_aid": 44690,
+    "enrollment": 25054,
+    "rep_engineering": "2.7",
+    "rep_business": "3.2",
+    "rep_cs": "2.8",
+    "rep_nursing": null,
+    "rep_psychology": "3.3",
+    "rep_economics": "2.8"
+  },
+  {
+    "unitid": "209551",
+    "usnews_id": "3223",
+    "name": "University of Oregon",
+    "state": "OR",
+    "city": "Eugene",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#116",
+    "rank_sort": 116,
+    "overall_score": "60",
+    "acceptance_rate_pct": 87,
+    "hs_gpa_avg": 3.6,
+    "sat_avg": 1040,
+    "act_avg": 22,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1040-1330",
+          "name": "SAT"
+        },
+        {
+          "value": "22-30",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 45361,
+    "cost_after_aid": 53970,
+    "enrollment": 20710,
+    "rep_engineering": null,
+    "rep_business": "3.4",
+    "rep_cs": "3.1",
+    "rep_nursing": null,
+    "rep_psychology": "3.9",
+    "rep_economics": "3.2"
+  },
+  {
+    "unitid": "122612",
+    "usnews_id": "1325",
+    "name": "University of San Francisco",
+    "state": "CA",
+    "city": "San Francisco",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#116",
+    "rank_sort": 116,
+    "overall_score": "60",
+    "acceptance_rate_pct": 72,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1228,
+    "act_avg": 26,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1228-1443",
+          "name": "SAT"
+        },
+        {
+          "value": "26-31",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 64492,
+    "cost_after_aid": 47099,
+    "enrollment": 5171,
+    "rep_engineering": "2.9",
+    "rep_business": "2.8",
+    "rep_cs": "2.6",
+    "rep_nursing": "3.8",
+    "rep_psychology": "3.2",
+    "rep_economics": null
+  },
+  {
+    "unitid": "144050",
+    "usnews_id": "1774",
+    "name": "University of Chicago",
+    "state": "IL",
+    "city": "Chicago",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#9",
+    "rank_sort": 9,
+    "overall_score": "91",
+    "acceptance_rate_pct": 4,
+    "hs_gpa_avg": null,
+    "sat_avg": 1500,
+    "act_avg": 34,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1500-1560",
+          "name": "SAT"
+        },
+        {
+          "value": "34-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 77955,
+    "cost_after_aid": 20856,
+    "enrollment": 7453,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "3.9",
+    "rep_nursing": null,
+    "rep_psychology": "4.3",
+    "rep_economics": "4.9"
+  },
+  {
+    "unitid": "190150",
+    "usnews_id": "2707",
+    "name": "Columbia University",
+    "state": "NY",
+    "city": "New York",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#12",
+    "rank_sort": 12,
+    "overall_score": "90",
+    "acceptance_rate_pct": 4,
+    "hs_gpa_avg": null,
+    "sat_avg": 1510,
+    "act_avg": 34,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1510-1580",
+          "name": "SAT"
+        },
+        {
+          "value": "34-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 71845,
+    "cost_after_aid": null,
+    "enrollment": 9164,
+    "rep_engineering": "3.9",
+    "rep_business": null,
+    "rep_cs": "4.2",
+    "rep_nursing": null,
+    "rep_psychology": "4.4",
+    "rep_economics": "4.7"
+  },
+  {
+    "unitid": "182670",
+    "usnews_id": "2573",
+    "name": "Dartmouth College",
+    "state": "NH",
+    "city": "Hanover",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#12",
+    "rank_sort": 12,
+    "overall_score": "90",
+    "acceptance_rate_pct": 6,
+    "hs_gpa_avg": null,
+    "sat_avg": 1440,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1440-1560",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 73854,
+    "cost_after_aid": 21801,
+    "enrollment": 4715,
+    "rep_engineering": "3.1",
+    "rep_business": null,
+    "rep_cs": "3.8",
+    "rep_nursing": null,
+    "rep_psychology": "4.3",
+    "rep_economics": "4.3"
+  },
+  {
+    "unitid": "211440",
+    "usnews_id": "3242",
+    "name": "Carnegie Mellon University",
+    "state": "PA",
+    "city": "Pittsburgh",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#14",
+    "rank_sort": 14,
+    "overall_score": "88",
+    "acceptance_rate_pct": 11,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1500,
+    "act_avg": 34,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1500-1570",
+          "name": "SAT"
+        },
+        {
+          "value": "34-36",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 70816,
+    "cost_after_aid": 29393,
+    "enrollment": 7728,
+    "rep_engineering": "4.4",
+    "rep_business": "4.3",
+    "rep_cs": "4.9",
+    "rep_nursing": null,
+    "rep_psychology": "4.4",
+    "rep_economics": "4.2"
+  },
+  {
+    "unitid": "190415",
+    "usnews_id": "2711",
+    "name": "Cornell University",
+    "state": "NY",
+    "city": "Ithaca",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#14",
+    "rank_sort": 14,
+    "overall_score": "88",
+    "acceptance_rate_pct": 8,
+    "hs_gpa_avg": null,
+    "sat_avg": 1480,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1480-1560",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 74970,
+    "cost_after_aid": 32441,
+    "enrollment": 16138,
+    "rep_engineering": "4.3",
+    "rep_business": "4.3",
+    "rep_cs": "4.5",
+    "rep_nursing": null,
+    "rep_psychology": "4.5",
+    "rep_economics": "4.5"
+  },
+  {
+    "unitid": "217156",
+    "usnews_id": "3401",
+    "name": "Brown University",
+    "state": "RI",
+    "city": "Providence",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#16",
+    "rank_sort": 16,
+    "overall_score": "87",
+    "acceptance_rate_pct": 6,
+    "hs_gpa_avg": null,
+    "sat_avg": 1460,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1460-1560",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 77552,
+    "cost_after_aid": 29332,
+    "enrollment": 7951,
+    "rep_engineering": "3.3",
+    "rep_business": null,
+    "rep_cs": "4.1",
+    "rep_nursing": null,
+    "rep_psychology": "4.3",
+    "rep_economics": "4.4"
+  },
+  {
+    "unitid": "227757",
+    "usnews_id": "3604",
+    "name": "Rice University",
+    "state": "TX",
+    "city": "Houston",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#16",
+    "rank_sort": 16,
+    "overall_score": "87",
+    "acceptance_rate_pct": 8,
+    "hs_gpa_avg": null,
+    "sat_avg": 1500,
+    "act_avg": 34,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1500-1570",
+          "name": "SAT"
+        },
+        {
+          "value": "34-36",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 70720,
+    "cost_after_aid": 20719,
+    "enrollment": 4807,
+    "rep_engineering": "3.9",
+    "rep_business": "3.9",
+    "rep_cs": "4.0",
+    "rep_nursing": null,
+    "rep_psychology": "3.9",
+    "rep_economics": "3.8"
+  },
+  {
+    "unitid": "221999",
+    "usnews_id": "3535",
+    "name": "Vanderbilt University",
+    "state": "TN",
+    "city": "Nashville",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#16",
+    "rank_sort": 16,
+    "overall_score": "87",
+    "acceptance_rate_pct": 5,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1510,
+    "act_avg": 34,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1510-1560",
+          "name": "SAT"
+        },
+        {
+          "value": "34-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 73206,
+    "cost_after_aid": 21300,
+    "enrollment": 7366,
+    "rep_engineering": "3.7",
+    "rep_business": null,
+    "rep_cs": "3.8",
+    "rep_nursing": null,
+    "rep_psychology": "4.4",
+    "rep_economics": "4.0"
+  },
+  {
+    "unitid": "179867",
+    "usnews_id": "2520",
+    "name": "Washington University in St. Louis",
+    "state": "MO",
+    "city": "St. Louis",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#16",
+    "rank_sort": 16,
+    "overall_score": "87",
+    "acceptance_rate_pct": 12,
+    "hs_gpa_avg": null,
+    "sat_avg": 1490,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1490-1550",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 72722,
+    "cost_after_aid": 24448,
+    "enrollment": 8153,
+    "rep_engineering": "3.4",
+    "rep_business": "4.1",
+    "rep_cs": "3.7",
+    "rep_nursing": null,
+    "rep_psychology": "4.4",
+    "rep_economics": "4.0"
+  },
+  {
+    "unitid": "110635",
+    "usnews_id": "1312",
+    "name": "University of California, Berkeley",
+    "state": "CA",
+    "city": "Berkeley",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#20",
+    "rank_sort": 20,
+    "overall_score": "86",
+    "acceptance_rate_pct": 11,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": null,
+    "act_avg": null,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "N/A",
+          "name": "SAT"
+        },
+        {
+          "value": "N/A",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 57736,
+    "cost_after_aid": 72267,
+    "enrollment": 33513,
+    "rep_engineering": "4.7",
+    "rep_business": "4.6",
+    "rep_cs": "4.8",
+    "rep_nursing": null,
+    "rep_psychology": "4.7",
+    "rep_economics": "4.8"
+  },
+  {
+    "unitid": "110662",
+    "usnews_id": "1315",
+    "name": "University of California, Los Angeles",
+    "state": "CA",
+    "city": "Los Angeles",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#20",
+    "rank_sort": 20,
+    "overall_score": "86",
+    "acceptance_rate_pct": 9,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": null,
+    "act_avg": null,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "N/A",
+          "name": "SAT"
+        },
+        {
+          "value": "N/A",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 51385,
+    "cost_after_aid": 49800,
+    "enrollment": 33534,
+    "rep_engineering": "3.9",
+    "rep_business": null,
+    "rep_cs": "4.3",
+    "rep_nursing": "3.8",
+    "rep_psychology": "4.6",
+    "rep_economics": "4.4"
+  },
+  {
+    "unitid": "152080",
+    "usnews_id": "1840",
+    "name": "University of Notre Dame",
+    "state": "IN",
+    "city": "Notre Dame",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#20",
+    "rank_sort": 20,
+    "overall_score": "86",
+    "acceptance_rate_pct": 9,
+    "hs_gpa_avg": null,
+    "sat_avg": 1450,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1450-1540",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 69794,
+    "cost_after_aid": 26626,
+    "enrollment": 8950,
+    "rep_engineering": "3.4",
+    "rep_business": "4.0",
+    "rep_cs": "3.7",
+    "rep_nursing": null,
+    "rep_psychology": "4.1",
+    "rep_economics": "3.8"
+  },
+  {
+    "unitid": "139658",
+    "usnews_id": "1564",
+    "name": "Emory University",
+    "state": "GA",
+    "city": "Atlanta",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#23",
+    "rank_sort": 23,
+    "overall_score": "85",
+    "acceptance_rate_pct": 10,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1460,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1460-1550",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 71448,
+    "cost_after_aid": 26847,
+    "enrollment": 7320,
+    "rep_engineering": null,
+    "rep_business": "4.0",
+    "rep_cs": "3.3",
+    "rep_nursing": "4.3",
+    "rep_psychology": "4.2",
+    "rep_economics": "3.7"
+  },
+  {
+    "unitid": "131496",
+    "usnews_id": "1445",
+    "name": "Georgetown University",
+    "state": "DC",
+    "city": "Washington",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#23",
+    "rank_sort": 23,
+    "overall_score": "85",
+    "acceptance_rate_pct": 13,
+    "hs_gpa_avg": null,
+    "sat_avg": 1410,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1410-1540",
+          "name": "SAT"
+        },
+        {
+          "value": "32-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 74732,
+    "cost_after_aid": 39101,
+    "enrollment": 7908,
+    "rep_engineering": null,
+    "rep_business": "4.0",
+    "rep_cs": "3.3",
+    "rep_nursing": null,
+    "rep_psychology": "4.2",
+    "rep_economics": "3.8"
+  },
+  {
+    "unitid": "170976",
+    "usnews_id": "9092",
+    "name": "University of Michigan--Ann Arbor",
+    "state": "MI",
+    "city": "Ann Arbor",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#25",
+    "rank_sort": 25,
+    "overall_score": "84",
+    "acceptance_rate_pct": 16,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1370,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1370-1530",
+          "name": "SAT"
+        },
+        {
+          "value": "32-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 69447,
+    "cost_after_aid": 48092,
+    "enrollment": 35358,
+    "rep_engineering": "4.5",
+    "rep_business": "4.5",
+    "rep_cs": "4.4",
+    "rep_nursing": "4.1",
+    "rep_psychology": "4.6",
+    "rep_economics": "4.4"
+  },
+  {
+    "unitid": "234076",
+    "usnews_id": "6968",
+    "name": "University of Virginia",
+    "state": "VA",
+    "city": "Charlottesville",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#26",
+    "rank_sort": 26,
+    "overall_score": "83",
+    "acceptance_rate_pct": 16,
+    "hs_gpa_avg": null,
+    "sat_avg": 1410,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1410-1540",
+          "name": "SAT"
+        },
+        {
+          "value": "32-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 65223,
+    "cost_after_aid": 28094,
+    "enrollment": 17848,
+    "rep_engineering": "3.5",
+    "rep_business": "4.1",
+    "rep_cs": "3.9",
+    "rep_nursing": "3.9",
+    "rep_psychology": "4.3",
+    "rep_economics": "4.0"
+  },
+  {
+    "unitid": "199120",
+    "usnews_id": "2974",
+    "name": "University of North Carolina--Chapel Hill",
+    "state": "NC",
+    "city": "Chapel Hill",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#27",
+    "rank_sort": 27,
+    "overall_score": "81",
+    "acceptance_rate_pct": 17,
+    "hs_gpa_avg": null,
+    "sat_avg": 1390,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1390-1530",
+          "name": "SAT"
+        },
+        {
+          "value": "29-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 49601,
+    "cost_after_aid": 23903,
+    "enrollment": 22007,
+    "rep_engineering": "3.1",
+    "rep_business": "4.3",
+    "rep_cs": "3.8",
+    "rep_nursing": "4.1",
+    "rep_psychology": "4.4",
+    "rep_economics": "4.0"
+  },
+  {
+    "unitid": "123961",
+    "usnews_id": "1328",
+    "name": "University of Southern California",
+    "state": "CA",
+    "city": "Los Angeles",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#27",
+    "rank_sort": 27,
+    "overall_score": "81",
+    "acceptance_rate_pct": 11,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1460,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1460-1550",
+          "name": "SAT"
+        },
+        {
+          "value": "32-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 77336,
+    "cost_after_aid": 46527,
+    "enrollment": 20768,
+    "rep_engineering": "3.6",
+    "rep_business": "4.2",
+    "rep_cs": "4.0",
+    "rep_nursing": null,
+    "rep_psychology": "4.0",
+    "rep_economics": "3.8"
+  },
+  {
+    "unitid": "139755",
+    "usnews_id": "1569",
+    "name": "Georgia Institute of Technology",
+    "state": "GA",
+    "city": "Atlanta",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#29",
+    "rank_sort": 29,
+    "overall_score": "79",
+    "acceptance_rate_pct": 13,
+    "hs_gpa_avg": null,
+    "sat_avg": 1380,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1380-1550",
+          "name": "SAT"
+        },
+        {
+          "value": "31-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 36120,
+    "cost_after_aid": 26368,
+    "enrollment": 21028,
+    "rep_engineering": "4.7",
+    "rep_business": "3.9",
+    "rep_cs": "4.6",
+    "rep_nursing": null,
+    "rep_psychology": "3.9",
+    "rep_economics": "3.4"
+  },
+  {
+    "unitid": "110680",
+    "usnews_id": "1317",
+    "name": "University of California San Diego",
+    "state": "CA",
+    "city": "La Jolla",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#29",
+    "rank_sort": 29,
+    "overall_score": "79",
+    "acceptance_rate_pct": 29,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": null,
+    "act_avg": null,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "N/A",
+          "name": "SAT"
+        },
+        {
+          "value": "N/A",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 57261,
+    "cost_after_aid": 66650,
+    "enrollment": 35442,
+    "rep_engineering": "3.9",
+    "rep_business": "3.4",
+    "rep_cs": "4.3",
+    "rep_nursing": null,
+    "rep_psychology": "4.2",
+    "rep_economics": "4.4"
+  },
+  {
+    "unitid": "164924",
+    "usnews_id": "2128",
+    "name": "Boston College",
+    "state": "MA",
+    "city": "Chestnut Hill",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#31",
+    "rank_sort": 31,
+    "overall_score": "78",
+    "acceptance_rate_pct": 14,
+    "hs_gpa_avg": null,
+    "sat_avg": 1430,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1430-1540",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 76424,
+    "cost_after_aid": 36612,
+    "enrollment": 9677,
+    "rep_engineering": null,
+    "rep_business": "3.8",
+    "rep_cs": "3.1",
+    "rep_nursing": "3.9",
+    "rep_psychology": "4.0",
+    "rep_economics": "3.7"
+  },
+  {
+    "unitid": "193900",
+    "usnews_id": "2785",
+    "name": "New York University",
+    "state": "NY",
+    "city": "New York",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#31",
+    "rank_sort": 31,
+    "overall_score": "78",
+    "acceptance_rate_pct": 9,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1480,
+    "act_avg": 34,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1480-1560",
+          "name": "SAT"
+        },
+        {
+          "value": "34-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 68576,
+    "cost_after_aid": 40478,
+    "enrollment": 29471,
+    "rep_engineering": "3.2",
+    "rep_business": "4.5",
+    "rep_cs": "3.7",
+    "rep_nursing": "3.9",
+    "rep_psychology": "4.1",
+    "rep_economics": "4.4"
+  },
+  {
+    "unitid": "168148",
+    "usnews_id": "2219",
+    "name": "Tufts University",
+    "state": "MA",
+    "city": "Medford",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#31",
+    "rank_sort": 31,
+    "overall_score": "78",
+    "acceptance_rate_pct": 11,
+    "hs_gpa_avg": null,
+    "sat_avg": 1450,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1450-1540",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 76558,
+    "cost_after_aid": 32790,
+    "enrollment": 7031,
+    "rep_engineering": "3.2",
+    "rep_business": null,
+    "rep_cs": "3.3",
+    "rep_nursing": null,
+    "rep_psychology": "4.1",
+    "rep_economics": "3.6"
+  },
+  {
+    "unitid": "164988",
+    "usnews_id": "2130",
+    "name": "Boston University",
+    "state": "MA",
+    "city": "Boston",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#34",
+    "rank_sort": 34,
+    "overall_score": "77",
+    "acceptance_rate_pct": 13,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1420,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1420-1530",
+          "name": "SAT"
+        },
+        {
+          "value": "33-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 74594,
+    "cost_after_aid": 28721,
+    "enrollment": 18289,
+    "rep_engineering": "3.3",
+    "rep_business": "3.6",
+    "rep_cs": "3.5",
+    "rep_nursing": null,
+    "rep_psychology": "4.0",
+    "rep_economics": "3.9"
+  },
+  {
+    "unitid": "110644",
+    "usnews_id": "1313",
+    "name": "University of California, Davis",
+    "state": "CA",
+    "city": "Davis",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#34",
+    "rank_sort": 34,
+    "overall_score": "77",
+    "acceptance_rate_pct": 44,
+    "hs_gpa_avg": null,
+    "sat_avg": null,
+    "act_avg": null,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "N/A",
+          "name": "SAT"
+        },
+        {
+          "value": "N/A",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 53002,
+    "cost_after_aid": 53787,
+    "enrollment": 31695,
+    "rep_engineering": "3.6",
+    "rep_business": null,
+    "rep_cs": "3.8",
+    "rep_nursing": null,
+    "rep_psychology": "4.5",
+    "rep_economics": "4.1"
+  },
+  {
+    "unitid": "110653",
+    "usnews_id": "1314",
+    "name": "University of California, Irvine",
+    "state": "CA",
+    "city": "Irvine",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#34",
+    "rank_sort": 34,
+    "overall_score": "77",
+    "acceptance_rate_pct": 29,
+    "hs_gpa_avg": null,
+    "sat_avg": null,
+    "act_avg": null,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "N/A",
+          "name": "SAT"
+        },
+        {
+          "value": "N/A",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 51893,
+    "cost_after_aid": 57685,
+    "enrollment": 30260,
+    "rep_engineering": "3.4",
+    "rep_business": "3.7",
+    "rep_cs": "3.9",
+    "rep_nursing": "3.6",
+    "rep_psychology": "4.4",
+    "rep_economics": "3.9"
+  },
+  {
+    "unitid": "134130",
+    "usnews_id": "1535",
+    "name": "University of Florida",
+    "state": "FL",
+    "city": "Gainesville",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#34",
+    "rank_sort": 34,
+    "overall_score": "77",
+    "acceptance_rate_pct": 20,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1330,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1330-1490",
+          "name": "SAT"
+        },
+        {
+          "value": "29-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 34616,
+    "cost_after_aid": 34976,
+    "enrollment": 37283,
+    "rep_engineering": "3.5",
+    "rep_business": "3.8",
+    "rep_cs": "3.7",
+    "rep_nursing": "3.9",
+    "rep_psychology": "3.9",
+    "rep_economics": "3.1"
+  },
+  {
+    "unitid": "145637",
+    "usnews_id": "1775",
+    "name": "University of Illinois Urbana-Champaign",
+    "state": "IL",
+    "city": "Champaign",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#34",
+    "rank_sort": 34,
+    "overall_score": "77",
+    "acceptance_rate_pct": 37,
+    "hs_gpa_avg": null,
+    "sat_avg": 1390,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1390-1540",
+          "name": "SAT"
+        },
+        {
+          "value": "31-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 41110,
+    "cost_after_aid": 47387,
+    "enrollment": 38572,
+    "rep_engineering": "4.5",
+    "rep_business": "4.1",
+    "rep_cs": "4.6",
+    "rep_nursing": null,
+    "rep_psychology": "4.4",
+    "rep_economics": "3.8"
+  },
+  {
+    "unitid": "228778",
+    "usnews_id": "3658",
+    "name": "The University of Texas--Austin",
+    "state": "TX",
+    "city": "Austin",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#34",
+    "rank_sort": 34,
+    "overall_score": "77",
+    "acceptance_rate_pct": 22,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1200,
+    "act_avg": 26,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1200-1470",
+          "name": "SAT"
+        },
+        {
+          "value": "26-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 44816,
+    "cost_after_aid": 44997,
+    "enrollment": 44314,
+    "rep_engineering": "4.2",
+    "rep_business": "4.3",
+    "rep_cs": "4.4",
+    "rep_nursing": "3.7",
+    "rep_psychology": "4.2",
+    "rep_economics": "4.2"
+  },
+  {
+    "unitid": "240444",
+    "usnews_id": "3895",
+    "name": "University of Wisconsin--Madison",
+    "state": "WI",
+    "city": "Madison",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#34",
+    "rank_sort": 34,
+    "overall_score": "77",
+    "acceptance_rate_pct": 41,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1380,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1380-1520",
+          "name": "SAT"
+        },
+        {
+          "value": "29-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 45931,
+    "cost_after_aid": 21761,
+    "enrollment": 39193,
+    "rep_engineering": "4.0",
+    "rep_business": "4.0",
+    "rep_cs": "4.1",
+    "rep_nursing": "3.8",
+    "rep_psychology": "4.5",
+    "rep_economics": "4.3"
+  },
+  {
+    "unitid": "199847",
+    "usnews_id": "2978",
+    "name": "Wake Forest University",
+    "state": "NC",
+    "city": "Winston Salem",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#34",
+    "rank_sort": 34,
+    "overall_score": "77",
+    "acceptance_rate_pct": 21,
+    "hs_gpa_avg": null,
+    "sat_avg": 1400,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1400-1510",
+          "name": "SAT"
+        },
+        {
+          "value": "32-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 73170,
+    "cost_after_aid": 28576,
+    "enrollment": 5595,
+    "rep_engineering": "3.5",
+    "rep_business": "3.6",
+    "rep_cs": "2.8",
+    "rep_nursing": null,
+    "rep_psychology": "3.9",
+    "rep_economics": "3.2"
+  },
+  {
+    "unitid": "167358",
+    "usnews_id": "2199",
+    "name": "Northeastern University",
+    "state": "MA",
+    "city": "Boston",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#42",
+    "rank_sort": 42,
+    "overall_score": "75",
+    "acceptance_rate_pct": 6,
+    "hs_gpa_avg": null,
+    "sat_avg": 1430,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1430-1530",
+          "name": "SAT"
+        },
+        {
+          "value": "33-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 72700,
+    "cost_after_aid": 43147,
+    "enrollment": 17130,
+    "rep_engineering": "3.5",
+    "rep_business": "3.4",
+    "rep_cs": "3.8",
+    "rep_nursing": "3.6",
+    "rep_psychology": "4.0",
+    "rep_economics": "2.9"
+  },
+  {
+    "unitid": "216597",
+    "usnews_id": "3388",
+    "name": "Villanova University",
+    "state": "PA",
+    "city": "Villanova",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#42",
+    "rank_sort": 42,
+    "overall_score": "75",
+    "acceptance_rate_pct": 28,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1410,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1410-1520",
+          "name": "SAT"
+        },
+        {
+          "value": "32-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 74014,
+    "cost_after_aid": 40811,
+    "enrollment": 6935,
+    "rep_engineering": "2.7",
+    "rep_business": "3.3",
+    "rep_cs": "2.9",
+    "rep_nursing": "3.7",
+    "rep_psychology": "3.6",
+    "rep_economics": "2.8"
+  },
+  {
+    "unitid": "201645",
+    "usnews_id": "3024",
+    "name": "Case Western Reserve University",
+    "state": "OH",
+    "city": "Cleveland",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#44",
+    "rank_sort": 44,
+    "overall_score": "74",
+    "acceptance_rate_pct": 35,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1420,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1420-1530",
+          "name": "SAT"
+        },
+        {
+          "value": "32-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 72106,
+    "cost_after_aid": 42791,
+    "enrollment": 6534,
+    "rep_engineering": "3.2",
+    "rep_business": "3.5",
+    "rep_cs": "3.4",
+    "rep_nursing": "3.9",
+    "rep_psychology": "3.5",
+    "rep_economics": "3.0"
+  },
+  {
+    "unitid": "213543",
+    "usnews_id": "3289",
+    "name": "Lehigh University",
+    "state": "PA",
+    "city": "Bethlehem",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#44",
+    "rank_sort": 44,
+    "overall_score": "74",
+    "acceptance_rate_pct": 29,
+    "hs_gpa_avg": null,
+    "sat_avg": 1370,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1370-1500",
+          "name": "SAT"
+        },
+        {
+          "value": "31-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 70590,
+    "cost_after_aid": 30092,
+    "enrollment": 5986,
+    "rep_engineering": "3.1",
+    "rep_business": "3.0",
+    "rep_cs": "3.2",
+    "rep_nursing": null,
+    "rep_psychology": "3.5",
+    "rep_economics": "2.8"
+  },
+  {
+    "unitid": "204796",
+    "usnews_id": "6883",
+    "name": "The Ohio State University",
+    "state": "OH",
+    "city": "Columbus",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#44",
+    "rank_sort": 44,
+    "overall_score": "74",
+    "acceptance_rate_pct": 49,
+    "hs_gpa_avg": null,
+    "sat_avg": 1340,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1340-1470",
+          "name": "SAT"
+        },
+        {
+          "value": "29-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 44271,
+    "cost_after_aid": 42587,
+    "enrollment": 46627,
+    "rep_engineering": "3.7",
+    "rep_business": "4.0",
+    "rep_cs": "3.8",
+    "rep_nursing": "4.2",
+    "rep_psychology": "4.1",
+    "rep_economics": "3.8"
+  },
+  {
+    "unitid": "186380",
+    "usnews_id": "6964",
+    "name": "Rutgers University--New Brunswick",
+    "state": "NJ",
+    "city": "Piscataway",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#44",
+    "rank_sort": 44,
+    "overall_score": "74",
+    "acceptance_rate_pct": 59,
+    "hs_gpa_avg": null,
+    "sat_avg": 1320,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1320-1490",
+          "name": "SAT"
+        },
+        {
+          "value": "29-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 40839,
+    "cost_after_aid": 50552,
+    "enrollment": 39477,
+    "rep_engineering": "3.3",
+    "rep_business": "3.5",
+    "rep_cs": "3.4",
+    "rep_nursing": "3.7",
+    "rep_psychology": "3.8",
+    "rep_economics": "3.2"
+  },
+  {
+    "unitid": "110705",
+    "usnews_id": "1320",
+    "name": "University of California, Santa Barbara",
+    "state": "CA",
+    "city": "Santa Barbara",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#44",
+    "rank_sort": 44,
+    "overall_score": "74",
+    "acceptance_rate_pct": 38,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": null,
+    "act_avg": null,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "N/A",
+          "name": "SAT"
+        },
+        {
+          "value": "N/A",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 52645,
+    "cost_after_aid": 60458,
+    "enrollment": 23091,
+    "rep_engineering": "3.5",
+    "rep_business": null,
+    "rep_cs": "3.8",
+    "rep_nursing": null,
+    "rep_psychology": "4.1",
+    "rep_economics": "3.8"
+  },
+  {
+    "unitid": "163286",
+    "usnews_id": "2103",
+    "name": "University of Maryland, College Park",
+    "state": "MD",
+    "city": "College Park",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#49",
+    "rank_sort": 49,
+    "overall_score": "73",
+    "acceptance_rate_pct": 45,
+    "hs_gpa_avg": null,
+    "sat_avg": 1390,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1390-1530",
+          "name": "SAT"
+        },
+        {
+          "value": "32-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 44086,
+    "cost_after_aid": 49683,
+    "enrollment": 31875,
+    "rep_engineering": "3.8",
+    "rep_business": "3.8",
+    "rep_cs": "4.2",
+    "rep_nursing": null,
+    "rep_psychology": "4.0",
+    "rep_economics": "3.9"
+  },
+  {
+    "unitid": "195030",
+    "usnews_id": "2894",
+    "name": "University of Rochester",
+    "state": "NY",
+    "city": "Rochester",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#49",
+    "rank_sort": 49,
+    "overall_score": "73",
+    "acceptance_rate_pct": 42,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1380,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1380-1530",
+          "name": "SAT"
+        },
+        {
+          "value": "31-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 73372,
+    "cost_after_aid": 32780,
+    "enrollment": 6096,
+    "rep_engineering": "2.8",
+    "rep_business": "3.3",
+    "rep_cs": "3.4",
+    "rep_nursing": "3.5",
+    "rep_psychology": "3.5",
+    "rep_economics": "3.9"
+  },
+  {
+    "unitid": "236948",
+    "usnews_id": "3798",
+    "name": "University of Washington",
+    "state": "WA",
+    "city": "Seattle",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#49",
+    "rank_sort": 49,
+    "overall_score": "73",
+    "acceptance_rate_pct": 42,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": null,
+    "act_avg": null,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "N/A",
+          "name": "SAT"
+        },
+        {
+          "value": "N/A",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 44640,
+    "cost_after_aid": 53460,
+    "enrollment": 40996,
+    "rep_engineering": "3.7",
+    "rep_business": "3.9",
+    "rep_cs": "4.5",
+    "rep_nursing": "4.3",
+    "rep_psychology": "4.1",
+    "rep_economics": "3.7"
+  },
+  {
+    "unitid": "139959",
+    "usnews_id": "1598",
+    "name": "University of Georgia",
+    "state": "GA",
+    "city": "Athens",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#52",
+    "rank_sort": 52,
+    "overall_score": "72",
+    "acceptance_rate_pct": 34,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1310,
+    "act_avg": 30,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1310-1500",
+          "name": "SAT"
+        },
+        {
+          "value": "30-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 33298,
+    "cost_after_aid": 37232,
+    "enrollment": 32824,
+    "rep_engineering": "2.7",
+    "rep_business": "3.8",
+    "rep_cs": "3.1",
+    "rep_nursing": null,
+    "rep_psychology": "3.8",
+    "rep_economics": "3.2"
+  },
+  {
+    "unitid": "233921",
+    "usnews_id": "3754",
+    "name": "Virginia Tech",
+    "state": "VA",
+    "city": "Blacksburg",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#52",
+    "rank_sort": 52,
+    "overall_score": "72",
+    "acceptance_rate_pct": 55,
+    "hs_gpa_avg": null,
+    "sat_avg": 1280,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1280-1450",
+          "name": "SAT"
+        },
+        {
+          "value": "28-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 39577,
+    "cost_after_aid": 52643,
+    "enrollment": 31536,
+    "rep_engineering": "4.0",
+    "rep_business": "3.5",
+    "rep_cs": "3.9",
+    "rep_nursing": null,
+    "rep_psychology": "3.7",
+    "rep_economics": "3.1"
+  },
+  {
+    "unitid": "231624",
+    "usnews_id": "3705",
+    "name": "William & Mary",
+    "state": "VA",
+    "city": "Williamsburg",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#52",
+    "rank_sort": 52,
+    "overall_score": "72",
+    "acceptance_rate_pct": 37,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1390,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1390-1520",
+          "name": "SAT"
+        },
+        {
+          "value": "32-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 53678,
+    "cost_after_aid": 51516,
+    "enrollment": 6951,
+    "rep_engineering": null,
+    "rep_business": "3.4",
+    "rep_cs": "3.4",
+    "rep_nursing": null,
+    "rep_psychology": "3.8",
+    "rep_economics": "3.6"
+  },
+  {
+    "unitid": "214777",
+    "usnews_id": "6965",
+    "name": "The Pennsylvania State University--University Park",
+    "state": "PA",
+    "city": "University Park",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#55",
+    "rank_sort": 55,
+    "overall_score": "71",
+    "acceptance_rate_pct": 55,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1260,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1260-1430",
+          "name": "SAT"
+        },
+        {
+          "value": "28-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 45214,
+    "cost_after_aid": 57008,
+    "enrollment": 42822,
+    "rep_engineering": "3.8",
+    "rep_business": "3.8",
+    "rep_cs": "3.8",
+    "rep_nursing": "3.5",
+    "rep_psychology": "3.9",
+    "rep_economics": "3.7"
+  },
+  {
+    "unitid": "243780",
+    "usnews_id": "1825",
+    "name": "Purdue University--Main Campus",
+    "state": "IN",
+    "city": "West Lafayette",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#55",
+    "rank_sort": 55,
+    "overall_score": "71",
+    "acceptance_rate_pct": 43,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1210,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1210-1490",
+          "name": "SAT"
+        },
+        {
+          "value": "28-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 28794,
+    "cost_after_aid": 24039,
+    "enrollment": 43633,
+    "rep_engineering": "4.4",
+    "rep_business": "3.8",
+    "rep_cs": "4.3",
+    "rep_nursing": "3.7",
+    "rep_psychology": "4.0",
+    "rep_economics": "3.6"
+  },
+  {
+    "unitid": "122931",
+    "usnews_id": "1326",
+    "name": "Santa Clara University",
+    "state": "CA",
+    "city": "Santa Clara",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#55",
+    "rank_sort": 55,
+    "overall_score": "71",
+    "acceptance_rate_pct": 48,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1320,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1320-1480",
+          "name": "SAT"
+        },
+        {
+          "value": "29-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 65736,
+    "cost_after_aid": 43152,
+    "enrollment": 6695,
+    "rep_engineering": "2.4",
+    "rep_business": "3.3",
+    "rep_cs": "2.7",
+    "rep_nursing": null,
+    "rep_psychology": "3.3",
+    "rep_economics": "2.7"
+  },
+  {
+    "unitid": "135726",
+    "usnews_id": "1536",
+    "name": "University of Miami",
+    "state": "FL",
+    "city": "Coral Gables",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#55",
+    "rank_sort": 55,
+    "overall_score": "71",
+    "acceptance_rate_pct": 18,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1330,
+    "act_avg": 30,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1330-1470",
+          "name": "SAT"
+        },
+        {
+          "value": "30-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 68374,
+    "cost_after_aid": 50129,
+    "enrollment": 13241,
+    "rep_engineering": "2.5",
+    "rep_business": "3.5",
+    "rep_cs": "2.7",
+    "rep_nursing": "3.6",
+    "rep_psychology": "3.7",
+    "rep_economics": "3.0"
+  },
+  {
+    "unitid": "165015",
+    "usnews_id": "2133",
+    "name": "Brandeis University",
+    "state": "MA",
+    "city": "Waltham",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#59",
+    "rank_sort": 59,
+    "overall_score": "70",
+    "acceptance_rate_pct": 45,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1370,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1370-1510",
+          "name": "SAT"
+        },
+        {
+          "value": "31-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 73678,
+    "cost_after_aid": 34677,
+    "enrollment": 3358,
+    "rep_engineering": null,
+    "rep_business": "3.0",
+    "rep_cs": "3.0",
+    "rep_nursing": null,
+    "rep_psychology": "4.0",
+    "rep_economics": "3.4"
+  },
+  {
+    "unitid": "134097",
+    "usnews_id": "1489",
+    "name": "Florida State University",
+    "state": "FL",
+    "city": "Tallahassee",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#59",
+    "rank_sort": 59,
+    "overall_score": "70",
+    "acceptance_rate_pct": 24,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1280,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1280-1430",
+          "name": "SAT"
+        },
+        {
+          "value": "29-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 25702,
+    "cost_after_aid": 30354,
+    "enrollment": 34271,
+    "rep_engineering": null,
+    "rep_business": "3.3",
+    "rep_cs": "3.0",
+    "rep_nursing": "3.5",
+    "rep_psychology": "3.4",
+    "rep_economics": "3.1"
+  },
+  {
+    "unitid": "131469",
+    "usnews_id": "1444",
+    "name": "George Washington University",
+    "state": "DC",
+    "city": "Washington",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#59",
+    "rank_sort": 59,
+    "overall_score": "70",
+    "acceptance_rate_pct": 47,
+    "hs_gpa_avg": null,
+    "sat_avg": 1360,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1360-1490",
+          "name": "SAT"
+        },
+        {
+          "value": "31-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 72420,
+    "cost_after_aid": 50269,
+    "enrollment": 11495,
+    "rep_engineering": "2.8",
+    "rep_business": "3.4",
+    "rep_cs": "3.3",
+    "rep_nursing": "3.8",
+    "rep_psychology": "3.9",
+    "rep_economics": "3.3"
+  },
+  {
+    "unitid": "186867",
+    "usnews_id": "2639",
+    "name": "Stevens Institute of Technology",
+    "state": "NJ",
+    "city": "Hoboken",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#59",
+    "rank_sort": 59,
+    "overall_score": "70",
+    "acceptance_rate_pct": 51,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1360,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1360-1490",
+          "name": "SAT"
+        },
+        {
+          "value": "32-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 68230,
+    "cost_after_aid": 49952,
+    "enrollment": 4185,
+    "rep_engineering": "2.9",
+    "rep_business": "2.8",
+    "rep_cs": "3.1",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  },
+  {
+    "unitid": "196097",
+    "usnews_id": "2838",
+    "name": "Stony Brook University--SUNY",
+    "state": "NY",
+    "city": "Stony Brook",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#59",
+    "rank_sort": 59,
+    "overall_score": "70",
+    "acceptance_rate_pct": 48,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1330,
+    "act_avg": 30,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1330-1490",
+          "name": "SAT"
+        },
+        {
+          "value": "30-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 37241,
+    "cost_after_aid": 45055,
+    "enrollment": 18615,
+    "rep_engineering": "2.9",
+    "rep_business": "2.9",
+    "rep_cs": "3.5",
+    "rep_nursing": "3.4",
+    "rep_psychology": "3.9",
+    "rep_economics": "3.1"
+  },
+  {
+    "unitid": "228723",
+    "usnews_id": "10366",
+    "name": "Texas A&M University",
+    "state": "TX",
+    "city": "College Station",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#59",
+    "rank_sort": 59,
+    "overall_score": "70",
+    "acceptance_rate_pct": 52,
+    "hs_gpa_avg": null,
+    "sat_avg": 1150,
+    "act_avg": 24,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1150-1400",
+          "name": "SAT"
+        },
+        {
+          "value": "24-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 40847,
+    "cost_after_aid": 36936,
+    "enrollment": 62031,
+    "rep_engineering": "3.9",
+    "rep_business": "3.8",
+    "rep_cs": "3.7",
+    "rep_nursing": "3.6",
+    "rep_psychology": "3.5",
+    "rep_economics": "3.6"
+  },
+  {
+    "unitid": "160755",
+    "usnews_id": "2029",
+    "name": "Tulane University of Louisiana",
+    "state": "LA",
+    "city": "New Orleans",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#59",
+    "rank_sort": 59,
+    "overall_score": "70",
+    "acceptance_rate_pct": 14,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1420,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1420-1510",
+          "name": "SAT"
+        },
+        {
+          "value": "32-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 75134,
+    "cost_after_aid": 35078,
+    "enrollment": 6839,
+    "rep_engineering": "2.5",
+    "rep_business": "3.5",
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": "3.6",
+    "rep_economics": "3.0"
+  },
+  {
+    "unitid": "166629",
+    "usnews_id": "2221",
+    "name": "University of Massachusetts--Amherst",
+    "state": "MA",
+    "city": "Amherst",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#59",
+    "rank_sort": 59,
+    "overall_score": "70",
+    "acceptance_rate_pct": 60,
+    "hs_gpa_avg": null,
+    "sat_avg": 1320,
+    "act_avg": 30,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1320-1500",
+          "name": "SAT"
+        },
+        {
+          "value": "30-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 43299,
+    "cost_after_aid": 44274,
+    "enrollment": 24019,
+    "rep_engineering": "3.1",
+    "rep_business": "3.3",
+    "rep_cs": "3.9",
+    "rep_nursing": "3.6",
+    "rep_psychology": "4.0",
+    "rep_economics": "3.0"
+  },
+  {
+    "unitid": "174066",
+    "usnews_id": "3969",
+    "name": "University of Minnesota--Twin Cities",
+    "state": "MN",
+    "city": "Minneapolis",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#59",
+    "rank_sort": 59,
+    "overall_score": "70",
+    "acceptance_rate_pct": 79,
+    "hs_gpa_avg": null,
+    "sat_avg": 1290,
+    "act_avg": 26,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1290-1490",
+          "name": "SAT"
+        },
+        {
+          "value": "26-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 43198,
+    "cost_after_aid": 46684,
+    "enrollment": 42565,
+    "rep_engineering": "3.7",
+    "rep_business": "3.9",
+    "rep_cs": "3.8",
+    "rep_nursing": "4.0",
+    "rep_psychology": "4.2",
+    "rep_economics": "4.0"
+  },
+  {
+    "unitid": "215293",
+    "usnews_id": "3379",
+    "name": "University of Pittsburgh",
+    "state": "PA",
+    "city": "Pittsburgh",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#59",
+    "rank_sort": 59,
+    "overall_score": "70",
+    "acceptance_rate_pct": 59,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1280,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1280-1450",
+          "name": "SAT"
+        },
+        {
+          "value": "29-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 45480,
+    "cost_after_aid": null,
+    "enrollment": 21388,
+    "rep_engineering": "3.3",
+    "rep_business": "3.5",
+    "rep_cs": "3.6",
+    "rep_nursing": "3.9",
+    "rep_psychology": "4.0",
+    "rep_economics": "3.7"
+  },
+  {
+    "unitid": "171100",
+    "usnews_id": "2290",
+    "name": "Michigan State University",
+    "state": "MI",
+    "city": "East Lansing",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#69",
+    "rank_sort": 69,
+    "overall_score": "69",
+    "acceptance_rate_pct": 83,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1160,
+    "act_avg": 26,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1160-1360",
+          "name": "SAT"
+        },
+        {
+          "value": "26-31",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 46094,
+    "cost_after_aid": 60281,
+    "enrollment": 41415,
+    "rep_engineering": "3.3",
+    "rep_business": "3.6",
+    "rep_cs": "3.3",
+    "rep_nursing": "3.6",
+    "rep_psychology": "3.6",
+    "rep_economics": "3.7"
+  },
+  {
+    "unitid": "194824",
+    "usnews_id": "2803",
+    "name": "Rensselaer Polytechnic Institute",
+    "state": "NY",
+    "city": "Troy",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#69",
+    "rank_sort": 69,
+    "overall_score": "69",
+    "acceptance_rate_pct": 67,
+    "hs_gpa_avg": null,
+    "sat_avg": 1370,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1370-1520",
+          "name": "SAT"
+        },
+        {
+          "value": "31-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 67976,
+    "cost_after_aid": 76601,
+    "enrollment": 5833,
+    "rep_engineering": "3.5",
+    "rep_business": "3.2",
+    "rep_cs": "3.6",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  },
+  {
+    "unitid": "445188",
+    "usnews_id": "4127",
+    "name": "University of California, Merced",
+    "state": "CA",
+    "city": "Merced",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#69",
+    "rank_sort": 69,
+    "overall_score": "69",
+    "acceptance_rate_pct": 92,
+    "hs_gpa_avg": 3.6,
+    "sat_avg": null,
+    "act_avg": null,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "N/A",
+          "name": "SAT"
+        },
+        {
+          "value": "N/A",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 51927,
+    "cost_after_aid": 59628,
+    "enrollment": 8234,
+    "rep_engineering": "2.4",
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": "3.5",
+    "rep_economics": null
+  },
+  {
+    "unitid": "196413",
+    "usnews_id": "2882",
+    "name": "Syracuse University",
+    "state": "NY",
+    "city": "Syracuse",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#72",
+    "rank_sort": 72,
+    "overall_score": "68",
+    "acceptance_rate_pct": 49,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1290,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1290-1430",
+          "name": "SAT"
+        },
+        {
+          "value": "29-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 71049,
+    "cost_after_aid": 44454,
+    "enrollment": 16149,
+    "rep_engineering": "2.8",
+    "rep_business": "3.3",
+    "rep_cs": "3.2",
+    "rep_nursing": null,
+    "rep_psychology": "3.6",
+    "rep_economics": "3.5"
+  },
+  {
+    "unitid": "196079",
+    "usnews_id": "2836",
+    "name": "Binghamton University--SUNY",
+    "state": "NY",
+    "city": "Binghamton",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#73",
+    "rank_sort": 73,
+    "overall_score": "67",
+    "acceptance_rate_pct": 37,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1310,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1310-1500",
+          "name": "SAT"
+        },
+        {
+          "value": "31-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 33357,
+    "cost_after_aid": 42401,
+    "enrollment": 14559,
+    "rep_engineering": "2.5",
+    "rep_business": "2.9",
+    "rep_cs": "2.8",
+    "rep_nursing": "3.4",
+    "rep_psychology": "3.8",
+    "rep_economics": "3.0"
+  },
+  {
+    "unitid": "131520",
+    "usnews_id": "1448",
+    "name": "Howard University",
+    "state": "DC",
+    "city": "Washington",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#73",
+    "rank_sort": 73,
+    "overall_score": "67",
+    "acceptance_rate_pct": 42,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1030,
+    "act_avg": 20,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1030-1280",
+          "name": "SAT"
+        },
+        {
+          "value": "20-26",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 38936,
+    "cost_after_aid": 53256,
+    "enrollment": 11084,
+    "rep_engineering": "2.6",
+    "rep_business": "3.1",
+    "rep_cs": "2.7",
+    "rep_nursing": "3.3",
+    "rep_psychology": "3.8",
+    "rep_economics": "2.9"
+  },
+  {
+    "unitid": "151351",
+    "usnews_id": "1809",
+    "name": "Indiana University--Bloomington",
+    "state": "IN",
+    "city": "Bloomington",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#73",
+    "rank_sort": 73,
+    "overall_score": "67",
+    "acceptance_rate_pct": 76,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1200,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1200-1410",
+          "name": "SAT"
+        },
+        {
+          "value": "28-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 42703,
+    "cost_after_aid": 49474,
+    "enrollment": 38463,
+    "rep_engineering": "2.4",
+    "rep_business": "4.3",
+    "rep_cs": "3.4",
+    "rep_nursing": null,
+    "rep_psychology": "4.0",
+    "rep_economics": "3.6"
+  },
+  {
+    "unitid": "199193",
+    "usnews_id": "2972",
+    "name": "North Carolina State University",
+    "state": "NC",
+    "city": "Raleigh",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#73",
+    "rank_sort": 73,
+    "overall_score": "67",
+    "acceptance_rate_pct": 40,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1310,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1310-1450",
+          "name": "SAT"
+        },
+        {
+          "value": "28-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 34961,
+    "cost_after_aid": 36246,
+    "enrollment": 29340,
+    "rep_engineering": "3.6",
+    "rep_business": "3.2",
+    "rep_cs": "3.6",
+    "rep_nursing": null,
+    "rep_psychology": "3.3",
+    "rep_economics": "3.2"
+  },
+  {
+    "unitid": "186399",
+    "usnews_id": "2631",
+    "name": "Rutgers University--Newark",
+    "state": "NJ",
+    "city": "Newark",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#73",
+    "rank_sort": 73,
+    "overall_score": "67",
+    "acceptance_rate_pct": 67,
+    "hs_gpa_avg": null,
+    "sat_avg": null,
+    "act_avg": null,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "N/A",
+          "name": "SAT"
+        },
+        {
+          "value": "N/A",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 40106,
+    "cost_after_aid": 51082,
+    "enrollment": 8138,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.6",
+    "rep_nursing": null,
+    "rep_psychology": "3.6",
+    "rep_economics": null
+  },
+  {
+    "unitid": "129020",
+    "usnews_id": "29013",
+    "name": "University of Connecticut",
+    "state": "CT",
+    "city": "Storrs",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#73",
+    "rank_sort": 73,
+    "overall_score": "67",
+    "acceptance_rate_pct": 54,
+    "hs_gpa_avg": null,
+    "sat_avg": 1250,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1250-1440",
+          "name": "SAT"
+        },
+        {
+          "value": "29-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 44242,
+    "cost_after_aid": 43518,
+    "enrollment": 21042,
+    "rep_engineering": "3.0",
+    "rep_business": "3.3",
+    "rep_cs": "3.3",
+    "rep_nursing": "3.6",
+    "rep_psychology": "3.9",
+    "rep_economics": "3.0"
+  },
+  {
+    "unitid": "168421",
+    "usnews_id": "2233",
+    "name": "Worcester Polytechnic Institute",
+    "state": "MA",
+    "city": "Worcester",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#73",
+    "rank_sort": 73,
+    "overall_score": "67",
+    "acceptance_rate_pct": 62,
+    "hs_gpa_avg": null,
+    "sat_avg": null,
+    "act_avg": null,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "N/A",
+          "name": "SAT"
+        },
+        {
+          "value": "N/A",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 65238,
+    "cost_after_aid": 45052,
+    "enrollment": 5461,
+    "rep_engineering": "3.1",
+    "rep_business": "2.6",
+    "rep_cs": "3.3",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  },
+  {
+    "unitid": "217882",
+    "usnews_id": "3425",
+    "name": "Clemson University",
+    "state": "SC",
+    "city": "Clemson",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#80",
+    "rank_sort": 80,
+    "overall_score": "66",
+    "acceptance_rate_pct": 42,
+    "hs_gpa_avg": null,
+    "sat_avg": 1250,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1250-1410",
+          "name": "SAT"
+        },
+        {
+          "value": "28-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": null,
+    "cost_after_aid": null,
+    "enrollment": 24060,
+    "rep_engineering": "3.1",
+    "rep_business": "3.2",
+    "rep_cs": "3.2",
+    "rep_nursing": "3.8",
+    "rep_psychology": "3.6",
+    "rep_economics": "3.0"
+  },
+  {
+    "unitid": "126775",
+    "usnews_id": "1348",
+    "name": "Colorado School of Mines",
+    "state": "CO",
+    "city": "Golden",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#80",
+    "rank_sort": 80,
+    "overall_score": "66",
+    "acceptance_rate_pct": 58,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1320,
+    "act_avg": 30,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1320-1470",
+          "name": "SAT"
+        },
+        {
+          "value": "30-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 47288,
+    "cost_after_aid": 58419,
+    "enrollment": 6323,
+    "rep_engineering": "3.4",
+    "rep_business": null,
+    "rep_cs": "3.2",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "2.7"
+  },
+  {
+    "unitid": "212054",
+    "usnews_id": "3256",
+    "name": "Drexel University",
+    "state": "PA",
+    "city": "Philadelphia",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#80",
+    "rank_sort": 80,
+    "overall_score": "66",
+    "acceptance_rate_pct": 70,
+    "hs_gpa_avg": null,
+    "sat_avg": 1260,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1260-1440",
+          "name": "SAT"
+        },
+        {
+          "value": "28-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 65448,
+    "cost_after_aid": 51105,
+    "enrollment": 10879,
+    "rep_engineering": "3.1",
+    "rep_business": "3.1",
+    "rep_cs": "3.2",
+    "rep_nursing": "3.5",
+    "rep_psychology": "3.4",
+    "rep_economics": "2.7"
+  },
+  {
+    "unitid": "121150",
+    "usnews_id": "1264",
+    "name": "Pepperdine University",
+    "state": "CA",
+    "city": "Malibu",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#80",
+    "rank_sort": 80,
+    "overall_score": "66",
+    "acceptance_rate_pct": 69,
+    "hs_gpa_avg": 3.6,
+    "sat_avg": 1240,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1240-1430",
+          "name": "SAT"
+        },
+        {
+          "value": "28-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 75202,
+    "cost_after_aid": 46858,
+    "enrollment": 3459,
+    "rep_engineering": null,
+    "rep_business": "3.2",
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": "3.7",
+    "rep_economics": "2.6"
+  },
+  {
+    "unitid": "110671",
+    "usnews_id": "1316",
+    "name": "University of California, Riverside",
+    "state": "CA",
+    "city": "Riverside",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#80",
+    "rank_sort": 80,
+    "overall_score": "66",
+    "acceptance_rate_pct": 86,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": null,
+    "act_avg": null,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "N/A",
+          "name": "SAT"
+        },
+        {
+          "value": "N/A",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 56061,
+    "cost_after_aid": 57474,
+    "enrollment": 24034,
+    "rep_engineering": "2.7",
+    "rep_business": "3.1",
+    "rep_cs": "3.4",
+    "rep_nursing": null,
+    "rep_psychology": "3.8",
+    "rep_economics": "3.3"
+  },
+  {
+    "unitid": "191241",
+    "usnews_id": "2722",
+    "name": "Fordham University",
+    "state": "NY",
+    "city": "New York",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#85",
+    "rank_sort": 85,
+    "overall_score": "65",
+    "acceptance_rate_pct": 58,
+    "hs_gpa_avg": 3.6,
+    "sat_avg": 1340,
+    "act_avg": 30,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1340-1490",
+          "name": "SAT"
+        },
+        {
+          "value": "30-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 70474,
+    "cost_after_aid": 60620,
+    "enrollment": 10383,
+    "rep_engineering": null,
+    "rep_business": "3.3",
+    "rep_cs": "2.4",
+    "rep_nursing": null,
+    "rep_psychology": "3.6",
+    "rep_economics": "2.8"
+  },
+  {
+    "unitid": "185828",
+    "usnews_id": "2621",
+    "name": "New Jersey Institute of Technology",
+    "state": "NJ",
+    "city": "Newark",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#85",
+    "rank_sort": 85,
+    "overall_score": "65",
+    "acceptance_rate_pct": 67,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1218,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1218-1440",
+          "name": "SAT"
+        },
+        {
+          "value": "28-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 42300,
+    "cost_after_aid": 44460,
+    "enrollment": 9827,
+    "rep_engineering": "2.9",
+    "rep_business": "2.5",
+    "rep_cs": "3.1",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  },
+  {
+    "unitid": "228246",
+    "usnews_id": "3613",
+    "name": "Southern Methodist University",
+    "state": "TX",
+    "city": "Dallas",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#85",
+    "rank_sort": 85,
+    "overall_score": "65",
+    "acceptance_rate_pct": 48,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1340,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1340-1480",
+          "name": "SAT"
+        },
+        {
+          "value": "31-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 71816,
+    "cost_after_aid": 40754,
+    "enrollment": 7545,
+    "rep_engineering": "2.5",
+    "rep_business": "3.5",
+    "rep_cs": "2.8",
+    "rep_nursing": null,
+    "rep_psychology": "3.0",
+    "rep_economics": "3.4"
+  },
+  {
+    "unitid": "196088",
+    "usnews_id": "9554",
+    "name": "University at Buffalo--SUNY",
+    "state": "NY",
+    "city": "Buffalo",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#85",
+    "rank_sort": 85,
+    "overall_score": "65",
+    "acceptance_rate_pct": 81,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1220,
+    "act_avg": 27,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1220-1390",
+          "name": "SAT"
+        },
+        {
+          "value": "27-31",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 32466,
+    "cost_after_aid": 44538,
+    "enrollment": 21192,
+    "rep_engineering": "3.1",
+    "rep_business": "3.0",
+    "rep_cs": "3.2",
+    "rep_nursing": "3.5",
+    "rep_psychology": "3.4",
+    "rep_economics": "2.9"
+  },
+  {
+    "unitid": "130943",
+    "usnews_id": "1431",
+    "name": "University of Delaware",
+    "state": "DE",
+    "city": "Newark",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#85",
+    "rank_sort": 85,
+    "overall_score": "65",
+    "acceptance_rate_pct": 73,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1233,
+    "act_avg": 27,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1233-1400",
+          "name": "SAT"
+        },
+        {
+          "value": "27-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 45020,
+    "cost_after_aid": 46937,
+    "enrollment": 19519,
+    "rep_engineering": "3.3",
+    "rep_business": "3.0",
+    "rep_cs": "3.2",
+    "rep_nursing": "3.4",
+    "rep_psychology": "3.7",
+    "rep_economics": "2.8"
+  },
+  {
+    "unitid": "223232",
+    "usnews_id": "6967",
+    "name": "Baylor University",
+    "state": "TX",
+    "city": "Waco",
+    "is_public": true,
+    "school_type": "national-universities",
+    "rank_display": "#90",
+    "rank_sort": 90,
+    "overall_score": "64",
+    "acceptance_rate_pct": 52,
+    "hs_gpa_avg": null,
+    "sat_avg": 1220,
+    "act_avg": 27,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1220-1400",
+          "name": "SAT"
+        },
+        {
+          "value": "27-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 67756,
+    "cost_after_aid": 49759,
+    "enrollment": 14183,
+    "rep_engineering": "2.5",
+    "rep_business": "3.2",
+    "rep_cs": "2.7",
+    "rep_nursing": "3.6",
+    "rep_psychology": "3.6",
+    "rep_economics": "2.9"
+  },
+  {
+    "unitid": "168342",
+    "usnews_id": "2229",
+    "name": "Williams College",
+    "state": "MA",
+    "city": "Williamstown",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#1",
+    "rank_sort": 1,
+    "overall_score": "100",
+    "acceptance_rate_pct": 9,
+    "hs_gpa_avg": null,
+    "sat_avg": 1480,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1480-1560",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 76640,
+    "cost_after_aid": 14750,
+    "enrollment": 2101,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.9",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "4.1"
+  },
+  {
+    "unitid": "164465",
+    "usnews_id": "2115",
+    "name": "Amherst College",
+    "state": "MA",
+    "city": "Amherst",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#2",
+    "rank_sort": 2,
+    "overall_score": "99",
+    "acceptance_rate_pct": 8,
+    "hs_gpa_avg": null,
+    "sat_avg": 1460,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1460-1560",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 76040,
+    "cost_after_aid": 19691,
+    "enrollment": 1907,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.9",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "3.7"
+  },
+  {
+    "unitid": "161004",
+    "usnews_id": "2038",
+    "name": "Bowdoin College",
+    "state": "ME",
+    "city": "Brunswick",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#3",
+    "rank_sort": 3,
+    "overall_score": "94",
+    "acceptance_rate_pct": 7,
+    "hs_gpa_avg": null,
+    "sat_avg": 1460,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1460-1550",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 74968,
+    "cost_after_aid": 22832,
+    "enrollment": 1841,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "3.4"
+  },
+  {
+    "unitid": "112260",
+    "usnews_id": "1170",
+    "name": "Claremont McKenna College",
+    "state": "CA",
+    "city": "Claremont",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#3",
+    "rank_sort": 3,
+    "overall_score": "94",
+    "acceptance_rate_pct": 9,
+    "hs_gpa_avg": null,
+    "sat_avg": 1470,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1470-1550",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 75720,
+    "cost_after_aid": 34481,
+    "enrollment": 1378,
+    "rep_engineering": null,
+    "rep_business": "3.0",
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "3.5"
+  },
+  {
+    "unitid": "121345",
+    "usnews_id": "1173",
+    "name": "Pomona College",
+    "state": "CA",
+    "city": "Claremont",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#3",
+    "rank_sort": 3,
+    "overall_score": "94",
+    "acceptance_rate_pct": 7,
+    "hs_gpa_avg": null,
+    "sat_avg": 1470,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1470-1560",
+          "name": "SAT"
+        },
+        {
+          "value": "32-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 72080,
+    "cost_after_aid": 17974,
+    "enrollment": 1617,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.9",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "3.4"
+  },
+  {
+    "unitid": "216287",
+    "usnews_id": "3370",
+    "name": "Swarthmore College",
+    "state": "PA",
+    "city": "Swarthmore",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#3",
+    "rank_sort": 3,
+    "overall_score": "94",
+    "acceptance_rate_pct": 8,
+    "hs_gpa_avg": null,
+    "sat_avg": 1480,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1480-1560",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 73204,
+    "cost_after_aid": 19386,
+    "enrollment": 1631,
+    "rep_engineering": "3.4",
+    "rep_business": null,
+    "rep_cs": "2.9",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "3.6"
+  },
+  {
+    "unitid": "164155",
+    "usnews_id": "2101",
+    "name": "United States Naval Academy",
+    "state": "MD",
+    "city": "Annapolis",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#3",
+    "rank_sort": 3,
+    "overall_score": "94",
+    "acceptance_rate_pct": 9,
+    "hs_gpa_avg": 0,
+    "sat_avg": 1210,
+    "act_avg": 25,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1210-1410",
+          "name": "SAT"
+        },
+        {
+          "value": "25-31",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 0,
+    "cost_after_aid": null,
+    "enrollment": 4521,
+    "rep_engineering": "4.3",
+    "rep_business": null,
+    "rep_cs": "3.1",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "3.0"
+  },
+  {
+    "unitid": "115409",
+    "usnews_id": "1171",
+    "name": "Harvey Mudd College",
+    "state": "CA",
+    "city": "Claremont",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#8",
+    "rank_sort": 8,
+    "overall_score": "93",
+    "acceptance_rate_pct": 12,
+    "hs_gpa_avg": null,
+    "sat_avg": 1500,
+    "act_avg": 35,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1500-1570",
+          "name": "SAT"
+        },
+        {
+          "value": "35-36",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 77280,
+    "cost_after_aid": 39824,
+    "enrollment": 913,
+    "rep_engineering": "4.5",
+    "rep_business": null,
+    "rep_cs": "3.9",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  },
+  {
+    "unitid": "197036",
+    "usnews_id": "2893",
+    "name": "United States Military Academy at West Point",
+    "state": "NY",
+    "city": "West Point",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#9",
+    "rank_sort": 9,
+    "overall_score": "92",
+    "acceptance_rate_pct": 12,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1210,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1210-1440",
+          "name": "SAT"
+        },
+        {
+          "value": "28-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 0,
+    "cost_after_aid": null,
+    "enrollment": 4507,
+    "rep_engineering": "4.5",
+    "rep_business": null,
+    "rep_cs": "3.1",
+    "rep_nursing": null,
+    "rep_psychology": "3.0",
+    "rep_economics": "3.2"
+  },
+  {
+    "unitid": "168218",
+    "usnews_id": "2224",
+    "name": "Wellesley College",
+    "state": "MA",
+    "city": "Wellesley",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#10",
+    "rank_sort": 10,
+    "overall_score": "91",
+    "acceptance_rate_pct": 15,
+    "hs_gpa_avg": null,
+    "sat_avg": 1450,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1450-1550",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 72930,
+    "cost_after_aid": 24971,
+    "enrollment": 2366,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.7",
+    "rep_nursing": null,
+    "rep_psychology": "3.9",
+    "rep_economics": "3.9"
+  },
+  {
+    "unitid": "128328",
+    "usnews_id": "1369",
+    "name": "United States Air Force Academy",
+    "state": "CO",
+    "city": "Air Force Academy",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#11",
+    "rank_sort": 11,
+    "overall_score": "90",
+    "acceptance_rate_pct": 15,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1230,
+    "act_avg": 26,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1230-1440",
+          "name": "SAT"
+        },
+        {
+          "value": "26-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": null,
+    "cost_after_aid": null,
+    "enrollment": 4142,
+    "rep_engineering": "4.3",
+    "rep_business": "3.1",
+    "rep_cs": "3.1",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "2.9"
+  },
+  {
+    "unitid": "197133",
+    "usnews_id": "2895",
+    "name": "Vassar College",
+    "state": "NY",
+    "city": "Poughkeepsie",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#12",
+    "rank_sort": 12,
+    "overall_score": "89",
+    "acceptance_rate_pct": 21,
+    "hs_gpa_avg": null,
+    "sat_avg": 1440,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1440-1540",
+          "name": "SAT"
+        },
+        {
+          "value": "33-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 77160,
+    "cost_after_aid": 31104,
+    "enrollment": 2514,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.5",
+    "rep_nursing": null,
+    "rep_psychology": "3.9",
+    "rep_economics": "3.4"
+  },
+  {
+    "unitid": "234207",
+    "usnews_id": "3768",
+    "name": "Washington and Lee University",
+    "state": "VA",
+    "city": "Lexington",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#12",
+    "rank_sort": 12,
+    "overall_score": "89",
+    "acceptance_rate_pct": 14,
+    "hs_gpa_avg": null,
+    "sat_avg": 1430,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1430-1530",
+          "name": "SAT"
+        },
+        {
+          "value": "33-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 74860,
+    "cost_after_aid": 26479,
+    "enrollment": 1916,
+    "rep_engineering": null,
+    "rep_business": "2.8",
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  },
+  {
+    "unitid": "191515",
+    "usnews_id": "2728",
+    "name": "Hamilton College",
+    "state": "NY",
+    "city": "Clinton",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#14",
+    "rank_sort": 14,
+    "overall_score": "88",
+    "acceptance_rate_pct": 14,
+    "hs_gpa_avg": null,
+    "sat_avg": 1420,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1420-1530",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 75960,
+    "cost_after_aid": 30183,
+    "enrollment": 1980,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "3.0"
+  },
+  {
+    "unitid": "130697",
+    "usnews_id": "1424",
+    "name": "Wesleyan University",
+    "state": "CT",
+    "city": "Middletown",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#14",
+    "rank_sort": 14,
+    "overall_score": "88",
+    "acceptance_rate_pct": 16,
+    "hs_gpa_avg": null,
+    "sat_avg": 1440,
+    "act_avg": 34,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1440-1540",
+          "name": "SAT"
+        },
+        {
+          "value": "34-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 76320,
+    "cost_after_aid": 24324,
+    "enrollment": 3043,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.5",
+    "rep_nursing": null,
+    "rep_psychology": "3.7",
+    "rep_economics": "3.5"
+  },
+  {
+    "unitid": "173258",
+    "usnews_id": "2340",
+    "name": "Carleton College",
+    "state": "MN",
+    "city": "Northfield",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#16",
+    "rank_sort": 16,
+    "overall_score": "87",
+    "acceptance_rate_pct": 22,
+    "hs_gpa_avg": null,
+    "sat_avg": 1450,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1450-1550",
+          "name": "SAT"
+        },
+        {
+          "value": "32-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 75666,
+    "cost_after_aid": 27773,
+    "enrollment": 1974,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.4",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "3.4"
+  },
+  {
+    "unitid": "198385",
+    "usnews_id": "2918",
+    "name": "Davidson College",
+    "state": "NC",
+    "city": "Davidson",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#16",
+    "rank_sort": 16,
+    "overall_score": "87",
+    "acceptance_rate_pct": 13,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1405,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1405-1515",
+          "name": "SAT"
+        },
+        {
+          "value": "32-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 73740,
+    "cost_after_aid": 25969,
+    "enrollment": 1860,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "1.9",
+    "rep_nursing": null,
+    "rep_psychology": "3.9",
+    "rep_economics": "3.2"
+  },
+  {
+    "unitid": "153384",
+    "usnews_id": "1868",
+    "name": "Grinnell College",
+    "state": "IA",
+    "city": "Grinnell",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#16",
+    "rank_sort": 16,
+    "overall_score": "87",
+    "acceptance_rate_pct": 16,
+    "hs_gpa_avg": null,
+    "sat_avg": 1420,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1420-1550",
+          "name": "SAT"
+        },
+        {
+          "value": "31-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 74154,
+    "cost_after_aid": 23742,
+    "enrollment": 1668,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.4",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "3.2"
+  },
+  {
+    "unitid": "189097",
+    "usnews_id": "2708",
+    "name": "Barnard College",
+    "state": "NY",
+    "city": "NYC",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#19",
+    "rank_sort": 19,
+    "overall_score": "86",
+    "acceptance_rate_pct": 10,
+    "hs_gpa_avg": null,
+    "sat_avg": 1460,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1460-1550",
+          "name": "SAT"
+        },
+        {
+          "value": "32-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 75592,
+    "cost_after_aid": 31262,
+    "enrollment": 3223,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.3",
+    "rep_nursing": null,
+    "rep_psychology": "3.9",
+    "rep_economics": "3.4"
+  },
+  {
+    "unitid": "230959",
+    "usnews_id": "3691",
+    "name": "Middlebury College",
+    "state": "VT",
+    "city": "Middlebury",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#19",
+    "rank_sort": 19,
+    "overall_score": "86",
+    "acceptance_rate_pct": 13,
+    "hs_gpa_avg": null,
+    "sat_avg": 1450,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1450-1550",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 73466,
+    "cost_after_aid": 29125,
+    "enrollment": 2653,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.2",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "3.5"
+  },
+  {
+    "unitid": "233374",
+    "usnews_id": "3744",
+    "name": "University of Richmond",
+    "state": "VA",
+    "city": "University of Richmond",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#21",
+    "rank_sort": 21,
+    "overall_score": "85",
+    "acceptance_rate_pct": 22,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1400,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1400-1520",
+          "name": "SAT"
+        },
+        {
+          "value": "33-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 70725,
+    "cost_after_aid": 29983,
+    "enrollment": 3052,
+    "rep_engineering": null,
+    "rep_business": "3.0",
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "2.9"
+  },
+  {
+    "unitid": "161086",
+    "usnews_id": "2039",
+    "name": "Colby College",
+    "state": "ME",
+    "city": "Waterville",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#22",
+    "rank_sort": 22,
+    "overall_score": "84",
+    "acceptance_rate_pct": 8,
+    "hs_gpa_avg": null,
+    "sat_avg": 1430,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1430-1560",
+          "name": "SAT"
+        },
+        {
+          "value": "32-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 75790,
+    "cost_after_aid": 19686,
+    "enrollment": 2360,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.1",
+    "rep_nursing": null,
+    "rep_psychology": "3.7",
+    "rep_economics": "3.3"
+  },
+  {
+    "unitid": "190099",
+    "usnews_id": "2701",
+    "name": "Colgate University",
+    "state": "NY",
+    "city": "Hamilton",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#22",
+    "rank_sort": 22,
+    "overall_score": "84",
+    "acceptance_rate_pct": 18,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1430,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1430-1530",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 77290,
+    "cost_after_aid": 23922,
+    "enrollment": 3065,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.4",
+    "rep_nursing": null,
+    "rep_psychology": "3.6",
+    "rep_economics": "3.3"
+  },
+  {
+    "unitid": "166124",
+    "usnews_id": "2141",
+    "name": "College of the Holy Cross",
+    "state": "MA",
+    "city": "Worcester",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#22",
+    "rank_sort": 22,
+    "overall_score": "84",
+    "acceptance_rate_pct": 19,
+    "hs_gpa_avg": 3.6,
+    "sat_avg": 1340,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1340-1450",
+          "name": "SAT"
+        },
+        {
+          "value": "29-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 71150,
+    "cost_after_aid": 38276,
+    "enrollment": 3106,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": "3.2",
+    "rep_economics": "2.9"
+  },
+  {
+    "unitid": "167835",
+    "usnews_id": "2209",
+    "name": "Smith College",
+    "state": "MA",
+    "city": "Northampton",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#22",
+    "rank_sort": 22,
+    "overall_score": "84",
+    "acceptance_rate_pct": 22,
+    "hs_gpa_avg": null,
+    "sat_avg": 1410,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1410-1520",
+          "name": "SAT"
+        },
+        {
+          "value": "32-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 70768,
+    "cost_after_aid": 23516,
+    "enrollment": 2578,
+    "rep_engineering": "3.6",
+    "rep_business": null,
+    "rep_cs": "2.7",
+    "rep_nursing": null,
+    "rep_psychology": "3.8",
+    "rep_economics": "3.4"
+  },
+  {
+    "unitid": "160977",
+    "usnews_id": "2036",
+    "name": "Bates College",
+    "state": "ME",
+    "city": "Lewiston",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#26",
+    "rank_sort": 26,
+    "overall_score": "81",
+    "acceptance_rate_pct": 15,
+    "hs_gpa_avg": null,
+    "sat_avg": 1430,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1430-1540",
+          "name": "SAT"
+        },
+        {
+          "value": "31-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 73760,
+    "cost_after_aid": 31006,
+    "enrollment": 1736,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": "3.6",
+    "rep_economics": "3.2"
+  },
+  {
+    "unitid": "212911",
+    "usnews_id": "3274",
+    "name": "Haverford College",
+    "state": "PA",
+    "city": "Haverford",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#26",
+    "rank_sort": 26,
+    "overall_score": "81",
+    "acceptance_rate_pct": 13,
+    "hs_gpa_avg": null,
+    "sat_avg": 1440,
+    "act_avg": 33,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1440-1540",
+          "name": "SAT"
+        },
+        {
+          "value": "33-35",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 75482,
+    "cost_after_aid": 26328,
+    "enrollment": 1420,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  },
+  {
+    "unitid": "173902",
+    "usnews_id": "2358",
+    "name": "Macalester College",
+    "state": "MN",
+    "city": "Saint Paul",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#28",
+    "rank_sort": 28,
+    "overall_score": "80",
+    "acceptance_rate_pct": 28,
+    "hs_gpa_avg": null,
+    "sat_avg": 1400,
+    "act_avg": 30,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1400-1525",
+          "name": "SAT"
+        },
+        {
+          "value": "30-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 74724,
+    "cost_after_aid": 30905,
+    "enrollment": 2068,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.0",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "3.1"
+  },
+  {
+    "unitid": "211291",
+    "usnews_id": "3238",
+    "name": "Bucknell University",
+    "state": "PA",
+    "city": "Lewisburg",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#29",
+    "rank_sort": 29,
+    "overall_score": "78",
+    "acceptance_rate_pct": 32,
+    "hs_gpa_avg": 3.6,
+    "sat_avg": 1320,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1320-1455",
+          "name": "SAT"
+        },
+        {
+          "value": "31-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 73500,
+    "cost_after_aid": 42523,
+    "enrollment": 3928,
+    "rep_engineering": "4.1",
+    "rep_business": "2.8",
+    "rep_cs": "2.7",
+    "rep_nursing": null,
+    "rep_psychology": "3.6",
+    "rep_economics": "2.7"
+  },
+  {
+    "unitid": "213385",
+    "usnews_id": "3284",
+    "name": "Lafayette College",
+    "state": "PA",
+    "city": "Easton",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#30",
+    "rank_sort": 30,
+    "overall_score": "77",
+    "acceptance_rate_pct": 31,
+    "hs_gpa_avg": 3.6,
+    "sat_avg": 1340,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1340-1500",
+          "name": "SAT"
+        },
+        {
+          "value": "31-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 70846,
+    "cost_after_aid": 34272,
+    "enrollment": 2675,
+    "rep_engineering": "3.6",
+    "rep_business": null,
+    "rep_cs": "2.3",
+    "rep_nursing": null,
+    "rep_psychology": "3.2",
+    "rep_economics": "2.7"
+  },
+  {
+    "unitid": "211273",
+    "usnews_id": "3237",
+    "name": "Bryn Mawr College",
+    "state": "PA",
+    "city": "Bryn Mawr",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#31",
+    "rank_sort": 31,
+    "overall_score": "75",
+    "acceptance_rate_pct": 28,
+    "hs_gpa_avg": null,
+    "sat_avg": 1290,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1290-1480",
+          "name": "SAT"
+        },
+        {
+          "value": "29-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 72410,
+    "cost_after_aid": 29362,
+    "enrollment": 1288,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": "3.6",
+    "rep_economics": null
+  },
+  {
+    "unitid": "202523",
+    "usnews_id": "3042",
+    "name": "Denison University",
+    "state": "OH",
+    "city": "Granville",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#31",
+    "rank_sort": 31,
+    "overall_score": "75",
+    "acceptance_rate_pct": 20,
+    "hs_gpa_avg": null,
+    "sat_avg": 1270,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1270-1430",
+          "name": "SAT"
+        },
+        {
+          "value": "28-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 74000,
+    "cost_after_aid": 35331,
+    "enrollment": 2458,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": "3.0",
+    "rep_economics": "2.6"
+  },
+  {
+    "unitid": "130590",
+    "usnews_id": "1414",
+    "name": "Trinity College",
+    "state": "CT",
+    "city": "Hartford",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#31",
+    "rank_sort": 31,
+    "overall_score": "75",
+    "acceptance_rate_pct": 30,
+    "hs_gpa_avg": null,
+    "sat_avg": 1330,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1330-1470",
+          "name": "SAT"
+        },
+        {
+          "value": "31-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 76150,
+    "cost_after_aid": 35654,
+    "enrollment": 2112,
+    "rep_engineering": "2.4",
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": "3.2",
+    "rep_economics": "2.7"
+  },
+  {
+    "unitid": "126678",
+    "usnews_id": "1347",
+    "name": "Colorado College",
+    "state": "CO",
+    "city": "Colorado Springs",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#34",
+    "rank_sort": 34,
+    "overall_score": "74",
+    "acceptance_rate_pct": 22,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1320,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1320-1480",
+          "name": "SAT"
+        },
+        {
+          "value": "31-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 76230,
+    "cost_after_aid": 28669,
+    "enrollment": 1887,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "2.6"
+  },
+  {
+    "unitid": "212577",
+    "usnews_id": "3265",
+    "name": "Franklin & Marshall College",
+    "state": "PA",
+    "city": "Lancaster",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#34",
+    "rank_sort": 34,
+    "overall_score": "74",
+    "acceptance_rate_pct": 32,
+    "hs_gpa_avg": null,
+    "sat_avg": 1300,
+    "act_avg": 29,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1300-1490",
+          "name": "SAT"
+        },
+        {
+          "value": "29-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 75116,
+    "cost_after_aid": 35202,
+    "enrollment": 1778,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  },
+  {
+    "unitid": "166939",
+    "usnews_id": "2192",
+    "name": "Mount Holyoke College",
+    "state": "MA",
+    "city": "South Hadley",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#34",
+    "rank_sort": 34,
+    "overall_score": "74",
+    "acceptance_rate_pct": 38,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1340,
+    "act_avg": 30,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1340-1510",
+          "name": "SAT"
+        },
+        {
+          "value": "30-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 71450,
+    "cost_after_aid": 34081,
+    "enrollment": 2135,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.5",
+    "rep_nursing": null,
+    "rep_psychology": "3.7",
+    "rep_economics": null
+  },
+  {
+    "unitid": "141060",
+    "usnews_id": "1594",
+    "name": "Spelman College",
+    "state": "GA",
+    "city": "Atlanta",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#34",
+    "rank_sort": 34,
+    "overall_score": "74",
+    "acceptance_rate_pct": 24,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1090,
+    "act_avg": 22,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1090-1300",
+          "name": "SAT"
+        },
+        {
+          "value": "22-28",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 33608,
+    "cost_after_aid": 36583,
+    "enrollment": 2597,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": "3.5",
+    "rep_economics": "2.7"
+  },
+  {
+    "unitid": "120254",
+    "usnews_id": "1249",
+    "name": "Occidental College",
+    "state": "CA",
+    "city": "Los Angeles",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#38",
+    "rank_sort": 38,
+    "overall_score": "73",
+    "acceptance_rate_pct": 45,
+    "hs_gpa_avg": 3.6,
+    "sat_avg": 1370,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1370-1520",
+          "name": "SAT"
+        },
+        {
+          "value": "31-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 71103,
+    "cost_after_aid": 36628,
+    "enrollment": 1822,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "2.2",
+    "rep_nursing": null,
+    "rep_psychology": "3.1",
+    "rep_economics": null
+  },
+  {
+    "unitid": "123165",
+    "usnews_id": "1174",
+    "name": "Scripps College",
+    "state": "CA",
+    "city": "Claremont",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#38",
+    "rank_sort": 38,
+    "overall_score": "73",
+    "acceptance_rate_pct": 40,
+    "hs_gpa_avg": null,
+    "sat_avg": 1420,
+    "act_avg": 32,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1420-1520",
+          "name": "SAT"
+        },
+        {
+          "value": "32-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 70926,
+    "cost_after_aid": 34665,
+    "enrollment": 1103,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  },
+  {
+    "unitid": "229267",
+    "usnews_id": "3647",
+    "name": "Trinity University",
+    "state": "TX",
+    "city": "San Antonio",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#38",
+    "rank_sort": 38,
+    "overall_score": "73",
+    "acceptance_rate_pct": 25,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1350,
+    "act_avg": 30,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1350-1490",
+          "name": "SAT"
+        },
+        {
+          "value": "30-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 59280,
+    "cost_after_aid": 30813,
+    "enrollment": 2423,
+    "rep_engineering": "2.8",
+    "rep_business": "2.3",
+    "rep_cs": "1.9",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  },
+  {
+    "unitid": "203535",
+    "usnews_id": "3065",
+    "name": "Kenyon College",
+    "state": "OH",
+    "city": "Gambier",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#41",
+    "rank_sort": 41,
+    "overall_score": "72",
+    "acceptance_rate_pct": 30,
+    "hs_gpa_avg": null,
+    "sat_avg": 1380,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1380-1505",
+          "name": "SAT"
+        },
+        {
+          "value": "31-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": null,
+    "cost_after_aid": null,
+    "enrollment": 2052,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "2.7"
+  },
+  {
+    "unitid": "195526",
+    "usnews_id": "2814",
+    "name": "Skidmore College",
+    "state": "NY",
+    "city": "Saratoga Springs",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#41",
+    "rank_sort": 41,
+    "overall_score": "72",
+    "acceptance_rate_pct": 24,
+    "hs_gpa_avg": null,
+    "sat_avg": 1340,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1340-1470",
+          "name": "SAT"
+        },
+        {
+          "value": "31-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 73590,
+    "cost_after_aid": 35150,
+    "enrollment": 2719,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": "3.6",
+    "rep_economics": null
+  },
+  {
+    "unitid": "399911",
+    "usnews_id": "38144",
+    "name": "Soka University of America",
+    "state": "CA",
+    "city": "Aliso Viejo",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#41",
+    "rank_sort": 41,
+    "overall_score": "72",
+    "acceptance_rate_pct": 36,
+    "hs_gpa_avg": 3.6,
+    "sat_avg": 1225,
+    "act_avg": 22,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1225-1448",
+          "name": "SAT"
+        },
+        {
+          "value": "22-25",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 41016,
+    "cost_after_aid": 27030,
+    "enrollment": 462,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  },
+  {
+    "unitid": "121257",
+    "usnews_id": "1172",
+    "name": "Pitzer College",
+    "state": "CA",
+    "city": "Claremont",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#44",
+    "rank_sort": 44,
+    "overall_score": "71",
+    "acceptance_rate_pct": 27,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": null,
+    "act_avg": null,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "N/A",
+          "name": "SAT"
+        },
+        {
+          "value": "N/A",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 70496,
+    "cost_after_aid": 35816,
+    "enrollment": 1193,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  },
+  {
+    "unitid": "196866",
+    "usnews_id": "2889",
+    "name": "Union College",
+    "state": "NY",
+    "city": "Schenectady",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#44",
+    "rank_sort": 44,
+    "overall_score": "71",
+    "acceptance_rate_pct": 43,
+    "hs_gpa_avg": 3.7,
+    "sat_avg": 1320,
+    "act_avg": 30,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1320-1470",
+          "name": "SAT"
+        },
+        {
+          "value": "30-34",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 74313,
+    "cost_after_aid": 33703,
+    "enrollment": 1954,
+    "rep_engineering": "3.4",
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "2.7"
+  },
+  {
+    "unitid": "152673",
+    "usnews_id": "1844",
+    "name": "Wabash College",
+    "state": "IN",
+    "city": "Crawfordsville",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#44",
+    "rank_sort": 44,
+    "overall_score": "71",
+    "acceptance_rate_pct": 57,
+    "hs_gpa_avg": 3.5,
+    "sat_avg": 1130,
+    "act_avg": 24,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1130-1343",
+          "name": "SAT"
+        },
+        {
+          "value": "24-30",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 54100,
+    "cost_after_aid": 27641,
+    "enrollment": 897,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  },
+  {
+    "unitid": "128902",
+    "usnews_id": "1379",
+    "name": "Connecticut College",
+    "state": "CT",
+    "city": "New London",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#47",
+    "rank_sort": 47,
+    "overall_score": "70",
+    "acceptance_rate_pct": 39,
+    "hs_gpa_avg": null,
+    "sat_avg": 1360,
+    "act_avg": 31,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1360-1510",
+          "name": "SAT"
+        },
+        {
+          "value": "31-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 72730,
+    "cost_after_aid": 39227,
+    "enrollment": 1953,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "1.7",
+    "rep_nursing": null,
+    "rep_psychology": "2.9",
+    "rep_economics": "2.3"
+  },
+  {
+    "unitid": "170286",
+    "usnews_id": "2272",
+    "name": "Hillsdale College",
+    "state": "MI",
+    "city": "Hillsdale",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#47",
+    "rank_sort": 47,
+    "overall_score": "70",
+    "acceptance_rate_pct": 19,
+    "hs_gpa_avg": 3.9,
+    "sat_avg": 1330,
+    "act_avg": 30,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1330-1490",
+          "name": "SAT"
+        },
+        {
+          "value": "30-33",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 35170,
+    "cost_after_aid": 36594,
+    "enrollment": 1565,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": null,
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "2.1"
+  },
+  {
+    "unitid": "150400",
+    "usnews_id": "1792",
+    "name": "DePauw University",
+    "state": "IN",
+    "city": "Greencastle",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#49",
+    "rank_sort": 49,
+    "overall_score": "69",
+    "acceptance_rate_pct": 56,
+    "hs_gpa_avg": null,
+    "sat_avg": 1160,
+    "act_avg": 26,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1160-1390",
+          "name": "SAT"
+        },
+        {
+          "value": "26-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 63880,
+    "cost_after_aid": 31239,
+    "enrollment": 1858,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "1.9",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": "2.5"
+  },
+  {
+    "unitid": "221351",
+    "usnews_id": "3519",
+    "name": "Rhodes College",
+    "state": "TN",
+    "city": "Memphis",
+    "is_public": true,
+    "school_type": "national-liberal-arts-colleges",
+    "rank_display": "#49",
+    "rank_sort": 49,
+    "overall_score": "69",
+    "acceptance_rate_pct": 52,
+    "hs_gpa_avg": 3.8,
+    "sat_avg": 1330,
+    "act_avg": 28,
+    "test_avgs": {
+      "displayValue": [
+        {
+          "value": "1330-1506",
+          "name": "SAT"
+        },
+        {
+          "value": "28-32",
+          "name": "ACT"
+        }
+      ]
+    },
+    "tuition": 61060,
+    "cost_after_aid": 30711,
+    "enrollment": 1739,
+    "rep_engineering": null,
+    "rep_business": null,
+    "rep_cs": "1.7",
+    "rep_nursing": null,
+    "rep_psychology": null,
+    "rep_economics": null
+  }
+]
