@@ -1,0 +1,17 @@
+# Field-Specific College Chances & Verifiable Backups
+
+Static web application and unattended nightly data pipeline that evaluates an undergraduate applicant profile (in `r/collegeresults` format) across **all 330 federal undergraduate degree fields** and **1,232 U.S. four-year colleges and universities**.
+
+## Core Capabilities
+
+1. **All 330 Federal Undergraduate Fields + Split-Adjusted Canonical Views**:
+   - Ranks Top 20 programs and Top 21-90 Realistic Backups in every 4-digit federal Classification of Instructional Programs (CIP) bachelor's degree category.
+   - Merges administrative IPEDS reporting splits (such as Computer Science combining CIP `1107` and `1101`, Economics combining `4506` and `3039`, and Business incorporating Cornell Dyson `0101` alongside `5201/5202/5208/5213`).
+2. **Primary Data Sources & Explicit Verification Tiers**:
+   - **Tier 1 (Official Institutional & Federal)**: U.S. Department of Education College Scorecard Institution and Field-of-Study cohorts, university Common Data Sets (early vs regular rates, testing rules, residency caps), U.S. News 2027 verified rankings and peer reputation scores, and OpenAlex institutional and field citation metrics.
+   - **Tier 2A / 2B (Proof-Backed Community Submissions)**: Profiles accompanied by decision screenshots or score report PDFs graded via SHA-256 deduplication, EXIF/PDF editing-tool checks, Error Level Analysis (ELA) pixel recompression uniformity, and Tesseract optical character recognition.
+   - **Tier 3A / 3B / 3C (Confidence-Graded Crowdsourced Feeds)**: 3,892+ posts across Reddit (`r/collegeresults` and `r/IntlToUSA`), College Confidential, and DC Urban Moms Forum 47, each scored `0%-95%` for internal consistency and counterfactual completeness.
+3. **Explicit Backup Qualification & Trap Disqualification Audit**:
+   - Enforces restricted direct-admit major caps (such as UW Seattle Out-of-State Computer Science ~2.5% and UIUC Grainger Computer Science ~7.2%), permanent Test-Blind rules (University of California campuses), and international need-aware financial aid rules so restricted reaches are never mislabeled as backups.
+4. **Nightly Unattended Refresh**:
+   - `.github/workflows/nightly-refresh.yml` runs every night at `02:15 UTC` to pull fresh forum outcome posts and upstream source health checks, grade every new record, and update the live site automatically.
