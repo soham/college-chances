@@ -287,7 +287,13 @@ def check_federal_and_openalex_headers() -> dict[str, str]:
     status: dict[str, str] = {}
     for key, url in (("scorecard_inst", SCORECARD_INST_URL), ("scorecard_fos", SCORECARD_FOS_URL)):
         try:
-            req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": HTTP_USER_AGENT})
+            req = urllib.request.Request(
+                url,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36",
+                    "Range": "bytes=0-0",
+                },
+            )
             with urllib.request.urlopen(req, timeout=12) as resp:
                 status[key] = resp.headers.get("Last-Modified") or f"HTTP {resp.status}"
         except Exception as exc:
