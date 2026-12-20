@@ -312,6 +312,58 @@
           </fieldset>
 
           <fieldset class="form-section">
+            <legend>Subject Coursework &amp; Major Prerequisites</legend>
+            <div id="prereqReadinessBox" class="prereq-box prereq-ready">
+              <div class="prereq-header-row">
+                <strong id="prereqArchetypeTitle">Major Subject Readiness</strong>
+                <span id="prereqStatusBadge" class="pill pill-green">Meets All Prerequisites</span>
+              </div>
+              <div id="prereqSummaryText" class="micro-note" style="color:var(--text);"></div>
+              <div id="prereqMissingList" class="prereq-missing hidden"></div>
+              <div id="prereqTrapNote" class="micro-note"></div>
+            </div>
+
+            <div class="form-group" style="margin-top:10px;margin-bottom:10px;">
+              <label for="mathLevelSelect" class="field-label">Highest Secondary Mathematics Completed</label>
+              <select id="mathLevelSelect">
+                <option value="advanced_calc">Advanced Calculus / Calc BC / Further Maths / IB Math HL / CBSE 041</option>
+                <option value="calc_1" selected>Calculus I / Calc AB / A-Level Math / IB Math SL / Grade 12 Calc</option>
+                <option value="precalc_trig">Pre-Calculus / Trigonometry / Statistics Only (No Calculus)</option>
+                <option value="alg2_or_lower">Algebra II / Integrated Math 3 or Lower</option>
+              </select>
+            </div>
+
+            <div class="field-label">Completed Senior / Lab Sciences &amp; Writing Core</div>
+            <div class="hooks-grid" style="margin-bottom:10px;">
+              <label class="checkbox-row"><input type="checkbox" id="hasPhysicsCheck" checked /><span>Physics</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="hasChemistryCheck" checked /><span>Lab Chemistry</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="hasBiologyCheck" checked /><span>Lab Biology</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="hasCsCourseCheck" /><span>Computer Science</span></label>
+              <label class="checkbox-row" style="grid-column:1 / -1;"><input type="checkbox" id="hasHumanitiesCoreCheck" checked /><span>4-Year English, History &amp; Essay-Writing Core</span></label>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:0;">
+              <div>
+                <label for="foreignLangSelect" class="field-label">World / Foreign Language</label>
+                <select id="foreignLangSelect">
+                  <option value="4">4+ Years / Bilingual Diploma</option>
+                  <option value="3" selected>3 Years</option>
+                  <option value="2">2 Years (UC A-G Minimum)</option>
+                  <option value="1">0 to 1 Year</option>
+                </select>
+              </div>
+              <div>
+                <label for="artSupplementSelect" class="field-label">Arts / Architecture Supplement</label>
+                <select id="artSupplementSelect">
+                  <option value="none" selected>None (Standard Academic)</option>
+                  <option value="portfolio_ready">Visual / Architecture Portfolio Ready</option>
+                  <option value="audition_ready">Music / Drama / Dance Audition Ready</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
             <legend>Hooks &amp; Institutional Priorities</legend>
             <div class="hooks-grid">
               <label class="checkbox-row"><input type="checkbox" id="hookFirstGen" /><span>First-Generation College</span></label>

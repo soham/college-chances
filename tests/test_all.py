@@ -13,6 +13,7 @@ from pathlib import Path
 from pipeline.confidence_grader import grade_crowdsourced_post, grade_uploaded_proof
 from pipeline.config import DATA_DIR, ROOT_DIR
 from pipeline.curricula import SUPPORTED_CURRICULA, concord_to_gpa4, extract_any_curriculum_from_text, parse_alevel_string
+from pipeline.prerequisites import PREREQ_ARCHETYPES, resolve_prereq_archetype_for_field
 from pipeline.process_issue_submission import process_submission_event
 
 
@@ -27,8 +28,29 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
         self.assertGreaterEqual(self.catalog["field_count"], 320)
         self.assertGreaterEqual(self.catalog["school_count"], 1100)
         self.assertGreaterEqual(len(self.catalog.get("supported_curricula", [])), 14)
+        self.assertEqual(len(self.catalog.get("prereq_archetypes", {})), 18)
         judgment_ids = {j["id"] for j in self.catalog.get("documented_judgments", [])}
         self.assertIn("J6_MULTI_CURRICULUM_CONCORDANCE", judgment_ids)
+        self.assertIn("J7_SUBJECT_PREREQUISITE_GATES", judgment_ids)
+
+        # Every single one of the 330 selectable fields must have a valid prerequisite archetype
+        arch_keys = set(self.catalog["prereq_archetypes"].keys())
+        for f in self.catalog["fields"]:
+            self.assertIn(f.get("prereq_key"), arch_keys, f"Missing valid prereq_key on {f['code']}")
+
+        field_prereqs = {f["code"]: f["prereq_key"] for f in self.catalog["fields"]}
+        self.assertEqual(field_prereqs["GRP_ENG_ALL"], "eng_phys_core")
+        self.assertEqual(field_prereqs["CIP_1407"], "eng_chem_bio")
+        self.assertEqual(field_prereqs["GRP_CS"], "cs_data_comp")
+        self.assertEqual(field_prereqs["GRP_BUS"], "econ_quant_bus")
+        self.assertEqual(field_prereqs["GRP_ECON"], "econ_quant_bus")
+        self.assertEqual(field_prereqs["CIP_5138"], "nursing_clinical")
+        self.assertEqual(field_prereqs["CIP_0402"], "arch_studio")
+        self.assertEqual(field_prereqs["CIP_0403"], "policy_social_hum")
+        self.assertEqual(field_prereqs["CIP_5009"], "arts_audition")
+        self.assertEqual(field_prereqs["CIP_5007"], "arts_portfolio")
+        self.assertEqual(field_prereqs["CIP_5010"], "applied_business")
+        self.assertEqual(field_prereqs["CIP_4509"], "foreign_lang_ir")
 
         for uid, sch in self.catalog["schools"].items():
             self.assertNotIn("--", sch["name"], f"Double hyphen in {uid} {sch['name']}")
@@ -43,6 +65,7 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
             "assets/proof_grader.js",
             ".github/ISSUE_TEMPLATE/submit_profile.yml",
             "pipeline/curricula.py",
+            "pipeline/prerequisites.py",
             "pipeline/config.py",
         ):
             content = (ROOT_DIR / rel).read_text(encoding="utf-8")
@@ -237,6 +260,88 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
         const pTx = Parser.parseRedditProfile('Residence: Texas\nClass Rank: 12/420\nIntended Major: Computer Science\nGPA: 3.96 UW / 4.52 W (11 APs)\nSAT: 1540', catalog.fields);
         if (pTx.curriculum !== 'us_4_0' || pTx.homeState !== 'TX' || pTx.classRankBand !== 'top_5' || pTx.apIbCount !== 11) {
           throw new Error('U.S. TX parser failed: ' + JSON.stringify(pTx));
+        }
+
+        // 7. All-Majors Subject-Prerequisite Gates & Practitioner Traps
+        // 7a. Engineering without Physics or without Calculus must disqualify all Engineering backups
+        const engNoPhys = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'GRP_ENG_ALL', gpaUw: 3.98, sat: 1570, mathLevel: 'advanced_calc', hasPhysics: false, hasChemistry: true });
+        if (engNoPhys.qualifiedBackups.length !== 0 || engNoPhys.fieldPrereqReadiness.status !== 'deficit') {
+          throw new Error('Engineering without Physics should have 0 backups and deficit status');
+        }
+        const chemEngNoChem = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'CIP_1407', gpaUw: 3.98, sat: 1570, mathLevel: 'advanced_calc', hasPhysics: true, hasChemistry: false });
+        if (chemEngNoChem.qualifiedBackups.length !== 0 || chemEngNoChem.fieldPrereqReadiness.status !== 'deficit') {
+          throw new Error('Chemical Engineering without Chemistry should have 0 backups');
+        }
+
+        // 7b. Caltech (110404) & Harvey Mudd (115409) strict institutional STEM core gate
+        const caltechMissingChem = chemEngNoChem.top20ByRank.find(x => x.unitid === '110404');
+        if (caltechMissingChem && caltechMissingChem.eligible !== false) {
+          throw new Error('Caltech must be ineligible when Chemistry is missing');
+        }
+
+        // 7c. Computer Science practitioner trap: Advanced Calculus + Physics (no HS CS) beats Pre-Calculus + HS CS (no Physics)
+        const csCalcPhys = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'GRP_CS', gpaUw: 3.96, sat: 1560, mathLevel: 'advanced_calc', hasPhysics: true, hasCsCourse: false });
+        const csCodingNoCalc = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'GRP_CS', gpaUw: 3.96, sat: 1560, mathLevel: 'precalc_trig', hasPhysics: false, hasCsCourse: true });
+        const mitCalc = csCalcPhys.top20ByRank.find(x => x.unitid === '166683').prob;
+        const mitNoCalc = csCodingNoCalc.top20ByRank.find(x => x.unitid === '166683').prob;
+        if (!(mitCalc > mitNoCalc * 3.0)) {
+          throw new Error('MIT CS Calculus+Physics advantage failed: ' + mitCalc + ' vs ' + mitNoCalc);
+        }
+
+        // 7d. Wharton (215062) Business Calculus expectation
+        const busCalc = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'GRP_BUS', gpaUw: 3.97, sat: 1560, mathLevel: 'advanced_calc' });
+        const busNoCalc = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'GRP_BUS', gpaUw: 3.97, sat: 1560, mathLevel: 'precalc_trig' });
+        const whartonCalc = busCalc.top20ByRank.find(x => x.unitid === '215062').prob;
+        const whartonNoCalc = busNoCalc.top20ByRank.find(x => x.unitid === '215062').prob;
+        if (!(whartonCalc > whartonNoCalc * 1.8)) {
+          throw new Error('Wharton Calculus readiness check failed: ' + whartonCalc + ' vs ' + whartonNoCalc);
+        }
+
+        // 7e. Direct-Admit Nursing (CIP_5138) Chemistry gate
+        const nursNoChem = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'CIP_5138', gpaUw: 3.95, sat: 1510, hasBiology: true, hasChemistry: false });
+        const nursFull = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'CIP_5138', gpaUw: 3.95, sat: 1510, hasBiology: true, hasChemistry: true });
+        if (nursNoChem.qualifiedBackups.length !== 0 || nursFull.qualifiedBackups.length < 2) {
+          throw new Error('Nursing Chemistry prerequisite backup gate failed');
+        }
+
+        // 7f. Architecture (CIP_0402) Portfolio gate & Music (CIP_5009) Audition gate
+        const archNoPort = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'CIP_0402', gpaUw: 3.94, sat: 1520, artSupplement: 'none' });
+        const archWithPort = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'CIP_0402', gpaUw: 3.94, sat: 1520, artSupplement: 'portfolio_ready' });
+        if (archNoPort.qualifiedBackups.length !== 0 || archWithPort.qualifiedBackups.length < 1) {
+          throw new Error('Architecture portfolio backup gate failed');
+        }
+        const musNoAud = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'CIP_5009', gpaUw: 3.94, sat: 1500, artSupplement: 'none' });
+        const musWithAud = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'CIP_5009', gpaUw: 3.94, sat: 1500, artSupplement: 'audition_ready' });
+        if (musNoAud.qualifiedBackups.length !== 0 || musWithAud.qualifiedBackups.length < 1 || !musWithAud.qualifiedBackups[0].backupVerdict.includes('Audition')) {
+          throw new Error('Music audition backup gate failed');
+        }
+
+        // 7g. University of California A-G Foreign Language / Lab Science deficiency
+        const ucFull = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'GRP_ECON', gpaUw: 3.98, sat: 1550, citizenship: 'us_domestic', homeState: 'CA', foreignLanguageYears: 3 });
+        const ucNoLang = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'GRP_ECON', gpaUw: 3.98, sat: 1550, citizenship: 'us_domestic', homeState: 'CA', foreignLanguageYears: 1 });
+        const berkFull = ucFull.top20ByRank.find(x => x.unitid === '110635').prob;
+        const berkNoLang = ucNoLang.top20ByRank.find(x => x.unitid === '110635').prob;
+        if (!(berkFull > berkNoLang * 2.5)) {
+          throw new Error('UC Berkeley A-G World Language deficiency check failed: ' + berkFull + ' vs ' + berkNoLang);
+        }
+
+        // 7h. Parser coursework extraction: pure-STEM A-Levels applying to History vs Indian PCB applying to Engineering
+        const pStemHist = Parser.parseRedditProfile('Residence: UK (International)\nIntended Major: History\nA-Levels: A*A*A in Maths, Further Maths, Physics\nSAT: 1560', catalog.fields);
+        if (pStemHist.mathLevel !== 'advanced_calc' || pStemHist.hasHumanitiesCore !== false) {
+          throw new Error('Pure-STEM A-Level subject extraction failed: ' + JSON.stringify(pStemHist));
+        }
+        const histEval = Engine.rankFieldForProfile(catalog, cs, pStemHist);
+        if (histEval.fieldPrereqReadiness.status !== 'deficit') {
+          throw new Error('History major with zero senior humanities subjects should flag deficit');
+        }
+
+        const pPcbEng = Parser.parseRedditProfile('Residence: India (International)\nIntended Major: Mechanical Engineering\nCBSE PCB stream: Class 10 96%, Class 12 95.5%\nSAT: 1540', catalog.fields);
+        if (pPcbEng.mathLevel !== 'precalc_trig' || !pPcbEng.hasBiology || !pPcbEng.hasChemistry) {
+          throw new Error('Indian PCB stream extraction failed: ' + JSON.stringify(pPcbEng));
+        }
+        const pcbEngEval = Engine.rankFieldForProfile(catalog, cs, pPcbEng);
+        if (pcbEngEval.fieldPrereqReadiness.status !== 'deficit' || pcbEngEval.qualifiedBackups.length !== 0) {
+          throw new Error('Indian PCB without Class 12 Maths must flag deficit and 0 Engineering backups');
         }
 
         console.log('NODE_INVARIANTS_OK');

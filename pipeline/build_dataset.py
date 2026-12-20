@@ -34,6 +34,7 @@ from typing import Any
 
 from .confidence_grader import grade_crowdsourced_post
 from .curricula import SUPPORTED_CURRICULA, extract_any_curriculum_from_text
+from .prerequisites import INSTITUTION_PREREQ_RULES, PREREQ_ARCHETYPES, resolve_prereq_archetype_for_field
 from .config import (
     CACHE_DIR,
     CANONICAL_FIELD_GROUPS,
@@ -697,6 +698,7 @@ def build_all_field_rankings(schools: dict[str, dict[str, Any]]) -> tuple[list[d
                 used_uids.add(uid)
 
         total_field_grads = sum(v["grads"] for v in merged.values())
+        prereq_key = resolve_prereq_archetype_for_field(code, cip_list)
         field_entry = {
             "code": code,
             "title": title,
@@ -704,6 +706,7 @@ def build_all_field_rankings(schools: dict[str, dict[str, Any]]) -> tuple[list[d
             "is_group": is_canonical_group,
             "cips": cip_list,
             "cip2": cip_list[0][:2],
+            "prereq_key": prereq_key,
             "min_grads_threshold": min_grads,
             "total_us_colleges_offering": len(merged),
             "total_2yr_bachelors": total_field_grads,
@@ -1172,6 +1175,8 @@ def build_all(refresh_remote: bool = False) -> dict[str, Any]:
     catalog_payload = {
         "generated_at_utc": now_iso,
         "supported_curricula": SUPPORTED_CURRICULA,
+        "prereq_archetypes": PREREQ_ARCHETYPES,
+        "institution_prereq_rules": INSTITUTION_PREREQ_RULES,
         "verification_tiers": VERIFICATION_TIERS,
         "documented_judgments": DOCUMENTED_JUDGMENTS,
         "field_count": len(fields),

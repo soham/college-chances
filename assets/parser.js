@@ -158,6 +158,14 @@
       testOptional: false,
       apIbCount: 8,
       classRankBand: "unranked",
+      mathLevel: "calc_1",
+      hasPhysics: true,
+      hasChemistry: true,
+      hasBiology: true,
+      hasCsCourse: false,
+      hasHumanitiesCore: true,
+      foreignLanguageYears: 3,
+      artSupplement: "none",
       awardTier: "none",
       awardsText: "",
       activities: [],
@@ -345,6 +353,74 @@
     const apCountMatch = text.match(/\b(\d{1,2})\s*(?:APs?|AP\s+courses)\b/i);
     if (apCountMatch) {
       out.apIbCount = Math.min(24, Number(apCountMatch[1]));
+    }
+
+    // Subject Coursework & Major Prerequisite Extraction across all curricula
+    if (/\b(calc(?:ulus)?\s*bc|multivariable|linear\s+algebra|diff(?:erential)?\s*eq|further\s+math(?:s|ematics)?|math(?:s|ematics)?\s*aa\s*hl|analysis\s*(?:&|and)\s*approaches\s*hl|maths?\s+expertes|mathe(?:matik)?\s*(?:lk|leistungskurs)|maths?\s+extension\s*[12]|\bpcm\b|\bpcbm\b|\bpcmb\b|\busamo\b|\baime\b)\b/i.test(text)) {
+      out.mathLevel = "advanced_calc";
+    } else if (/\b(calc(?:ulus)?\s*ab|ap\s+calc\b|honors\s+calc|a[\s\-]?level\s+math|math(?:s|ematics)?\s*(?:aa\s*sl|ai\s*hl)|mcv4u|sp[eé]cialit[eé]\s+math|\bcalculus\b)\b/i.test(text)) {
+      out.mathLevel = "calc_1";
+    }
+
+    // Indian stream detection (PCM, PCB, PCMB, Commerce, Humanities)
+    if (/\bPCB\b/.test(text) && !/\bPCMB\b/.test(text)) {
+      out.hasPhysics = true;
+      out.hasChemistry = true;
+      out.hasBiology = true;
+      if (!/\bmath/i.test(text)) out.mathLevel = "precalc_trig";
+    } else if (/\bPCM\b/.test(text) && !/\bPCMB\b/.test(text)) {
+      out.hasPhysics = true;
+      out.hasChemistry = true;
+      out.mathLevel = "advanced_calc";
+      if (!/\bbio(?:logy)?\b/i.test(text)) out.hasBiology = false;
+    } else if (/\b(commerce\s+stream|commerce\s+without\s+math|humanities\s+stream)\b/i.test(text)) {
+      out.hasPhysics = false;
+      out.hasChemistry = false;
+      out.hasBiology = false;
+      if (/\bwithout\s+math/i.test(text)) out.mathLevel = "precalc_trig";
+    }
+
+    // UK A-Level named subject list detection (e.g. "A-Levels: A*A*A in Maths, Further Maths, Physics")
+    const alevelSubjLine = (text.match(/\bA[\s\-]?Levels?[^\n]{0,30}\bin\s+([^\n]+)/i) || [])[1] || "";
+    if (alevelSubjLine) {
+      const hasAlMath = /\bmath/i.test(alevelSubjLine);
+      const hasAlFurther = /\bfurther\s+math/i.test(alevelSubjLine);
+      out.mathLevel = hasAlFurther ? "advanced_calc" : (hasAlMath ? "calc_1" : "precalc_trig");
+      out.hasPhysics = /\bphys/i.test(alevelSubjLine);
+      out.hasChemistry = /\bchem/i.test(alevelSubjLine);
+      out.hasBiology = /\bbio/i.test(alevelSubjLine);
+      out.hasHumanitiesCore = /\b(hist|eng|lit|pol|gov|econ|phil|geog|psych|sociol|law|classics|french|spanish|german|art)\b/i.test(alevelSubjLine);
+    }
+
+    // Explicit negative / capped coursework disclosures
+    if (/\b(no\s+calc(?:ulus)?|didn'?t\s+take\s+calc(?:ulus)?|highest\s+math\s*[:=\-]?\s*(?:pre[\s\-]?calc|trigonometry|ap\s+stat|statistics)|math\s*ai\s*sl)\b/i.test(text)) {
+      out.mathLevel = "precalc_trig";
+    }
+    if (/\b(highest\s+math\s*[:=\-]?\s*(?:algebra\s*(?:2|ii)|geometry|integrated\s+math\s*[23])|no\s+pre[\s\-]?calc)\b/i.test(text)) {
+      out.mathLevel = "alg2_or_lower";
+    }
+    if (/\b(no\s+physics|didn'?t\s+take\s+physics|skipped\s+physics)\b/i.test(text)) out.hasPhysics = false;
+    if (/\b(no\s+chem(?:istry)?|didn'?t\s+take\s+chem(?:istry)?|skipped\s+chem(?:istry)?)\b/i.test(text)) out.hasChemistry = false;
+    if (/\b(no\s+bio(?:logy)?|didn'?t\s+take\s+bio(?:logy)?|skipped\s+bio(?:logy)?)\b/i.test(text)) out.hasBiology = false;
+    if (/\b(ap\s+cs|ap\s+computer\s+science|a[\s\-]?level\s+(?:cs|computer\s+science)|ib\s+computer\s+science|\busaco\b)\b/i.test(text)) {
+      out.hasCsCourse = true;
+    }
+
+    // Foreign Language years detection
+    const flMatch = text.match(/\b([0-5])\s*(?:\+\s*)?(?:yrs?|years?)\s+(?:of\s+)?(?:foreign|world|spanish|french|german|latin|mandarin|chinese|japanese)\b/i);
+    if (flMatch) {
+      out.foreignLanguageYears = Math.min(4, Number(flMatch[1]));
+    } else if (/\b(no\s+foreign\s+language|no\s+world\s+language)\b/i.test(text)) {
+      out.foreignLanguageYears = 0;
+    } else if (/\b(ap\s+(?:spanish|french|german|latin|chinese|japanese)|bilingual|ib\s+lang(?:uage)?\s*b)\b/i.test(text)) {
+      out.foreignLanguageYears = 4;
+    }
+
+    // Creative Portfolio / Performing Arts Audition detection
+    if (/\b(art\s+portfolio|design\s+portfolio|architecture\s+portfolio|visual\s+portfolio|film\s+portfolio|slideroom)\b/i.test(text)) {
+      out.artSupplement = "portfolio_ready";
+    } else if (/\b(conservatory\s+audition|music\s+audition|drama\s+audition|theatre\s+audition|dance\s+audition|prescreen\s+audition|all[\s\-]?state\s+(?:orchestra|band|choir|jazz))\b/i.test(text)) {
+      out.artSupplement = "audition_ready";
     }
 
     // SAT / ACT / Test-Optional

@@ -171,6 +171,14 @@
       gpaW: 4.52,
       apIbCount: 11,
       classRankBand: "top_5",
+      mathLevel: "advanced_calc",
+      hasPhysics: true,
+      hasChemistry: true,
+      hasBiology: true,
+      hasCsCourse: true,
+      hasHumanitiesCore: true,
+      foreignLanguageYears: 3,
+      artSupplement: "none",
       sat: 1550,
       act: "",
       testOptional: false,
@@ -206,6 +214,14 @@
       gpaW: 4.35,
       apIbCount: 9,
       classRankBand: "top_10",
+      mathLevel: "precalc_trig",
+      hasPhysics: false,
+      hasChemistry: true,
+      hasBiology: true,
+      hasCsCourse: false,
+      hasHumanitiesCore: true,
+      foreignLanguageYears: 4,
+      artSupplement: "none",
       sat: "",
       act: "",
       testOptional: true,
@@ -240,6 +256,14 @@
       gcseTopCount: 10,
       apIbCount: 11,
       classRankBand: "unranked",
+      mathLevel: "advanced_calc",
+      hasPhysics: true,
+      hasChemistry: false,
+      hasBiology: false,
+      hasCsCourse: false,
+      hasHumanitiesCore: true,
+      foreignLanguageYears: 3,
+      artSupplement: "none",
       sat: 1560,
       act: "",
       testOptional: false,
@@ -275,6 +299,14 @@
       india12Pct: 96.2,
       apIbCount: 9,
       classRankBand: "unranked",
+      mathLevel: "advanced_calc",
+      hasPhysics: true,
+      hasChemistry: true,
+      hasBiology: false,
+      hasCsCourse: true,
+      hasHumanitiesCore: true,
+      foreignLanguageYears: 3,
+      artSupplement: "none",
       sat: 1550,
       act: "",
       testOptional: false,
@@ -308,6 +340,14 @@
       abiturScore: 1.1,
       apIbCount: 10,
       classRankBand: "unranked",
+      mathLevel: "calc_1",
+      hasPhysics: true,
+      hasChemistry: true,
+      hasBiology: true,
+      hasCsCourse: false,
+      hasHumanitiesCore: true,
+      foreignLanguageYears: 4,
+      artSupplement: "none",
       sat: 1560,
       act: "",
       testOptional: false,
@@ -342,6 +382,14 @@
       ibMaxScale: 45,
       apIbCount: 10,
       classRankBand: "unranked",
+      mathLevel: "calc_1",
+      hasPhysics: false,
+      hasChemistry: true,
+      hasBiology: true,
+      hasCsCourse: false,
+      hasHumanitiesCore: true,
+      foreignLanguageYears: 4,
+      artSupplement: "none",
       sat: 1540,
       act: "",
       testOptional: false,
@@ -612,6 +660,14 @@
     syncCurriculumFieldVisibility(false);
     el("apIbCountInput").value = p.apIbCount !== undefined ? p.apIbCount : (CURRICULUM_UI_META[normCur] ? CURRICULUM_UI_META[normCur].defaultRigor : 8);
     el("classRankSelect").value = p.classRankBand || "unranked";
+    el("mathLevelSelect").value = p.mathLevel || "calc_1";
+    el("hasPhysicsCheck").checked = p.hasPhysics !== undefined ? Boolean(p.hasPhysics) : true;
+    el("hasChemistryCheck").checked = p.hasChemistry !== undefined ? Boolean(p.hasChemistry) : true;
+    el("hasBiologyCheck").checked = p.hasBiology !== undefined ? Boolean(p.hasBiology) : true;
+    el("hasCsCourseCheck").checked = Boolean(p.hasCsCourse);
+    el("hasHumanitiesCoreCheck").checked = p.hasHumanitiesCore !== undefined ? Boolean(p.hasHumanitiesCore) : true;
+    el("foreignLangSelect").value = String(p.foreignLanguageYears !== undefined ? p.foreignLanguageYears : 3);
+    el("artSupplementSelect").value = p.artSupplement || "none";
     el("satInput").value = p.sat !== undefined ? p.sat : "";
     el("actInput").value = p.act !== undefined ? p.act : "";
     el("testOptionalCheck").checked = Boolean(p.testOptional);
@@ -669,6 +725,14 @@
       customInverted: el("customInvertedCheck").checked,
       apIbCount: el("apIbCountInput").value,
       classRankBand: el("classRankSelect").value,
+      mathLevel: el("mathLevelSelect").value,
+      hasPhysics: el("hasPhysicsCheck").checked,
+      hasChemistry: el("hasChemistryCheck").checked,
+      hasBiology: el("hasBiologyCheck").checked,
+      hasCsCourse: el("hasCsCourseCheck").checked,
+      hasHumanitiesCore: el("hasHumanitiesCoreCheck").checked,
+      foreignLanguageYears: Number(el("foreignLangSelect").value),
+      artSupplement: el("artSupplementSelect").value,
       sat: el("satInput").value,
       act: el("actInput").value,
       testOptional: el("testOptionalCheck").checked,
@@ -772,6 +836,40 @@
     `;
   }
 
+  function renderPrereqReadiness(res) {
+    const pr = res.fieldPrereqReadiness;
+    if (!pr || !el("prereqReadinessBox")) return;
+    const box = el("prereqReadinessBox");
+    const badge = el("prereqStatusBadge");
+    const missingEl = el("prereqMissingList");
+
+    box.className = "prereq-box " + (pr.status === "deficit" ? "prereq-deficit" : (pr.status === "caution" ? "prereq-caution" : "prereq-ready"));
+    el("prereqArchetypeTitle").textContent = pr.archetype.label;
+    el("prereqSummaryText").textContent = pr.archetype.summary;
+    el("prereqTrapNote").textContent = pr.archetype.trap_note ? `Admissions Note: ${pr.archetype.trap_note}` : "";
+
+    if (pr.status === "deficit") {
+      badge.className = "pill pill-red";
+      badge.textContent = "Missing Required Prerequisite";
+      missingEl.classList.remove("hidden");
+      const items = [
+        ...pr.missingRequired.map((m) => `Mandatory gap (disqualifies backups): ${m}`),
+        ...pr.missingRecommended.map((m) => `Recommended gap: ${m}`)
+      ];
+      missingEl.innerHTML = `<ul style="margin:4px 0 0 16px;padding:0;">${items.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`;
+    } else if (pr.status === "caution") {
+      badge.className = "pill pill-amber";
+      badge.textContent = "Missing Selective Preparation";
+      missingEl.classList.remove("hidden");
+      missingEl.innerHTML = `<ul style="margin:4px 0 0 16px;padding:0;">${pr.missingRecommended.map((m) => `<li>Recommended for Top-20 programs: ${escapeHtml(m)}</li>`).join("")}</ul>`;
+    } else {
+      badge.className = "pill pill-green";
+      badge.textContent = pr.hasAdvCalcEdge ? "Exceeds Prerequisites (+Rigor Edge)" : "Meets All Prerequisites";
+      missingEl.classList.add("hidden");
+      missingEl.innerHTML = "";
+    }
+  }
+
   function renderSummary(res) {
     const f = res.fieldMeta;
     const bestTop20 = res.top20ByChance.filter((e) => e.eligible).slice(0, 3);
@@ -805,6 +903,11 @@
 
     // Blind spots / what could flip this
     const blindNotes = [];
+    if (res.fieldPrereqReadiness && res.fieldPrereqReadiness.status === "deficit") {
+      blindNotes.push(`Subject prerequisite deficit: Missing ${res.fieldPrereqReadiness.missingRequired.join("; ")} penalizes your odds and disqualifies direct-major backups in ${f.title}.`);
+    } else if (res.fieldPrereqReadiness && res.fieldPrereqReadiness.status === "caution") {
+      blindNotes.push(`Selective coursework gap: Adding ${res.fieldPrereqReadiness.missingRecommended.join("; ")} strengthens Top-20 readiness in ${f.title}.`);
+    }
     if (res.trapDisqualified.some((t) => t.hasRestrictedMajorGate)) {
       blindNotes.push("Restricted direct-admit major caps: Several public flagships with 35%-50% campus admit rates enforce 2%-18% caps in this major and were removed from your backups.");
     }
@@ -917,6 +1020,7 @@
       el("liveConcordanceText").textContent = `${res.profile.gpa4.toFixed(2)} / 4.00 (${res.profile.gpaBasis})`;
     }
 
+    renderPrereqReadiness(res);
     renderSummary(res);
 
     const top20List = TOP20_SORT === "chance" ? res.top20ByChance : res.top20ByRank;
@@ -1356,6 +1460,8 @@
       "abiturScoreInput", "atarScoreInput", "score10Input", "swissScore6Input",
       "customScoreInput", "customMaxInput", "customPassInput", "customTopDecileInput",
       "apIbCountInput", "classRankSelect",
+      "mathLevelSelect", "hasPhysicsCheck", "hasChemistryCheck", "hasBiologyCheck",
+      "hasCsCourseCheck", "hasHumanitiesCoreCheck", "foreignLangSelect", "artSupplementSelect",
       "satInput", "actInput", "testOptionalCheck", "hookFirstGen", "hookLegacy",
       "legacySchoolInput", "hookAthlete", "hookQuestbridge", "hookFaculty",
       "awardTierSelect", "traitOwnership", "traitMultiYear", "traitResponsibility",

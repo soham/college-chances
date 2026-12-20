@@ -26,6 +26,41 @@
     "121345"  // Pomona
   ]);
 
+  const MATH_LEVEL_ORDER = {
+    alg2_or_lower: 0,
+    precalc_trig: 1,
+    calc_1: 2,
+    advanced_calc: 3
+  };
+
+  const MATH_LEVEL_LABELS = {
+    alg2_or_lower: "Algebra II / Integrated Math 3 or lower",
+    precalc_trig: "Pre-Calculus / Trigonometry / Statistics",
+    calc_1: "Calculus I / AP Calculus AB / A-Level Mathematics",
+    advanced_calc: "Advanced Calculus / AP Calculus BC / Further Mathematics / IB Math HL"
+  };
+
+  const SCIENCE_LABELS = {
+    physics: "Physics",
+    chemistry: "Lab Chemistry",
+    biology: "Lab Biology"
+  };
+
+  const FALLBACK_PREREQ_ARCHETYPE = {
+    id: "policy_social_hum",
+    label: "College-Preparatory Core",
+    min_math: "precalc_trig",
+    backup_min_math: "alg2_or_lower",
+    prefer_adv_calc: false,
+    required_sciences: [],
+    recommended_sciences: [],
+    requires_humanities: true,
+    min_foreign_lang_years: 2,
+    supplement: "none",
+    summary: "Expects 4-year English/Writing core, college-prep Mathematics, Lab Science, and 2+ years of World Language.",
+    trap_note: ""
+  };
+
   function clamp(v, lo, hi) {
     return Math.max(lo, Math.min(hi, v));
   }
@@ -512,6 +547,14 @@
       testBasis,
       apIbCount: concorded.defaultRigor,
       classRankBand: raw.classRankBand || "unranked",
+      mathLevel: MATH_LEVEL_ORDER[raw.mathLevel] !== undefined ? raw.mathLevel : "calc_1",
+      hasPhysics: raw.hasPhysics !== undefined ? Boolean(raw.hasPhysics) : true,
+      hasChemistry: raw.hasChemistry !== undefined ? Boolean(raw.hasChemistry) : true,
+      hasBiology: raw.hasBiology !== undefined ? Boolean(raw.hasBiology) : true,
+      hasCsCourse: raw.hasCsCourse !== undefined ? Boolean(raw.hasCsCourse) : false,
+      hasHumanitiesCore: raw.hasHumanitiesCore !== undefined ? Boolean(raw.hasHumanitiesCore) : true,
+      foreignLanguageYears: raw.foreignLanguageYears !== undefined && raw.foreignLanguageYears !== "" ? Number(raw.foreignLanguageYears) : 3,
+      artSupplement: raw.artSupplement || "none", // none | portfolio_ready | audition_ready
       citizenship: raw.citizenship || "us_domestic", // us_domestic | us_abroad | international
       homeState: (raw.homeState || "").toUpperCase().trim(),
       needsAid: Boolean(raw.needsAid),
@@ -599,7 +642,289 @@
     return scored.slice(0, maxPeers || 6);
   }
 
-  function evaluateSchoolForProfile(school, fieldRow, fieldMeta, profile, crowdsourced) {
+  function evaluateFieldPrereqReadiness(fieldMeta, profile, catalog) {
+    const archetypes = (catalog && catalog.prereq_archetypes) || {};
+    const arch = (fieldMeta && archetypes[fieldMeta.prereq_key]) || FALLBACK_PREREQ_ARCHETYPE;
+    const uMath = MATH_LEVEL_ORDER[profile.mathLevel] !== undefined ? MATH_LEVEL_ORDER[profile.mathLevel] : 2;
+    const reqMath = MATH_LEVEL_ORDER[arch.min_math] || 0;
+    const bkpMath = MATH_LEVEL_ORDER[arch.backup_min_math] || 0;
+
+    const sciMap = {
+      physics: Boolean(profile.hasPhysics),
+      chemistry: Boolean(profile.hasChemistry),
+      biology: Boolean(profile.hasBiology)
+    };
+
+    const missingRequired = [];
+    const missingRecommended = [];
+
+    if (uMath < bkpMath) {
+      missingRequired.push(`Mathematics (${MATH_LEVEL_LABELS[arch.backup_min_math]} required; currently ${MATH_LEVEL_LABELS[profile.mathLevel]})`);
+    } else if (uMath < reqMath) {
+      missingRecommended.push(`Calculus (${MATH_LEVEL_LABELS[arch.min_math]} expected at Top-20 programs)`);
+    }
+
+    (arch.required_sciences || []).forEach((s) => {
+      if (!sciMap[s]) missingRequired.push(SCIENCE_LABELS[s] || s);
+    });
+    (arch.recommended_sciences || []).forEach((s) => {
+      if (!sciMap[s]) missingRecommended.push(SCIENCE_LABELS[s] || s);
+    });
+
+    if (arch.requires_humanities && !profile.hasHumanitiesCore) {
+      if (["policy_social_hum", "foreign_lang_ir", "nursing_clinical"].includes(arch.id)) {
+        missingRequired.push("Senior English / Humanities Writing Core");
+      } else {
+        missingRecommended.push("Senior English / Humanities Writing Core");
+      }
+    }
+
+    const reqLang = Number(arch.min_foreign_lang_years || 0);
+    if (profile.foreignLanguageYears < reqLang) {
+      if (arch.id === "foreign_lang_ir" && profile.foreignLanguageYears < 2) {
+        missingRequired.push(`World Language (${reqLang}+ years expected; currently ${profile.foreignLanguageYears})`);
+      } else {
+        missingRecommended.push(`World Language (${reqLang}+ years recommended; currently ${profile.foreignLanguageYears})`);
+      }
+    }
+
+    if (arch.supplement === "portfolio_required" && profile.artSupplement !== "portfolio_ready") {
+      missingRequired.push("Creative Visual / Architecture Design Portfolio");
+    } else if (arch.supplement === "audition_required" && profile.artSupplement !== "audition_ready") {
+      missingRequired.push("Live or Pre-Screened Music / Drama / Dance Audition");
+    }
+
+    let status = "ready"; // ready | caution | deficit
+    if (missingRequired.length > 0) status = "deficit";
+    else if (missingRecommended.length > 0) status = "caution";
+
+    return {
+      archetype: arch,
+      status,
+      missingRequired,
+      missingRecommended,
+      hasAdvCalcEdge: Boolean(arch.prefer_adv_calc && uMath >= 3)
+    };
+  }
+
+  function evaluateSchoolSubjectGates(school, uid, effBaseRate, fieldMeta, profile, catalog) {
+    const archetypes = (catalog && catalog.prereq_archetypes) || {};
+    const arch = (fieldMeta && archetypes[fieldMeta.prereq_key]) || FALLBACK_PREREQ_ARCHETYPE;
+    const instRules = (catalog && catalog.institution_prereq_rules) || {};
+    const strictMap = instRules.strict_stem_core_unitids || {};
+    const ucSet = new Set(instRules.uc_ag_unitids || []);
+    const engCsSet = new Set(instRules.engineering_cs_unitids || []);
+    const calcBusSet = new Set(instRules.calculus_business_unitids || []);
+
+    const uMath = MATH_LEVEL_ORDER[profile.mathLevel] !== undefined ? MATH_LEVEL_ORDER[profile.mathLevel] : 2;
+    const reqMath = MATH_LEVEL_ORDER[arch.min_math] || 0;
+    const bkpMath = MATH_LEVEL_ORDER[arch.backup_min_math] || 0;
+    const sciMap = {
+      physics: Boolean(profile.hasPhysics),
+      chemistry: Boolean(profile.hasChemistry),
+      biology: Boolean(profile.hasBiology)
+    };
+
+    // 1. Hard institutional STEM core eligibility check (Caltech & Harvey Mudd)
+    if (strictMap[uid]) {
+      const missingCore = [];
+      if (uMath < 2) missingCore.push("Calculus");
+      if (!profile.hasPhysics) missingCore.push("Physics");
+      if (!profile.hasChemistry) missingCore.push("Chemistry");
+      if (uid === "110404" && !profile.hasHumanitiesCore) missingCore.push("4-Year English/Writing");
+      if (missingCore.length > 0) {
+        return {
+          hardIneligible: true,
+          ineligibleReason: `${school.name} enforces a mandatory freshman core prerequisite (missing: ${missingCore.join(", ")}). ${strictMap[uid]}`,
+          delta: -4.0,
+          disqualifyBackup: true,
+          disqualifyReasons: [`Missing mandatory ${school.name} core subjects: ${missingCore.join(", ")}`],
+          conditionalBackupNote: "",
+          notes: [],
+          warnings: [strictMap[uid]]
+        };
+      }
+    }
+
+    let delta = 0;
+    let disqualifyBackup = false;
+    const disqualifyReasons = [];
+    const notes = [];
+    const warnings = [];
+    let conditionalBackupNote = "";
+
+    // 2. University of California A-G subject minimum check
+    if (ucSet.has(uid)) {
+      const labCount = (profile.hasBiology ? 1 : 0) + (profile.hasChemistry ? 1 : 0) + (profile.hasPhysics ? 1 : 0);
+      const langOk = profile.foreignLanguageYears >= 2 || profile.citizenship === "international" || profile.schoolType === "international";
+      const agMissing = [];
+      if (!profile.hasHumanitiesCore) agMissing.push("Area B 4-yr English");
+      if (labCount < 2) agMissing.push("Area D 2+ Lab Sciences (Bio/Chem/Physics)");
+      if (!langOk) agMissing.push("Area E 2+ yrs same World Language");
+      if (agMissing.length > 0) {
+        delta -= 1.65;
+        disqualifyBackup = true;
+        const msg = `University of California A-G Subject Deficiency (${agMissing.join(", ")}).`;
+        disqualifyReasons.push(msg);
+        warnings.push(msg);
+        notes.push(msg);
+      }
+    }
+
+    // 3. MIT institutional STEM core expectation across all majors
+    if (uid === instRules.mit_stem_core_unitid) {
+      if (uMath < 2 || !profile.hasPhysics) {
+        delta -= 1.50;
+        disqualifyBackup = true;
+        const msg = "MIT expects 1 year of Calculus and 1 year of Physics across every undergraduate major.";
+        disqualifyReasons.push(msg);
+        warnings.push(msg);
+        notes.push(msg);
+      } else if (!profile.hasChemistry || !profile.hasBiology) {
+        delta -= 0.45;
+        notes.push("MIT recommends completing Physics, Chemistry, and Biology in high school.");
+      }
+    }
+
+    // 4. Field-specific Mathematics depth
+    if (uMath < bkpMath) {
+      disqualifyBackup = true;
+      disqualifyReasons.push(`Missing required ${MATH_LEVEL_LABELS[arch.backup_min_math]} for ${fieldMeta.title}`);
+    }
+    if (uMath < reqMath) {
+      const gap = reqMath - uMath;
+      if (arch.id === "econ_quant_bus" && calcBusSet.has(uid)) {
+        const pen = -0.82 * gap;
+        delta += pen;
+        const msg = `${school.name} explicitly emphasizes high school Calculus readiness for Economics, Finance, and Business admissions.`;
+        warnings.push(msg);
+        notes.push(msg);
+      } else if (arch.id === "cs_data_comp" && engCsSet.has(uid)) {
+        const pen = -1.05 * gap;
+        delta += pen;
+        disqualifyBackup = true;
+        const msg = `${school.name} expects Calculus for direct Computer Science / Engineering-track admission.`;
+        disqualifyReasons.push(msg);
+        warnings.push(msg);
+        notes.push(msg);
+      } else {
+        const pen = -(effBaseRate < 0.22 ? 0.75 : 0.42) * gap;
+        delta += pen;
+        notes.push(`Below ${MATH_LEVEL_LABELS[arch.min_math]} expected for ${fieldMeta.title}.`);
+      }
+    } else if (arch.prefer_adv_calc && uMath >= 3 && effBaseRate < 0.30) {
+      delta += 0.10;
+      notes.push("Advanced Calculus / Further Mathematics rigor bonus.");
+    }
+
+    // 5. Field-specific Required & Recommended Lab Sciences
+    (arch.required_sciences || []).forEach((sci) => {
+      if (!sciMap[sci]) {
+        const pen = arch.id === "nursing_clinical" ? -1.45 : -0.85;
+        delta += pen;
+        disqualifyBackup = true;
+        const msg = `Missing mandatory high school ${SCIENCE_LABELS[sci]} prerequisite for ${fieldMeta.title}.`;
+        disqualifyReasons.push(msg);
+        warnings.push(msg);
+        notes.push(msg);
+      }
+    });
+
+    (arch.recommended_sciences || []).forEach((sci) => {
+      if (!sciMap[sci]) {
+        if (sci === "physics" && arch.id === "cs_data_comp" && engCsSet.has(uid)) {
+          delta -= 0.42;
+          disqualifyBackup = true;
+          const msg = `${school.name} houses Computer Science within or alongside Engineering and expects high school Physics.`;
+          disqualifyReasons.push(msg);
+          warnings.push(msg);
+          notes.push(msg);
+        } else if (effBaseRate < 0.28) {
+          delta -= 0.20;
+          notes.push(`Recommended ${SCIENCE_LABELS[sci]} missing for selective ${fieldMeta.title} pool.`);
+        }
+      }
+    });
+
+    if (arch.id === "cs_data_comp" && profile.hasCsCourse && uMath >= 2) {
+      delta += 0.05;
+      notes.push("Formal Computer Science coursework paired with Calculus.");
+    }
+
+    // 6. Humanities / 4-Year Writing Core
+    if (arch.requires_humanities && !profile.hasHumanitiesCore) {
+      delta -= 0.72;
+      if (["policy_social_hum", "foreign_lang_ir", "nursing_clinical"].includes(arch.id)) {
+        disqualifyBackup = true;
+        disqualifyReasons.push(`Missing senior English / Humanities writing coursework required for ${fieldMeta.title}`);
+      }
+      const msg = `Missing senior English, History, or Social-Science writing coursework expected for ${fieldMeta.title}.`;
+      warnings.push(msg);
+      notes.push(msg);
+    }
+
+    // 7. World / Foreign Language Years
+    const reqLang = Number(arch.min_foreign_lang_years || 0);
+    if (profile.foreignLanguageYears < reqLang) {
+      const lgap = reqLang - profile.foreignLanguageYears;
+      if (arch.id === "foreign_lang_ir") {
+        delta -= 0.42 * lgap;
+        if (profile.foreignLanguageYears < 2) {
+          disqualifyBackup = true;
+          disqualifyReasons.push(`Fewer than 2 years of World Language preparation for ${fieldMeta.title}`);
+        }
+        notes.push(`${fieldMeta.title} expects ${reqLang}+ years of World Language preparation.`);
+      } else if (effBaseRate < 0.25) {
+        delta -= 0.14 * lgap;
+        notes.push(`Selective colleges recommend ${reqLang}+ years of a World Language.`);
+      }
+    } else if (!school.is_public && effBaseRate < 0.14 && profile.foreignLanguageYears < 3 && profile.citizenship === "us_domestic") {
+      delta -= 0.12;
+      notes.push("Common Data Set C5: highly selective private colleges recommend 3-4 years of one World Language.");
+    } else if (arch.id === "foreign_lang_ir" && profile.foreignLanguageYears >= 4) {
+      delta += 0.10;
+      notes.push("4+ years / bilingual World Language preparation.");
+    }
+
+    // 8. Creative Visual Portfolio & Performing Arts Audition Gates
+    if (arch.supplement === "portfolio_required") {
+      if (profile.artSupplement !== "portfolio_ready") {
+        delta -= 1.25;
+        disqualifyBackup = true;
+        const msg = `Missing required Creative Visual / Architecture Design Portfolio for ${fieldMeta.title}.`;
+        disqualifyReasons.push(msg);
+        warnings.push(msg);
+        notes.push(msg);
+      } else {
+        conditionalBackupNote = " (Conditional on Faculty Portfolio Review)";
+        notes.push("Creative Visual / Architecture Portfolio prepared.");
+      }
+    } else if (arch.supplement === "audition_required") {
+      if (profile.artSupplement !== "audition_ready") {
+        delta -= 1.80;
+        disqualifyBackup = true;
+        const msg = `Missing mandatory Music, Drama, or Dance Audition preparation for ${fieldMeta.title}.`;
+        disqualifyReasons.push(msg);
+        warnings.push(msg);
+        notes.push(msg);
+      } else {
+        conditionalBackupNote = " (Conditional on Passing Live/Pre-Screened Faculty Audition)";
+        notes.push("Performance Audition prepared (artistic audition evaluation governs final offer).");
+      }
+    }
+
+    return {
+      hardIneligible: false,
+      delta: clamp(delta, -2.6, 0.22),
+      disqualifyBackup,
+      disqualifyReasons,
+      conditionalBackupNote,
+      notes,
+      warnings
+    };
+  }
+
+  function evaluateSchoolForProfile(school, fieldRow, fieldMeta, profile, crowdsourced, catalog) {
     const [uid, fieldRank, fieldScore, resScore, selScore, grads2yr, phd2yr, fieldEarn, reportedCips] = fieldRow;
     const cip2 = fieldMeta.cip2;
     const factors = [];
@@ -771,6 +1096,47 @@
       detail: `${profile.gpaBasis}; rigor index ${profile.apIbCount} advanced course units${rankTxt} vs ~${targetGpa.toFixed(2)} target 4.0-equivalent.`
     });
 
+    // 4b. Subject-Prerequisite & Major Readiness Check (Judgment J7)
+    const prereqEval = evaluateSchoolSubjectGates(school, uid, effBaseRate, fieldMeta, profile, catalog);
+    if (prereqEval.hardIneligible) {
+      return {
+        unitid: uid,
+        school,
+        fieldRank,
+        fieldScore,
+        resScore,
+        selScore,
+        grads2yr,
+        phd2yr,
+        fieldEarn,
+        reportedCips,
+        eligible: false,
+        ineligibleReason: prereqEval.ineligibleReason,
+        prob: 0.005,
+        low80: 0.0,
+        high80: 0.02,
+        category: "Ineligible (Missing Prerequisite)",
+        isBackup: false,
+        hasPrereqDisqualification: true,
+        backupVerdict: `Disqualified: ${prereqEval.ineligibleReason}`,
+        factors: [],
+        warnings: [...warnings, ...prereqEval.warnings],
+        matchedPeers: []
+      };
+    }
+    if (prereqEval.warnings.length) {
+      prereqEval.warnings.forEach((w) => {
+        if (!warnings.includes(w)) warnings.push(w);
+      });
+    }
+    logOdds += prereqEval.delta;
+    if (Math.abs(prereqEval.delta) >= 0.04 || prereqEval.notes.length) {
+      factors.push({
+        label: "Major & Institutional Subject Prerequisites",
+        impact: `${prereqEval.delta >= 0 ? "+" : ""}${prereqEval.delta.toFixed(2)} log-odds`,
+        detail: prereqEval.notes.join(" ") || "Meets expected secondary subject preparation for this field."
+      });
+    }
     // 5. Standardized Test Score Comparison (respecting permanent Test-Blind institutions!)
     let testDelta = 0;
     if (school.test_policy === "test_blind") {
@@ -933,7 +1299,10 @@
 
     const affordableForIntl = !(profile.citizenship === "international" && profile.needsAid && school.is_public);
 
-    if (effBaseRate < 0.18) {
+    if (prereqEval.disqualifyBackup) {
+      isBackup = false;
+      backupVerdict = `Disqualified as Backup (Missing Prerequisite): ${prereqEval.disqualifyReasons[0]} (Judgment J7).`;
+    } else if (effBaseRate < 0.18) {
       isBackup = false;
       backupVerdict = hasRestrictedMajorGate
         ? `Disqualified as Backup: Restricted direct-admit major cap (${(effBaseRate * 100).toFixed(1)}%) makes ${school.name} highly selective despite its ${(school.admit_rate * 100).toFixed(1)}% campus-wide admit rate.`
@@ -943,7 +1312,7 @@
       backupVerdict = `Disqualified as Financial Backup: Although academically accessible, ${school.name} is a U.S. public university that provides almost zero institutional need-based grant aid to international non-citizens.`;
     } else if (pointProb >= 0.52 && low80 >= 0.38) {
       isBackup = true;
-      backupVerdict = `Qualifies as Realistic Field Backup (#${fieldRank} in field): ${(effBaseRate * 100).toFixed(1)}% effective baseline admit rate, and your academic profile puts your estimated chance at ${(pointProb * 100).toFixed(0)}% (computed 80% interval: ${(low80 * 100).toFixed(0)}%-${(high80 * 100).toFixed(0)}%).`;
+      backupVerdict = `Qualifies as Realistic Field Backup${prereqEval.conditionalBackupNote} (#${fieldRank} in field): ${(effBaseRate * 100).toFixed(1)}% effective baseline admit rate, and your academic profile puts your estimated chance at ${(pointProb * 100).toFixed(0)}% (computed 80% interval: ${(low80 * 100).toFixed(0)}%-${(high80 * 100).toFixed(0)}%).`;
     } else {
       isBackup = false;
       backupVerdict = `Not Yet a Backup for This Profile: Effective baseline rate is ${(effBaseRate * 100).toFixed(1)}%, and your current profile yields ${(pointProb * 100).toFixed(0)}% (80% interval: ${(low80 * 100).toFixed(0)}%-${(high80 * 100).toFixed(0)}%), placing it in the Target/Reach range rather than a >=52% backup.`;
@@ -978,6 +1347,7 @@
       effBaseRate,
       baseSourceNote,
       hasRestrictedMajorGate,
+      hasPrereqDisqualification: Boolean(prereqEval.disqualifyBackup),
       prob: pointProb,
       low80,
       high80,
@@ -996,9 +1366,11 @@
     const fieldMeta = (catalog.fields || []).find((f) => f.code === profile.fieldCode) || catalog.fields[0];
     if (!fieldMeta) return null;
 
+    const fieldPrereqReadiness = evaluateFieldPrereqReadiness(fieldMeta, profile, catalog);
+
     const evaluated = fieldMeta.programs.map((row) => {
       const sch = catalog.schools[row[0]];
-      return evaluateSchoolForProfile(sch, row, fieldMeta, profile, crowdsourced);
+      return evaluateSchoolForProfile(sch, row, fieldMeta, profile, crowdsourced, catalog);
     });
 
     const top20 = evaluated.filter((e) => e.fieldRank <= 20);
@@ -1009,9 +1381,9 @@
       .filter((e) => e.eligible && e.isBackup)
       .sort((a, b) => (b.fieldScore - a.fieldScore) || (b.prob - a.prob));
 
-    // Also surface "Targets / Next-Closest Options (#21-#60)" and "Disqualified Trap Backups" (famous public flagships in #21-#60 that look like backups on campus rate yet fail J2!)
+    // Also surface "Targets / Next-Closest Options (#21-#60)" and "Disqualified Trap Backups" (including missing subject prerequisite disqualifications!)
     const trapDisqualified = evaluated
-      .filter((e) => e.fieldRank > 20 && e.fieldRank <= 60 && !e.isBackup && (e.hasRestrictedMajorGate || e.school.admit_rate >= 0.22 || !e.eligible))
+      .filter((e) => e.fieldRank > 20 && e.fieldRank <= 60 && !e.isBackup && (e.hasRestrictedMajorGate || e.hasPrereqDisqualification || e.school.admit_rate >= 0.22 || !e.eligible))
       .sort((a, b) => a.fieldRank - b.fieldRank);
 
     const targetsOutsideTop20 = evaluated
@@ -1025,6 +1397,7 @@
     return {
       profile,
       fieldMeta,
+      fieldPrereqReadiness,
       top20ByRank: top20,
       top20ByChance,
       qualifiedBackups: qualifiedBackups.slice(0, 12),
@@ -1036,10 +1409,14 @@
 
   global.CollegeChancesEngine = {
     ACT_TO_SAT,
+    MATH_LEVEL_ORDER,
+    MATH_LEVEL_LABELS,
     convertIbToGpa4,
     parseAlevelString,
     concordTranscriptToGpa4,
     normalizeProfile,
+    evaluateFieldPrereqReadiness,
+    evaluateSchoolSubjectGates,
     evaluateSchoolForProfile,
     rankFieldForProfile
   };

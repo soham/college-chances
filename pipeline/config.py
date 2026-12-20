@@ -137,6 +137,20 @@ DOCUMENTED_JUDGMENTS: list[dict[str, str]] = [
             "Reversing this nonlinear percentile concordance in favor of naive linear division (score / max * 4.0) would falsely penalize a French 16.5/20 student to a 3.30 GPA and misclassify reach and backup probabilities by 15 to 35 percentage points."
         ),
     },
+    {
+        "id": "J7_SUBJECT_PREREQUISITE_GATES",
+        "title": "Major-Specific and Institutional Subject-Prerequisite Gates Across All 330 Fields",
+        "confidence": "unscored judgment confidence: 82%-91%; reason: primary undergraduate admissions requirements at engineering, nursing, architecture, conservatory, and quantitative business faculties treat missing subject preparation or missing portfolios/auditions as decisive readiness deficits",
+        "detail": (
+            "Overall transcript average alone cannot qualify a program as a match or backup when an applicant lacks required subject preparation. "
+            "Every one of the 330 federal undergraduate fields is mapped to one of 18 subject-prerequisite archetypes covering Mathematics depth (Algebra II through Advanced Calculus / Further Maths), "
+            "Lab Sciences (Physics, Chemistry, Biology), senior Humanities/Writing coursework, World Language years, and Creative Portfolio or Performing Arts Audition requirements, "
+            "paired with institution-level gates (mandatory Calculus, Physics, and Chemistry at Caltech and Harvey Mudd; University of California A-G lab science and language minimums; "
+            "Physics expectations at Engineering-housed Computer Science colleges; and Calculus expectations at Wharton and quantitative business schools). "
+            "Missing a mandatory major or institutional prerequisite applies a calibrated readiness penalty and disqualifies the school from Realistic Backup status. "
+            "Reversing these subject gates in favor of subject-blind GPA scoring would falsely recommend Engineering backups to students without Calculus or Physics, Nursing backups without Chemistry, and Conservatory Music backups without an audition."
+        ),
+    },
 ]
 
 # Military service academies excluded from civilian recommendations by default.
