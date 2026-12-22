@@ -1,4 +1,4 @@
-/* Main Application Controller for Field-Specific College Chances & Backups. */
+/* Interactive Dashboard Controller for College Chances & Verifiable Backups. */
 
 (function () {
   "use strict";
@@ -6,14 +6,24 @@
   const GITHUB_REPO = "soham/college-chances";
   const LOCAL_SUBS_KEY = "college_chances_local_submissions_v1";
 
+  const EXT_LINK_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
+
   let CATALOG = null;
   let CROWDSOURCED = null;
   let META = null;
   let VERIFIED_SUBS = [];
   let ACTIVITIES = [];
   let TOP20_SORT = "chance"; // "chance" | "rank"
+  let CHART_SCOPE = "all"; // "all" | "top20"
+  let ACTIVE_VIEW = "top20"; // "top20" | "backups" | "targets_traps" | "peers"
   let LAST_EVAL = null;
+  let EVAL_BY_UID = {};
+  let OPEN_DRAWER_UID = null;
   let LAST_PROOF_AUDIT = null;
+
+  // Instant-subsequent-tooltip timer (Emil Kowalski pattern)
+  let tooltipWarm = false;
+  let tooltipWarmResetTimer = null;
 
   // Redaction canvas state
   let redactImg = null;
@@ -24,136 +34,136 @@
   const CURRICULUM_UI_META = {
     us_4_0: {
       group: "curFields_us_4_0",
-      rigorLabel: "# of AP, Dual-Enrollment, or Post-AP Courses",
+      rigorLabel: "Advanced Courses (AP/DE)",
       defaultRigor: 8,
       showRank: true,
-      subLabel: "Unweighted GPA (4.00 Scale)",
-      subPlaceholder: "e.g., 3.95",
-      hint: "Standard 4.00 unweighted scale used by most U.S. public, magnet, and independent high schools."
+      subLabel: "Unweighted GPA (4.00)",
+      subPlaceholder: "3.95",
+      hint: "Standard 4.00 unweighted scale."
     },
     us_100: {
       group: "curFields_pct",
-      pctLabel: "Unweighted Numeric Average (0-100)",
-      rigorLabel: "# of AP, Honors, or Dual-Enrollment Courses",
+      pctLabel: "Numeric Average (0-100)",
+      rigorLabel: "Advanced Courses (AP/Honors)",
       defaultRigor: 8,
       showRank: true,
-      subLabel: "100-Point Transcript Average",
-      subPlaceholder: "e.g., 96.4",
-      hint: "Used by New York Regents, Northeast independent schools, and numeric-average U.S. districts (95+ maps to 4.00)."
+      subLabel: "100-Point Average",
+      subPlaceholder: "96.4",
+      hint: "95.0+ maps to 4.00."
     },
     us_custom_scale: {
       group: "curFields_custom",
       advancedCustom: false,
-      rigorLabel: "# of AP, Honors, or Dual-Enrollment Courses",
+      rigorLabel: "Advanced Courses (AP/Honors)",
       defaultRigor: 8,
       showRank: true,
-      subLabel: "Unweighted Score / Scale Max",
-      subPlaceholder: "e.g., 4.88/5.0 or 11.5/12.0",
-      hint: "For U.S. high schools reporting unweighted GPAs out of 4.33, 5.0, 6.0, or 12.0."
+      subLabel: "Score / Scale Max",
+      subPlaceholder: "4.88/5.0",
+      hint: "Unweighted scales out of 4.33, 5.0, 6.0, or 12.0."
     },
     uk_alevel: {
       group: "curFields_uk_alevel",
-      rigorLabel: "A-Level Subject Rigor Index (3 A-Levels = 9; 4 A-Levels = 11)",
+      rigorLabel: "A-Level Rigor Units (3 A-Levels = 9)",
       defaultRigor: 9,
       showRank: false,
-      subLabel: "A-Level Predicted / Final Grades",
-      subPlaceholder: "e.g., A*A*A or 4 A*s",
-      hint: "Enter 3 to 5 A-Level predicted or final grades such as A*A*A, A*AA, AAA, or AAB (plus optional GCSE 9/8/A* count)."
+      subLabel: "A-Level Grades",
+      subPlaceholder: "A*A*A",
+      hint: "Enter 3-5 predicted or final A-Level grades."
     },
     india_board: {
       group: "curFields_india_board",
-      rigorLabel: "Senior Stream Rigor Index (5 core Class 12 subjects = 8; +Math/CS = 9-10)",
+      rigorLabel: "Stream Rigor Units (5 subjects = 8-10)",
       defaultRigor: 8,
       showRank: false,
-      subLabel: "Class 10 / 12 Board Percentage",
-      subPlaceholder: "e.g., 96.2%",
-      hint: "Accounts for common internal Class 11 grade deflation relative to external Class 10 and Class 12 board exams."
+      subLabel: "Class 10 / 12 Board %",
+      subPlaceholder: "96.2%",
+      hint: "Adjusts for internal Class 11 exam deflation."
     },
     canada_pct: {
       group: "curFields_pct",
-      pctLabel: "Grade 12 University-Prep Average (%)",
+      pctLabel: "Grade 12 U/M Average (%)",
       showCegep: true,
-      rigorLabel: "# of Grade 12 U/M, AP, or CEGEP Courses",
+      rigorLabel: "# of Grade 12 U/M or AP Courses",
       defaultRigor: 8,
       showRank: false,
-      subLabel: "Grade 12 % or CEGEP R-Score",
-      subPlaceholder: "e.g., 95.5% or R-Score 34.8",
-      hint: "Enter Grade 12 University-prep average (%) or Quebec CEGEP R-Score (Cote R, e.g., 34.8)."
+      subLabel: "Grade 12 % or R-Score",
+      subPlaceholder: "95.5% or 34.8",
+      hint: "Provincial senior % or Quebec CEGEP Cote R."
     },
     ib_diploma: {
       group: "curFields_ib_diploma",
-      rigorLabel: "IB Course Rigor Index (Full IB Diploma w/ 3 HLs = 10; 4 HLs = 12)",
+      rigorLabel: "IB Rigor Units (3 HLs = 10; 4 HLs = 12)",
       defaultRigor: 10,
       showRank: false,
       subLabel: "IB Score (/45 or /42)",
-      subPlaceholder: "e.g., 43/45 or 40/42",
-      hint: "Supports total score out of 45 (including TOK/EE core) or subject score out of 42 (6 subjects x 7)."
+      subPlaceholder: "43/45",
+      hint: "Total out of 45 or 6-subject total out of 42."
     },
     french_bac: {
       group: "curFields_french_bac",
-      rigorLabel: "Baccalaureat Specialites Rigor (Full Bac = 9; BFI/OIB = 11)",
+      rigorLabel: "Specialites Rigor (Bac = 9; BFI = 11)",
       defaultRigor: 9,
       showRank: false,
-      subLabel: "French Baccalaureat Average (/20)",
-      subPlaceholder: "e.g., 16.8/20",
-      hint: "Mapped to official French Ministry Mention bands (16.0+/20 Mention Tres Bien = 3.96-4.00; 14.0-15.9 = 3.78-3.94)."
+      subLabel: "Baccalaureat (/20)",
+      subPlaceholder: "16.8/20",
+      hint: "16.0+/20 Mention Tres Bien maps to 3.96-4.00."
     },
     german_abitur: {
       group: "curFields_german_abitur",
-      rigorLabel: "Abitur Leistungskurse Rigor (Full Abitur = 9-10)",
+      rigorLabel: "Leistungskurse Rigor (Full Abitur = 9-10)",
       defaultRigor: 9,
       showRank: false,
-      subLabel: "German Abitur Score (1.0-4.0)",
-      subPlaceholder: "e.g., 1.1",
-      hint: "Inverted scale: 1.0 is the highest distinction (4.00 equivalent) and 4.0 is the minimum passing mark."
+      subLabel: "Abitur (1.0-4.0)",
+      subPlaceholder: "1.1",
+      hint: "Inverted scale: 1.0 highest, 4.0 passing."
     },
     china_gaokao: {
       group: "curFields_pct",
-      pctLabel: "3-Year High School Average (%)",
+      pctLabel: "3-Yr High School Avg (%)",
       showGaokao: true,
-      rigorLabel: "National Track + AP/Contest Rigor Index",
+      rigorLabel: "National Track + AP Rigor",
       defaultRigor: 9,
       showRank: false,
-      subLabel: "High School % or Gaokao (/750)",
-      subPlaceholder: "e.g., 94% or Gaokao 665/750",
-      hint: "Enter 3-year senior high average (%) and/or Gaokao total score (e.g., 665 out of 750)."
+      subLabel: "HS % or Gaokao (/750)",
+      subPlaceholder: "94% or 665/750",
+      hint: "3-year transcript % and/or Gaokao score."
     },
     australia_atar: {
       group: "curFields_australia_atar",
-      rigorLabel: "Senior Extension / ATAR Subject Rigor Index",
+      rigorLabel: "Senior Extension Subject Rigor",
       defaultRigor: 8,
       showRank: false,
-      subLabel: "ATAR Percentile (0.00-99.95)",
-      subPlaceholder: "e.g., 99.30",
-      hint: "Enter ATAR percentile rank from 0.00 to 99.95 (99.0+ = 4.00; 97.5 = 3.95; 95.0 = 3.87)."
+      subLabel: "ATAR (0.00-99.95)",
+      subPlaceholder: "99.30",
+      hint: "99.0+ maps to 4.00; 97.5 maps to 3.95."
     },
     scale_10: {
       group: "curFields_scale_10",
-      rigorLabel: "National Track / Advanced Course Rigor Index",
+      rigorLabel: "National Track Rigor Units",
       defaultRigor: 8,
       showRank: false,
-      subLabel: "Transcript Average (/10.0)",
-      subPlaceholder: "e.g., 9.6/10",
-      hint: "For transcripts graded out of 10.0 (9.5-10.0 = 4.00; 9.0-9.4 = 3.90; 8.5-8.9 = 3.75)."
+      subLabel: "Average (/10.0)",
+      subPlaceholder: "9.6/10",
+      hint: "9.5-10.0 maps to 4.00; 9.0-9.4 maps to 3.90."
     },
     swiss_6: {
       group: "curFields_swiss_6",
-      rigorLabel: "Federal Matura Rigor Index (Full Matura = 9-10)",
+      rigorLabel: "Federal Matura Rigor Units",
       defaultRigor: 9,
       showRank: false,
-      subLabel: "Swiss Matura Average (/6.0)",
-      subPlaceholder: "e.g., 5.55/6.0",
-      hint: "Swiss Federal Matura grading where 6.0 is maximum, 5.5+ is top honors (4.00), and 4.0 is passing."
+      subLabel: "Matura (/6.0)",
+      subPlaceholder: "5.55/6.0",
+      hint: "6.0 best, 5.5+ top honors, 4.0 passing."
     },
     custom_any: {
       group: "curFields_custom",
       advancedCustom: true,
-      rigorLabel: "# of Advanced / University-Prep Courses",
+      rigorLabel: "Advanced Course Units",
       defaultRigor: 8,
       showRank: true,
-      subLabel: "Native Transcript Score & Scale",
-      subPlaceholder: "e.g., 18.2/20 or 1.2 (1-5 inverted)",
-      hint: "Universal converter for any high school grading scale worldwide (normal or inverted)."
+      subLabel: "Native Score & Scale",
+      subPlaceholder: "18.2/20",
+      hint: "Universal converter for any normal or inverted grading scale."
     }
   };
 
@@ -470,16 +480,16 @@
 
     let html = "";
     if (groups.length) {
-      html += `<optgroup label="Featured Merged Disciplines (IPEDS Split-Adjusted)">`;
+      html += `<optgroup label="Merged Core Disciplines">`;
       groups.forEach((f) => {
-        html += `<option value="${escapeHtml(f.code)}">${escapeHtml(f.title)} [${f.total_us_colleges_offering} colleges]</option>`;
+        html += `<option value="${escapeHtml(f.code)}">${escapeHtml(f.title)} (${f.total_us_colleges_offering})</option>`;
       });
       html += `</optgroup>`;
     }
     if (cips.length) {
-      html += `<optgroup label="All Individual Federal 4-Digit CIP Fields (${cips.length})">`;
+      html += `<optgroup label="Federal 4-Digit CIP Majors (${cips.length})">`;
       cips.forEach((f) => {
-        html += `<option value="${escapeHtml(f.code)}">${escapeHtml(f.title)} [${f.total_us_colleges_offering} colleges]</option>`;
+        html += `<option value="${escapeHtml(f.code)}">${escapeHtml(f.title)} (${f.total_us_colleges_offering})</option>`;
       });
       html += `</optgroup>`;
     }
@@ -502,36 +512,36 @@
       noteEl.textContent = "";
       return;
     }
-    const earnTxt = f.median_field_earnings ? ` • National median early-career field earnings: $${Number(f.median_field_earnings).toLocaleString()}` : "";
-    noteEl.textContent = `${f.family} • ${f.total_us_colleges_offering} U.S. colleges offering (${Number(f.total_2yr_bachelors).toLocaleString()} 2-yr bachelor's grads, min cohort ${f.min_grads_threshold})${earnTxt}${f.note ? " • " + f.note : ""}`;
+    const earnTxt = f.median_field_earnings ? ` · Median 5-yr pay $${Math.round(Number(f.median_field_earnings) / 1000)}k` : "";
+    noteEl.textContent = `${f.total_us_colleges_offering} U.S. colleges · ${Number(f.total_2yr_bachelors).toLocaleString()} 2-yr grads${earnTxt}`;
   }
 
   function renderActivitiesEditor() {
     const wrap = el("activitiesList");
     el("actCountBadge").textContent = String(ACTIVITIES.length);
     if (!ACTIVITIES.length) {
-      wrap.innerHTML = `<div class="micro-note">No individual activity rows entered yet. Use the checkboxes above or add up to 10 Common App activity rows.</div>`;
+      wrap.innerHTML = `<div class="micro-note" style="margin-bottom:6px;">No custom rows added. Toggle holistic signals above or add up to 10 slots.</div>`;
       return;
     }
     wrap.innerHTML = ACTIVITIES.map((a, idx) => `
       <div class="activity-slot" data-idx="${idx}">
-        <div class="grid-2">
-          <input type="text" class="act-role" data-idx="${idx}" value="${escapeHtml(a.role || "")}" placeholder="Role / Title (e.g., Debate Captain)" />
+        <div class="grid-2" style="margin-bottom:6px;">
+          <input type="text" class="act-role" data-idx="${idx}" value="${escapeHtml(a.role || "")}" placeholder="Role / Activity title" />
           <select class="act-cat" data-idx="${idx}">
-            <option value="club_leadership" ${a.category === "club_leadership" ? "selected" : ""}>Leadership / Club / Initiative</option>
-            <option value="research" ${a.category === "research" ? "selected" : ""}>Research / Policy Brief / Lab</option>
-            <option value="service_coaching" ${a.category === "service_coaching" ? "selected" : ""}>Coaching / Tutoring / Community Duty</option>
-            <option value="work_family" ${a.category === "work_family" ? "selected" : ""}>Paid Job / Family Responsibility</option>
-            <option value="competition_arts_sports" ${a.category === "competition_arts_sports" ? "selected" : ""}>Athletics / Robotics / Arts / Competition</option>
+            <option value="club_leadership" ${a.category === "club_leadership" ? "selected" : ""}>Leadership / Club</option>
+            <option value="research" ${a.category === "research" ? "selected" : ""}>Research / Lab</option>
+            <option value="service_coaching" ${a.category === "service_coaching" ? "selected" : ""}>Coaching / Service</option>
+            <option value="work_family" ${a.category === "work_family" ? "selected" : ""}>Paid Work / Family</option>
+            <option value="competition_arts_sports" ${a.category === "competition_arts_sports" ? "selected" : ""}>Athletics / Robotics / Arts</option>
           </select>
         </div>
-        <input type="text" class="act-desc" data-idx="${idx}" value="${escapeHtml(a.description || "")}" placeholder="What you personally built, changed, or delivered..." />
-        <div class="quick-bar-top" style="margin-top:5px;">
+        <input type="text" class="act-desc" data-idx="${idx}" value="${escapeHtml(a.description || "")}" placeholder="Concrete output or responsibility..." />
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;">
           <label class="checkbox-row" style="margin:0;">
             <input type="checkbox" class="act-rel" data-idx="${idx}" ${a.relatedToMajor ? "checked" : ""} />
-            <span>Connected to intended major</span>
+            <span>Major-related</span>
           </label>
-          <button type="button" class="btn btn-ghost btn-sm act-remove" data-idx="${idx}">Remove</button>
+          <button type="button" class="btn btn-ghost btn-xs act-remove" data-idx="${idx}">Remove</button>
         </div>
       </div>
     `).join("");
@@ -585,8 +595,8 @@
     el("gaokaoWrap").classList.toggle("hidden", !meta.showGaokao);
     el("customAdvancedWrap").classList.toggle("hidden", !meta.advancedCustom);
     el("customMaxLabel").textContent = el("customInvertedCheck").checked
-      ? "Best Possible Score (e.g., 1.0)"
-      : "Scale Maximum Score (e.g., 5.0 or 20.0)";
+      ? "Best Score (e.g. 1.0)"
+      : "Scale Max";
     el("rigorCountLabel").textContent = meta.rigorLabel;
     el("curriculumHintText").textContent = meta.hint;
     el("classRankWrap").classList.toggle("hidden", !meta.showRank);
@@ -760,23 +770,459 @@
     return "pill-red";
   }
 
-  function testPolicyBadge(tp) {
-    if (tp === "test_blind") return `<span class="pill pill-amber" title="SAT and ACT ignored">Test-Blind</span>`;
-    if (tp === "test_required") return `<span class="pill pill-blue" title="SAT or ACT mandatory">Test-Required</span>`;
-    return `<span class="pill pill-neutral">Test-Optional</span>`;
+  function shortCategoryLabel(cat) {
+    if (cat === "Strong Safety Backup") return "Strong Backup";
+    if (cat === "Realistic Backup") return "Backup";
+    if (cat === "Target / Match") return "Target";
+    if (cat === "High Target / Reach") return "High Target";
+    if (cat.startsWith("Ineligible")) return "Ineligible";
+    return cat;
   }
 
-  function renderSchoolCard(ev, highlightBackup) {
+  function updateRailSummaryBadges(res) {
+    const p = res.profile;
+    const testShort = p.testOptional ? "Test-Opt" : (p.rawSat ? `${p.rawSat} SAT` : (p.rawAct ? `${p.rawAct} ACT` : `${p.satEq} Eq`));
+    el("badgeAcademics").textContent = `${p.gpa4.toFixed(2)} · ${testShort}`;
+
+    const citShort = p.citizenship === "international" ? "Intl" : (p.citizenship === "us_abroad" ? "US Abroad" : (p.homeState ? `US (${p.homeState})` : "US"));
+    el("badgeDemographics").textContent = `${citShort} · ${p.round}${p.needsAid ? " · Aid" : ""}`;
+
+    const awMap = { none: "No Award", school_local: "Local", state_regional: "Regional", national: "National", international: "Intl Olympiad" };
+    const sigCount = Object.values(p.traits || {}).filter(Boolean).length;
+    el("badgeHolistic").textContent = `${awMap[p.awardTier] || "Profile"} · ${sigCount} signals`;
+
+    const shortTitle = res.fieldMeta.title.split("(")[0].trim();
+    el("mobileMajorLabel").textContent = shortTitle;
+    el("mobileStatsLabel").textContent = `${p.gpa4.toFixed(2)} Index · ${testShort} · ${p.round}`;
+  }
+
+  function renderPrereqReadiness(res) {
+    const pr = res.fieldPrereqReadiness;
+    if (!pr) return;
+    const box = el("prereqReadinessBox");
+    const badge = el("prereqStatusBadge");
+    const missingEl = el("prereqMissingList");
+
+    box.className = "prereq-callout " + (pr.status === "deficit" ? "prereq-deficit" : (pr.status === "caution" ? "prereq-caution" : "prereq-ready"));
+    el("prereqArchetypeTitle").textContent = pr.archetype.label;
+    el("prereqSummaryText").textContent = pr.archetype.summary;
+    el("prereqTrapNote").textContent = pr.archetype.trap_note ? `Note: ${pr.archetype.trap_note}` : "";
+
+    if (pr.status === "deficit") {
+      badge.className = "pill pill-red";
+      badge.textContent = "Missing Prereq";
+      missingEl.classList.remove("hidden");
+      const items = [
+        ...pr.missingRequired.map((m) => `Mandatory gap: ${m}`),
+        ...pr.missingRecommended.map((m) => `Recommended gap: ${m}`)
+      ];
+      missingEl.innerHTML = `<ul style="margin:4px 0 0 16px;padding:0;">${items.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`;
+      el("kpiPrereqStatus").textContent = "Deficit";
+      el("kpiPrereqStatus").style.color = "var(--red)";
+      el("kpiPrereqSub").textContent = pr.missingRequired[0] || "Missing mandatory coursework";
+    } else if (pr.status === "caution") {
+      badge.className = "pill pill-amber";
+      badge.textContent = `${pr.missingRecommended.length} Advisory`;
+      missingEl.classList.remove("hidden");
+      missingEl.innerHTML = `<ul style="margin:4px 0 0 16px;padding:0;">${pr.missingRecommended.map((m) => `<li>Recommended: ${escapeHtml(m)}</li>`).join("")}</ul>`;
+      el("kpiPrereqStatus").textContent = "Caution";
+      el("kpiPrereqStatus").style.color = "var(--amber)";
+      el("kpiPrereqSub").textContent = pr.missingRecommended[0] || "Selective prep gap";
+    } else {
+      badge.className = "pill pill-green";
+      badge.textContent = pr.hasAdvCalcEdge ? "Ready (+Edge)" : "Ready";
+      missingEl.classList.add("hidden");
+      missingEl.innerHTML = "";
+      el("kpiPrereqStatus").textContent = pr.hasAdvCalcEdge ? "Exceeds" : "Ready";
+      el("kpiPrereqStatus").style.color = "var(--green)";
+      el("kpiPrereqSub").textContent = pr.archetype.label.split("(")[0].trim();
+    }
+  }
+
+  function renderSummary(res) {
+    const f = res.fieldMeta;
+    const bestTop20 = res.top20ByChance.filter((e) => e.eligible);
+    const backups = res.qualifiedBackups;
+    const shortField = f.title.split("(")[0].trim();
+
+    el("top20Title").textContent = `${shortField}: Chance vs. Program Score`;
+    el("countTop20").textContent = String(res.top20ByRank.length);
+    el("countBackups").textContent = String(backups.length);
+    el("countTargetsTraps").textContent = String(res.targetsOutsideTop20.length + res.trapDisqualified.length);
+    el("countPeers").textContent = String(res.globalPeers.length);
+
+    el("kpiBackupCount").textContent = String(backups.length);
+    el("kpiTopBackup").textContent = backups[0]
+      ? `Lead: #${backups[0].fieldRank} ${backups[0].school.name} (${Math.round(backups[0].prob * 100)}%)`
+      : "0 programs at >=52% chance";
+
+    const offerPeers = res.globalPeers.filter((m) => (m.peer.decisions || []).some((d) => d.outcome === "accepted")).length;
+    el("kpiPeerCount").textContent = String(res.globalPeers.length);
+    el("kpiPeerSub").textContent = `${offerPeers} with selective offers in closest tier`;
+
+    if (!bestTop20.length) {
+      el("kpiLeadProb").textContent = "0%";
+      el("kpiLeadSchool").textContent = "No eligible Top-20 match";
+      el("summaryHeadline").textContent = `No eligible Top-20 programs matched your testing or institutional prerequisites in ${shortField}.`;
+      el("summaryBody").textContent = "Adjust Test-Optional or Subject Prerequisites in the left rail to restore eligible Top-20 programs.";
+    } else {
+      const lead = bestTop20[0];
+      const second = bestTop20[1];
+      const b1 = backups[0];
+      el("kpiLeadProb").textContent = `${(lead.prob * 100).toFixed(1)}%`;
+      el("kpiLeadSchool").textContent = `#${lead.fieldRank} ${lead.school.name} (80%: ${Math.round(lead.low80 * 100)}%-${Math.round(lead.high80 * 100)}%)`;
+
+      el("summaryHeadline").textContent = b1
+        ? `Strongest Top-20 odds at ${lead.school.name} (${(lead.prob * 100).toFixed(1)}%, 80% band ${Math.round(lead.low80 * 100)}%-${Math.round(lead.high80 * 100)}%); highest-ranked >=52% backup is ${b1.school.name} (#${b1.fieldRank}, ${Math.round(b1.prob * 100)}%).`
+        : `Strongest Top-20 odds at ${lead.school.name} (${(lead.prob * 100).toFixed(1)}%, 80% band ${Math.round(lead.low80 * 100)}%-${Math.round(lead.high80 * 100)}%), with 0 qualified >=52% backups in this field's top pool.`;
+
+      el("summaryBody").textContent = second
+        ? `Next-best Top-20 option is ${second.school.name} (#${second.fieldRank}, ${(second.prob * 100).toFixed(1)}%). Click any point on the chart or any university row below to inspect its factor math and peer decisions.`
+        : "Click any point on the chart or any university row below to inspect its factor math and peer decisions.";
+    }
+
+    const blindNotes = [];
+    if (res.fieldPrereqReadiness && res.fieldPrereqReadiness.status === "deficit") {
+      blindNotes.push(`Subject prerequisite deficit: Missing ${res.fieldPrereqReadiness.missingRequired.join("; ")} penalizes odds and disqualifies direct-major backups.`);
+    } else if (res.fieldPrereqReadiness && res.fieldPrereqReadiness.status === "caution") {
+      blindNotes.push(`Selective coursework gap: Completing ${res.fieldPrereqReadiness.missingRecommended.join("; ")} strengthens Top-20 readiness.`);
+    }
+    if (res.trapDisqualified.some((t) => t.hasRestrictedMajorGate)) {
+      blindNotes.push("Restricted direct-admit major caps: Public flagships with 35%-50% campus acceptance rates enforce 2%-18% caps in this major and appear in Targets & Trap Audit rather than Backups.");
+    }
+    if (res.top20ByRank.some((t) => t.school.test_policy === "test_blind") && res.profile.satEq >= 1500) {
+      blindNotes.push(`Test-Blind campuses: Your ${res.profile.satEq} test equivalent gives zero lift at University of California campuses.`);
+    }
+    if (res.profile.citizenship === "international" && res.profile.needsAid) {
+      blindNotes.push("International need-aware cliff: Only 10 U.S. colleges are need-blind for non-U.S. citizens, and public universities offer near-zero institutional grant aid to internationals.");
+    }
+    blindNotes.push("Unobserved holistic factors: High-school-specific counselor scattergrams, individual subject marks, and essay execution remain unobserved in public filings and routinely swing sub-15% decisions.");
+    el("summaryBlindspots").innerHTML = `<ul style="margin:4px 0 0 18px;padding:0;">${blindNotes.map((n) => `<li style="margin-bottom:4px;">${escapeHtml(n)}</li>`).join("")}</ul>`;
+  }
+
+  /* SIGNATURE INTERACTIVE SVG FIELD LANDSCAPE PLOT */
+  function renderLandscapeChart(res) {
+    const svg = el("landscapeSvg");
+    const tooltip = el("chartTooltip");
+    if (!svg) return;
+
+    const poolMap = new Map();
+    res.top20ByRank.forEach((e) => poolMap.set(e.unitid, e));
+    if (CHART_SCOPE === "all") {
+      res.qualifiedBackups.slice(0, 10).forEach((e) => poolMap.set(e.unitid, e));
+      res.targetsOutsideTop20.slice(0, 5).forEach((e) => poolMap.set(e.unitid, e));
+      res.trapDisqualified.slice(0, 3).forEach((e) => poolMap.set(e.unitid, e));
+    }
+    const items = Array.from(poolMap.values());
+    if (!items.length) {
+      svg.innerHTML = "";
+      return;
+    }
+
+    const W = 820;
+    const H = 250;
+    const padL = 44;
+    const padR = 24;
+    const padT = 16;
+    const padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const scores = items.map((d) => d.fieldScore);
+    const minS = Math.max(40, Math.floor((Math.min(...scores) - 3) / 5) * 5);
+    const maxS = Math.min(100, Math.ceil((Math.max(...scores) + 2) / 5) * 5);
+    const spanS = Math.max(5, maxS - minS);
+
+    const xOf = (sc) => padL + ((sc - minS) / spanS) * plotW;
+    const yOf = (p) => padT + (1 - Math.max(0, Math.min(1, p))) * plotH;
+
+    let out = "";
+
+    // Horizontal probability gridlines + 52% Backup Gate line
+    [0, 0.25, 0.52, 0.75, 1.0].forEach((yv) => {
+      const y = yOf(yv).toFixed(1);
+      const isGate = Math.abs(yv - 0.52) < 0.001;
+      out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${isGate ? "#157347" : "#e6e3da"}" stroke-width="${isGate ? "1.25" : "1"}" ${isGate ? 'stroke-dasharray="4 4"' : ""} />`;
+      out += `<text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="10.5" fill="${isGate ? "#157347" : "#616b78"}" font-weight="${isGate ? "700" : "500"}">${Math.round(yv * 100)}%</text>`;
+      if (isGate) {
+        out += `<text x="${W - padR - 4}" y="${Number(y) - 6}" text-anchor="end" font-size="10" font-weight="600" fill="#157347">52% Realistic Backup Threshold</text>`;
+      }
+    });
+
+    // Vertical composite score ticks
+    const step = spanS <= 20 ? 5 : 10;
+    for (let s = minS; s <= maxS; s += step) {
+      const x = xOf(s).toFixed(1);
+      out += `<line x1="${x}" y1="${H - padB}" x2="${x}" y2="${H - padB + 4}" stroke="#c6c0b3" />`;
+      out += `<text x="${x}" y="${H - padB + 16}" text-anchor="middle" font-size="10.5" fill="#616b78">${s}</text>`;
+    }
+    out += `<text x="${padL + plotW / 2}" y="${H - 4}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#616b78">Field Composite Score (Research Citations + Academic Selectivity)</text>`;
+
+    // Choose up to 4 non-overlapping callout labels (Rank #1, Best Top-20 Chance, Top Backup)
+    const labelUids = new Set();
+    if (res.top20ByRank[0]) labelUids.add(res.top20ByRank[0].unitid);
+    const bestElig = res.top20ByChance.find((e) => e.eligible);
+    if (bestElig) labelUids.add(bestElig.unitid);
+    if (res.qualifiedBackups[0]) labelUids.add(res.qualifiedBackups[0].unitid);
+    if (res.qualifiedBackups[1]) labelUids.add(res.qualifiedBackups[1].unitid);
+
+    const placedBoxes = [];
+
+    items.forEach((ev) => {
+      const cx = xOf(ev.fieldScore);
+      const cy = yOf(ev.eligible ? ev.prob : 0.01);
+      const yLo = yOf(ev.eligible ? ev.low80 : 0);
+      const yHi = yOf(ev.eligible ? ev.high80 : 0.02);
+
+      let fill = "#9a5306";
+      let r = 5;
+      if (!ev.eligible || ev.hasPrereqDisqualification) {
+        fill = "#b42318";
+        r = 4.5;
+      } else if (ev.isBackup) {
+        fill = "#157347";
+        r = 6;
+      } else if (ev.prob >= 0.30) {
+        fill = "#1d4ed8";
+        r = 5.5;
+      } else if (ev.prob < 0.10) {
+        fill = "#b42318";
+        r = 4.8;
+      }
+
+      out += `<g class="chart-node" tabindex="0" role="button" data-uid="${escapeHtml(ev.unitid)}" aria-label="#${ev.fieldRank} ${escapeHtml(ev.school.name)}: ${ev.eligible ? (ev.prob * 100).toFixed(1) + "%" : "Ineligible"}">`;
+      if (ev.eligible) {
+        out += `<line x1="${cx.toFixed(1)}" y1="${yHi.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yLo.toFixed(1)}" stroke="${fill}" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round" />`;
+      }
+      out += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="1.5" />`;
+
+      if (labelUids.has(ev.unitid)) {
+        const SHORT_NAMES = {
+          "243744": "Stanford",
+          "166683": "MIT",
+          "110404": "Caltech",
+          "166027": "Harvard",
+          "186131": "Princeton",
+          "130794": "Yale",
+          "144050": "UChicago",
+          "215062": "UPenn",
+          "190150": "Columbia",
+          "190415": "Cornell",
+          "211440": "Carnegie Mellon",
+          "110635": "UC Berkeley",
+          "110662": "UCLA",
+          "123961": "USC",
+          "139755": "Georgia Tech",
+          "145637": "UIUC",
+          "236948": "UW Seattle",
+          "170976": "UMich",
+          "228778": "UT Austin",
+          "201645": "Case Western",
+          "186380": "Rutgers",
+          "243780": "Purdue",
+          "240444": "UW-Madison",
+          "163286": "UMD"
+        };
+        let shortNm = SHORT_NAMES[ev.unitid] || ev.school.name
+          .replace(/^University of California,\s*/, "UC ")
+          .replace(/^University of /, "U ")
+          .replace(/\s+University$/, "")
+          .replace(/\s+College$/, "");
+        if (shortNm.length > 18) shortNm = shortNm.slice(0, 17).trim() + ".";
+        const lx = Math.min(W - padR - 42, Math.max(padL + 28, cx));
+        const ly = cy > padT + 22 ? cy - 10 : cy + 16;
+        const collides = placedBoxes.some((b) => Math.abs(b.x - lx) < 76 && Math.abs(b.y - ly) < 16);
+        if (!collides) {
+          placedBoxes.push({ x: lx, y: ly });
+          out += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#141c24" pointer-events="none">${escapeHtml(shortNm)}</text>`;
+        }
+      }
+      out += `</g>`;
+    });
+
+    svg.innerHTML = out;
+
+    const stage = el("landscapeChartStage");
+    svg.querySelectorAll(".chart-node").forEach((node) => {
+      const uid = node.dataset.uid;
+      const showTip = () => {
+        const ev = EVAL_BY_UID[uid];
+        if (!ev) return;
+        clearTimeout(tooltipWarmResetTimer);
+        tooltip.dataset.instant = tooltipWarm ? "true" : "false";
+        tooltipWarm = true;
+
+        const circle = node.querySelector("circle");
+        circle.setAttribute("r", "8");
+        const stageRect = stage.getBoundingClientRect();
+        const cRect = circle.getBoundingClientRect();
+        const relX = Math.min(stageRect.width - 110, Math.max(110, cRect.left - stageRect.left + cRect.width / 2));
+        const relY = Math.max(12, cRect.top - stageRect.top - 8);
+
+        tooltip.style.left = `${relX}px`;
+        tooltip.style.top = `${relY}px`;
+        const chanceLine = ev.eligible
+          ? `<strong>${(ev.prob * 100).toFixed(1)}%</strong> (80% band: ${Math.round(ev.low80 * 100)}%-${Math.round(ev.high80 * 100)}%)`
+          : `<strong>Ineligible</strong>`;
+        tooltip.innerHTML = `
+          <div style="font-weight:700;">#${ev.fieldRank} ${escapeHtml(ev.school.name)}</div>
+          <div class="tabular">${chanceLine}</div>
+          <div style="color:#cbd5e1;font-size:11px;">Score ${ev.fieldScore} · Base ${ev.eligible ? (ev.effBaseRate * 100).toFixed(1) + "%" : "N/A"} · Click to audit</div>
+        `;
+        tooltip.classList.remove("hidden");
+      };
+
+      const hideTip = () => {
+        const ev = EVAL_BY_UID[uid];
+        const circle = node.querySelector("circle");
+        if (circle && ev) {
+          circle.setAttribute("r", ev.isBackup ? "6" : (ev.prob >= 0.30 ? "5.5" : "5"));
+        }
+        tooltip.classList.add("hidden");
+        clearTimeout(tooltipWarmResetTimer);
+        tooltipWarmResetTimer = setTimeout(() => {
+          tooltipWarm = false;
+        }, 420);
+      };
+
+      node.addEventListener("mouseenter", showTip);
+      node.addEventListener("focus", showTip);
+      node.addEventListener("mouseleave", hideTip);
+      node.addEventListener("blur", hideTip);
+      node.addEventListener("click", () => openSchoolDrawer(uid));
+      node.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openSchoolDrawer(uid);
+        }
+      });
+    });
+  }
+
+  /* CLEAN SCANNABLE PROGRAM TABLE */
+  function renderProgramTable(list, emptyMsg) {
+    const q = (el("schoolTableSearch") ? el("schoolTableSearch").value : "").toLowerCase().trim();
+    const filtered = q
+      ? list.filter((ev) => ev.school.name.toLowerCase().includes(q) || (ev.school.state || "").toLowerCase().includes(q) || ev.category.toLowerCase().includes(q))
+      : list;
+
+    if (!filtered.length) {
+      return `<div class="empty-state-box">${escapeHtml(q ? "No universities in this view match your search filter." : emptyMsg)}</div>`;
+    }
+
+    const rowsHtml = filtered.map((ev) => {
+      const s = ev.school;
+      const pct = (ev.prob * 100).toFixed(1);
+      const lo = Math.round(ev.low80 * 100);
+      const hi = Math.round(ev.high80 * 100);
+      const earnTxt = ev.fieldEarn ? `$${Math.round(Number(ev.fieldEarn) / 1000)}k` : "N/R";
+      const tpTag = s.test_policy === "test_blind"
+        ? `<span class="pill pill-amber">Test-Blind</span>`
+        : (s.test_policy === "test_required" ? `<span class="pill pill-neutral">Test-Req</span>` : "");
+      const capTag = ev.hasRestrictedMajorGate ? `<span class="pill pill-neutral" title="Restricted direct-admit major cap">Capped Major</span>` : "";
+      const prereqTag = ev.hasPrereqDisqualification ? `<span class="pill pill-red">Prereq Gap</span>` : "";
+      const satRange = s.sat_25 && s.sat_75 ? `SAT ${s.sat_25}-${s.sat_75}` : "Test-Blind / N/R";
+
+      return `
+        <tr class="program-row ${!ev.eligible ? "is-ineligible" : ""}" tabindex="0" role="button" data-uid="${escapeHtml(ev.unitid)}" aria-label="Inspect ${escapeHtml(s.name)}">
+          <td class="rank-cell">#${ev.fieldRank}</td>
+          <td>
+            <div class="school-cell-main">
+              <span class="school-row-name">${escapeHtml(s.name)}</span>
+              ${tpTag}${capTag}${prereqTag}
+            </div>
+            <div class="school-cell-sub">${s.is_public ? "Public" : "Private"} · ${escapeHtml(s.state)} · ${escapeHtml(satRange)}${s.usnews_display ? " · USN " + escapeHtml(s.usnews_display) : ""}</div>
+          </td>
+          <td class="num-col hide-mobile">${ev.fieldScore.toFixed(1)}</td>
+          <td class="num-col hide-mobile">${ev.eligible ? (ev.effBaseRate * 100).toFixed(1) + "%" : "N/A"}</td>
+          <td class="num-col hide-mobile">${escapeHtml(earnTxt)}</td>
+          <td><span class="pill ${categoryPillClass(ev.category)}">${escapeHtml(shortCategoryLabel(ev.category))}</span></td>
+          <td class="chance-cell">
+            <div class="chance-top-line">
+              <span class="chance-pct">${ev.eligible ? pct + "%" : "Ineligible"}</span>
+              <span class="chance-band-txt">${ev.eligible ? `${lo}%-${hi}%` : "Blocked"}</span>
+            </div>
+            <div class="whisker-track" aria-hidden="true">
+              <div class="whisker-range ${ev.isBackup ? "range-green" : ""}" style="left:${lo}%;width:${Math.max(2, hi - lo)}%;"></div>
+              <div class="whisker-dot ${ev.isBackup ? "dot-green" : ""}" style="left:calc(${Math.min(98, Math.round(ev.prob * 100))}% - 1.5px);"></div>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    return `
+      <table class="program-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>University</th>
+            <th class="num-col hide-mobile">Field Score</th>
+            <th class="num-col hide-mobile">Eff. Base Rate</th>
+            <th class="num-col hide-mobile">5-Yr Pay</th>
+            <th>Tier</th>
+            <th class="num-col">Chance (80% Band)</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  }
+
+  function wireProgramRowClicks(container) {
+    if (!container) return;
+    container.querySelectorAll("[data-uid]").forEach((row) => {
+      const uid = row.dataset.uid;
+      row.addEventListener("click", () => openSchoolDrawer(uid));
+      row.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openSchoolDrawer(uid);
+        }
+      });
+    });
+  }
+
+  /* SLIDE-OVER UNIVERSITY AUDIT DRAWER */
+  function openSchoolDrawer(uid) {
+    const ev = EVAL_BY_UID[uid];
+    if (!ev) return;
+    OPEN_DRAWER_UID = uid;
     const s = ev.school;
     const pct = (ev.prob * 100).toFixed(1);
     const lo = Math.round(ev.low80 * 100);
     const hi = Math.round(ev.high80 * 100);
-    const earnStr = ev.fieldEarn ? ` • Field median 5-yr pay: $${Number(ev.fieldEarn).toLocaleString()}` : "";
-    const usnStr = s.usnews_display ? ` • U.S. News 2027: ${s.usnews_display} (${s.usnews_type === "national-liberal-arts-colleges" ? "LAC" : "Nat'l"})` : "";
-    const satBand = s.sat_25 && s.sat_75 ? `SAT 25th-75th: ${s.sat_25}-${s.sat_75}` : "SAT range not reported (Test-Blind/NA)";
+
+    el("drawerBadges").innerHTML = `
+      <span class="pill pill-neutral">Field Rank #${ev.fieldRank}</span>
+      <span class="pill ${categoryPillClass(ev.category)}">${escapeHtml(ev.category)}</span>
+      <span class="pill pill-neutral">${s.is_public ? "Public" : "Private"} (${escapeHtml(s.state)})</span>
+      <span class="pill ${s.test_policy === "test_blind" ? "pill-amber" : "pill-neutral"}">${s.test_policy === "test_blind" ? "Test-Blind" : (s.test_policy === "test_required" ? "Test-Required" : "Test-Optional")}</span>
+    `;
+    el("drawerSchoolName").textContent = s.name;
+    const earnStr = ev.fieldEarn ? ` · 5-yr median field earnings $${Number(ev.fieldEarn).toLocaleString()}` : "";
+    el("drawerSubmeta").textContent = `Field Score ${ev.fieldScore} (Research ${ev.resScore} / Selectivity ${ev.selScore}) · Reported CIP ${ev.reportedCips}${earnStr}`;
+
+    const warnHtml = (ev.warnings || []).length
+      ? `<div class="prereq-callout prereq-caution" style="margin-bottom:14px;">` +
+        ev.warnings.map((w) => `<div style="font-size:12px;margin-bottom:3px;"><strong>Policy Note:</strong> ${escapeHtml(w)}</div>`).join("") +
+        `</div>`
+      : "";
+
+    const factorsHtml = (ev.factors || []).length
+      ? `<table class="factors-table"><tbody>` +
+        ev.factors.map((f) => `
+          <tr>
+            <td style="width:32%;font-weight:600;color:var(--ink);">${escapeHtml(f.label)}</td>
+            <td style="width:20%;font-weight:600;color:var(--primary);" class="tabular">${escapeHtml(f.impact)}</td>
+            <td style="color:var(--ink-2);">${escapeHtml(f.detail)}</td>
+          </tr>
+        `).join("") +
+        `</tbody></table>`
+      : `<div class="micro-note">Ineligible before log-odds factor scoring.</div>`;
 
     const peersHtml = (ev.matchedPeers || []).length
-      ? `<div style="margin-top:6px;"><strong>Closest Graded Peer Decisions at ${escapeHtml(s.name)}:</strong><ul style="margin:4px 0 0 18px;padding:0;">` +
+      ? `<div class="compact-audit-list">` +
         ev.matchedPeers.map((mp) => {
           const p = mp.peer;
           const stTxt = [
@@ -785,141 +1231,84 @@
             p.stats.cur_note ? p.stats.cur_note : (p.stats.gpa ? `${p.stats.gpa} GPA` : null),
             (!p.stats.cur_note && p.stats.ib) ? `${p.stats.ib}/45 IB` : null
           ].filter(Boolean).join(", ") || "Test-opt / partial stats";
-          return `<li><span class="pill ${mp.outcome === "accepted" ? "pill-green" : "pill-red"}">${escapeHtml(mp.outcome)}</span> <strong>[${escapeHtml(p.source)} • ${p.conf_pct}% confidence]</strong> (${escapeHtml(stTxt)}): ${escapeHtml((p.excerpt || "").slice(0, 140))} <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">source</a></li>`;
-        }).join("") + `</ul></div>`
-      : `<div class="micro-note">No school-specific peer row matched closely; probability uses Tier 1 institutional baseline + global 3,892-profile trait calibration.</div>`;
+          return `
+            <div class="audit-row">
+              <div class="audit-row-head">
+                <span>
+                  <span class="pill ${mp.outcome === "accepted" ? "pill-green" : "pill-red"}">${escapeHtml(mp.outcome)}</span>
+                  <strong style="font-size:12px;margin-left:4px;">${escapeHtml(p.source)} · ${p.conf_pct}% confidence</strong>
+                </span>
+                <a class="ext-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">Source ${EXT_LINK_SVG}</a>
+              </div>
+              <div class="micro-note"><strong>Stats:</strong> ${escapeHtml(stTxt)}</div>
+              <div class="micro-note">${escapeHtml((p.excerpt || "").slice(0, 170))}</div>
+            </div>
+          `;
+        }).join("") +
+        `</div>`
+      : `<div class="micro-note">No school-specific peer row matched closely; estimate uses Tier 1 institutional baseline plus 3,901-profile global trait calibration.</div>`;
 
-    const factorsRows = (ev.factors || []).map((f) => `
-      <tr>
-        <td style="width:28%;font-weight:600;">${escapeHtml(f.label)}</td>
-        <td style="width:18%;font-family:monospace;">${escapeHtml(f.impact)}</td>
-        <td>${escapeHtml(f.detail)}</td>
-      </tr>
-    `).join("");
-
-    return `
-      <article class="school-card ${highlightBackup ? "backup-highlight" : ""} ${!ev.eligible ? "ineligible-card" : ""}">
-        <div class="school-top">
-          <div class="rank-badge" title="Field Rank">#${ev.fieldRank}</div>
+    el("drawerBodyContent").innerHTML = `
+      <div class="drawer-hero-prob">
+        <div class="drawer-prob-row">
           <div>
-            <div class="school-title-row">
-              <span class="school-name">${escapeHtml(s.name)}</span>
-              <span class="pill ${categoryPillClass(ev.category)}">${escapeHtml(ev.category)}</span>
-              ${testPolicyBadge(s.test_policy)}
-              ${s.is_public ? `<span class="pill pill-neutral">Public (${escapeHtml(s.state)})</span>` : `<span class="pill pill-neutral">Private (${escapeHtml(s.state)})</span>`}
-            </div>
-            <div class="school-submeta">
-              Field Score: <strong>${ev.fieldScore}</strong> (Research ${ev.resScore} / Selectivity ${ev.selScore}) • Effective Base Rate: <strong>${ev.eligible ? (ev.effBaseRate * 100).toFixed(1) + "%" : "Ineligible"}</strong> (Campus ${(s.admit_rate * 100).toFixed(1)}%) • ${escapeHtml(satBand)}${escapeHtml(usnStr)}${escapeHtml(earnStr)}
-            </div>
+            <div class="kpi-label">Estimated Admission Probability</div>
+            <div class="drawer-prob-big">${ev.eligible ? pct + "%" : "Ineligible"}</div>
           </div>
-          <div class="prob-box">
-            <div class="prob-main">${ev.eligible ? pct + "%" : "Ineligible"}</div>
-            <div class="prob-interval">${ev.eligible ? `80% interval: ${lo}% to ${hi}%` : escapeHtml(ev.ineligibleReason || "")}</div>
-            <div class="bar-track" aria-hidden="true">
-              <div class="bar-band" style="left:${lo}%;width:${Math.max(2, hi - lo)}%;"></div>
-              <div class="bar-point" style="left:calc(${Math.min(98, Math.round(ev.prob * 100))}% - 2px);"></div>
-            </div>
+          <div style="text-align:right;">
+            <div class="kpi-label">Computed 80% Interval</div>
+            <div style="font-weight:700;font-size:0.95rem;" class="tabular">${ev.eligible ? `${lo}% to ${hi}%` : "Blocked"}</div>
           </div>
         </div>
-        <div class="verdict-line">${escapeHtml(ev.backupVerdict)}</div>
-        <details class="school-details-toggle">
-          <summary>Audit Factor Breakdown, IPEDS CIP (${escapeHtml(ev.reportedCips)}) &amp; Graded Peer Matches (${ev.matchedPeers.length})</summary>
-          <div class="details-body">
-            <div class="micro-note" style="margin-bottom:6px;">
-              <strong>Primary Anchor:</strong> ${escapeHtml(ev.baseSourceNote || "")} • 2-yr Bachelor's Grads in Field: <strong>${ev.grads2yr}</strong> • 2-yr PhDs in Field: <strong>${ev.phd2yr}</strong> • OpenAlex h-index: <strong>${s.openalex.h_index}</strong> (2-yr citedness ${s.openalex.citedness_2yr}).
-            </div>
-            ${factorsRows ? `<table class="factors-table"><tbody>${factorsRows}</tbody></table>` : ""}
-            ${peersHtml}
-          </div>
-        </details>
-      </article>
+        <div class="whisker-track" style="height:8px;margin-top:10px;">
+          <div class="whisker-range ${ev.isBackup ? "range-green" : ""}" style="left:${lo}%;width:${Math.max(2, hi - lo)}%;"></div>
+          <div class="whisker-dot ${ev.isBackup ? "dot-green" : ""}" style="left:calc(${Math.min(98, Math.round(ev.prob * 100))}% - 1.5px);"></div>
+        </div>
+        <div class="micro-note" style="margin-top:8px;color:var(--ink);">${escapeHtml(ev.backupVerdict)}</div>
+      </div>
+
+      ${warnHtml}
+
+      <div class="drawer-section-title">Primary Institutional &amp; Field Anchor (Tier 1)</div>
+      <div class="micro-note" style="color:var(--ink-2);">
+        ${escapeHtml(ev.baseSourceNote || "")} · Effective Major/Residency Base Rate: <strong class="tabular">${ev.eligible ? (ev.effBaseRate * 100).toFixed(1) + "%" : "N/A"}</strong> (Campus <strong class="tabular">${(s.admit_rate * 100).toFixed(1)}%</strong>) · 2-yr Bachelor's Grads: <strong class="tabular">${ev.grads2yr}</strong> · 2-yr PhDs: <strong class="tabular">${ev.phd2yr}</strong> · OpenAlex h-index: <strong class="tabular">${s.openalex.h_index}</strong> (2-yr citedness ${s.openalex.citedness_2yr}).
+      </div>
+
+      <div class="drawer-section-title">Calibrated Log-Odds Factor Breakdown</div>
+      ${factorsHtml}
+
+      <div class="drawer-section-title">Closest Graded Peer Outcomes at ${escapeHtml(s.name)} (${ev.matchedPeers.length})</div>
+      ${peersHtml}
     `;
+
+    el("drawerBackdrop").classList.remove("hidden");
+    const drawer = el("schoolDetailDrawer");
+    drawer.classList.add("is-open");
+    drawer.setAttribute("aria-hidden", "false");
   }
 
-  function renderPrereqReadiness(res) {
-    const pr = res.fieldPrereqReadiness;
-    if (!pr || !el("prereqReadinessBox")) return;
-    const box = el("prereqReadinessBox");
-    const badge = el("prereqStatusBadge");
-    const missingEl = el("prereqMissingList");
-
-    box.className = "prereq-box " + (pr.status === "deficit" ? "prereq-deficit" : (pr.status === "caution" ? "prereq-caution" : "prereq-ready"));
-    el("prereqArchetypeTitle").textContent = pr.archetype.label;
-    el("prereqSummaryText").textContent = pr.archetype.summary;
-    el("prereqTrapNote").textContent = pr.archetype.trap_note ? `Admissions Note: ${pr.archetype.trap_note}` : "";
-
-    if (pr.status === "deficit") {
-      badge.className = "pill pill-red";
-      badge.textContent = "Missing Required Prerequisite";
-      missingEl.classList.remove("hidden");
-      const items = [
-        ...pr.missingRequired.map((m) => `Mandatory gap (disqualifies backups): ${m}`),
-        ...pr.missingRecommended.map((m) => `Recommended gap: ${m}`)
-      ];
-      missingEl.innerHTML = `<ul style="margin:4px 0 0 16px;padding:0;">${items.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`;
-    } else if (pr.status === "caution") {
-      badge.className = "pill pill-amber";
-      badge.textContent = "Missing Selective Preparation";
-      missingEl.classList.remove("hidden");
-      missingEl.innerHTML = `<ul style="margin:4px 0 0 16px;padding:0;">${pr.missingRecommended.map((m) => `<li>Recommended for Top-20 programs: ${escapeHtml(m)}</li>`).join("")}</ul>`;
-    } else {
-      badge.className = "pill pill-green";
-      badge.textContent = pr.hasAdvCalcEdge ? "Exceeds Prerequisites (+Rigor Edge)" : "Meets All Prerequisites";
-      missingEl.classList.add("hidden");
-      missingEl.innerHTML = "";
-    }
+  function closeSchoolDrawer() {
+    OPEN_DRAWER_UID = null;
+    el("drawerBackdrop").classList.add("hidden");
+    const drawer = el("schoolDetailDrawer");
+    drawer.classList.remove("is-open");
+    drawer.setAttribute("aria-hidden", "true");
   }
 
-  function renderSummary(res) {
-    const f = res.fieldMeta;
-    const bestTop20 = res.top20ByChance.filter((e) => e.eligible).slice(0, 3);
-    const backups = res.qualifiedBackups.slice(0, 3);
-
-    el("top20Title").textContent = `Top 20 Programs in ${f.title}`;
-
-    if (!bestTop20.length) {
-      el("summaryHeadline").textContent = `No eligible Top 20 programs matched your current testing or eligibility settings in ${f.title}.`;
-      el("summaryBody").textContent = "Uncheck Test-Optional or adjust gender/residency settings to view eligible Top 20 options.";
-      return;
-    }
-
-    const lead = bestTop20[0];
-    const second = bestTop20[1];
-    const b1 = backups[0];
-    const b2 = backups[1];
-
-    el("summaryHeadline").textContent = b1
-      ? `Best Top-20 shot: ${lead.school.name} (${(lead.prob * 100).toFixed(1)}%, 80% interval ${Math.round(lead.low80 * 100)}%-${Math.round(lead.high80 * 100)}%). Top field backup: ${b1.school.name} (#${b1.fieldRank}, ${(b1.prob * 100).toFixed(0)}%).`
-      : `Best Top-20 shot: ${lead.school.name} (${(lead.prob * 100).toFixed(1)}%, 80% interval ${Math.round(lead.low80 * 100)}%-${Math.round(lead.high80 * 100)}%). Current profile has 0 >=52% backups in this field's top pool.`;
-
-    const secondSentence = second
-      ? `Inside the Top 20, your highest estimated probabilities are at ${lead.school.name} (#${lead.fieldRank}) and ${second.school.name} (#${second.fieldRank}, ${(second.prob * 100).toFixed(1)}%), while single-digit lottery programs remain reaches even above 1550 SAT.`
-      : "";
-    const backupSentence = b1
-      ? ` For reliable backups in this exact discipline, ${b1.school.name}${b2 ? " and " + b2.school.name : ""} clear the 18% baseline and >=52% personalized threshold.`
-      : " Consider adding higher-acceptance state flagships or submitting standardized test scores to unlock >=52% field backups.";
-
-    el("summaryBody").textContent = secondSentence + backupSentence;
-
-    // Blind spots / what could flip this
-    const blindNotes = [];
-    if (res.fieldPrereqReadiness && res.fieldPrereqReadiness.status === "deficit") {
-      blindNotes.push(`Subject prerequisite deficit: Missing ${res.fieldPrereqReadiness.missingRequired.join("; ")} penalizes your odds and disqualifies direct-major backups in ${f.title}.`);
-    } else if (res.fieldPrereqReadiness && res.fieldPrereqReadiness.status === "caution") {
-      blindNotes.push(`Selective coursework gap: Adding ${res.fieldPrereqReadiness.missingRecommended.join("; ")} strengthens Top-20 readiness in ${f.title}.`);
-    }
-    if (res.trapDisqualified.some((t) => t.hasRestrictedMajorGate)) {
-      blindNotes.push("Restricted direct-admit major caps: Several public flagships with 35%-50% campus admit rates enforce 2%-18% caps in this major and were removed from your backups.");
-    }
-    if (res.top20ByRank.some((t) => t.school.test_policy === "test_blind") && res.profile.satEq >= 1500) {
-      blindNotes.push(`Test-Blind UC adjustment: Your ${res.profile.satEq} SAT equivalent gives zero boost at University of California campuses, where readers only see grades, course rigor, and activities.`);
-    }
-    if (res.profile.citizenship === "international" && res.profile.needsAid) {
-      blindNotes.push("International need-aware cliff: Only 10 U.S. colleges are need-blind for non-U.S. citizens, and U.S. public universities offer near-zero institutional grant aid to internationals.");
-    }
-    blindNotes.push("What could flip this: High school transcript context (how regional admissions officers read your specific high school's counseling scattergram) and essay execution are unobserved in public datasets and routinely swing sub-15% holistic decisions.");
-
-    el("summaryBlindspots").innerHTML = `<strong>Key Blind Spots &amp; What Could Flip This:</strong> ` + escapeHtml(blindNotes.join(" "));
+  function switchExplorerView(viewName) {
+    ACTIVE_VIEW = viewName;
+    document.querySelectorAll(".view-tab").forEach((btn) => {
+      const active = btn.dataset.view === viewName;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    ["top20", "backups", "targets_traps", "peers"].forEach((v) => {
+      const panel = el(`view-${v}`);
+      if (panel) panel.classList.toggle("hidden", v !== viewName);
+    });
+    el("schoolTableControls").classList.toggle("hidden", viewName === "peers");
+    el("top20SortGroup").classList.toggle("hidden", viewName !== "top20");
+    el("peerFilterWrap").classList.toggle("hidden", viewName !== "peers");
   }
 
   function renderPeersList() {
@@ -936,15 +1325,10 @@
       pool = pool.filter((p) => p.source === "dcurbanmom");
     }
 
-    const matched = window.CollegeChancesEngine
-      ? CROWDSOURCED && pool.length
-        ? matchPeersFromFilteredPool(LAST_EVAL.profile, pool, 12)
-        : []
-      : [];
-
+    const matched = pool.length ? matchPeersFromFilteredPool(LAST_EVAL.profile, pool, 12) : [];
     const wrap = el("peersContainer");
     if (!matched.length) {
-      wrap.innerHTML = `<div class="muted-note">No graded records in this source tier yet. Submit a proof-backed profile in Tab 2 to populate Tier 2A!</div>`;
+      wrap.innerHTML = `<div class="empty-state-box">No graded records in this source tier yet. Submit a proof-backed profile in Submit Proof to populate Tier 2.</div>`;
       return;
     }
 
@@ -954,12 +1338,12 @@
       const statChips = [
         st.sat ? `SAT ${st.sat}` : null,
         st.act ? `ACT ${st.act}` : null,
-        st.cur_note ? st.cur_note : (st.gpa ? `4.0-Index / UW GPA ${st.gpa}` : null),
+        st.cur_note ? st.cur_note : (st.gpa ? `4.0-Index ${st.gpa}` : null),
         (!st.cur_note && st.ib) ? `IB ${st.ib}/45` : null,
         st.to ? "Test-Optional" : null,
-        st.intl ? "International / Non-U.S. Citizen" : null,
+        st.intl ? "International" : null,
         ...(st.hooks || []).map((h) => `Hook: ${h}`)
-      ].filter(Boolean).join(" • ");
+      ].filter(Boolean).join(" · ");
 
       const tierBadgeClass = p.conf >= 0.70 ? "pill-green" : (p.conf >= 0.45 ? "pill-blue" : "pill-amber");
       const decHtml = (p.decisions || []).map((d) => {
@@ -968,27 +1352,23 @@
       }).join("");
 
       return `
-        <div class="peer-card">
-          <div class="peer-header">
+        <div class="peer-row">
+          <div class="peer-row-head">
             <div>
               <strong>${escapeHtml(p.major || "Undecided")}</strong>
-              <span class="pill ${tierBadgeClass}">${escapeHtml(p.tier_label)} • ${p.conf_pct}% Correctness Confidence</span>
+              <span class="pill ${tierBadgeClass}" style="margin-left:6px;">${escapeHtml(p.tier_label)} · ${p.conf_pct}% confidence</span>
             </div>
-            <a href="${escapeHtml(p.url || "#")}" target="_blank" rel="noopener" style="font-size:12.5px;font-weight:600;color:var(--primary);">View Original Post ↗</a>
+            <a class="ext-link" href="${escapeHtml(p.url || "#")}" target="_blank" rel="noopener">Original Post ${EXT_LINK_SVG}</a>
           </div>
-          <div class="micro-note" style="margin-bottom:4px;"><strong>Stats:</strong> ${escapeHtml(statChips || "Partial parent/forum report")}</div>
-          <div style="font-size:13px;">${escapeHtml(p.excerpt || "")}</div>
+          <div class="micro-note" style="margin-bottom:4px;"><strong>Profile:</strong> ${escapeHtml(statChips || "Partial forum report")}</div>
+          <div style="font-size:0.8125rem;color:var(--ink-2);">${escapeHtml(p.excerpt || "")}</div>
           <div class="peer-decisions">${decHtml}</div>
-          <div class="micro-note" style="margin-top:6px;"><strong>Forensic Confidence Signals:</strong> ${escapeHtml((p.signals || []).join(" | "))}</div>
         </div>
       `;
     }).join("");
   }
 
   function matchPeersFromFilteredPool(profile, pool, limit) {
-    // Reuse engine similarity logic on filtered pool
-    const tempCs = { peers: pool };
-    // Call rankFieldForProfile's peer matcher indirectly via lightweight scoring
     const scored = [];
     for (let i = 0; i < pool.length; i++) {
       const p = pool[i];
@@ -1016,88 +1396,104 @@
     const res = window.CollegeChancesEngine.rankFieldForProfile(CATALOG, CROWDSOURCED, rawProfile);
     if (!res) return;
     LAST_EVAL = res;
+
+    EVAL_BY_UID = {};
+    [...res.top20ByRank, ...res.qualifiedBackups, ...res.targetsOutsideTop20, ...res.trapDisqualified].forEach((ev) => {
+      EVAL_BY_UID[ev.unitid] = ev;
+    });
+
     if (el("liveConcordanceText")) {
-      el("liveConcordanceText").textContent = `${res.profile.gpa4.toFixed(2)} / 4.00 (${res.profile.gpaBasis})`;
+      el("liveConcordanceText").textContent = `${res.profile.gpa4.toFixed(2)} / 4.00`;
+      el("liveConcordanceBox").title = res.profile.gpaBasis;
     }
 
+    updateRailSummaryBadges(res);
     renderPrereqReadiness(res);
     renderSummary(res);
+    renderLandscapeChart(res);
 
     const top20List = TOP20_SORT === "chance" ? res.top20ByChance : res.top20ByRank;
-    el("top20Container").innerHTML = top20List.map((ev) => renderSchoolCard(ev, false)).join("");
+    el("top20Container").innerHTML = renderProgramTable(top20List, "No Top-20 programs found.");
+    wireProgramRowClicks(el("top20Container"));
 
-    if (res.qualifiedBackups.length) {
-      el("backupsContainer").innerHTML = res.qualifiedBackups.map((ev) => renderSchoolCard(ev, true)).join("");
-    } else {
-      el("backupsContainer").innerHTML = `<div class="muted-note">No Top-90 program in this field reached >=52% point probability for your current inputs. Try raising academic metrics, unchecking Test-Optional, or checking the Target Bridges below.</div>`;
-    }
+    el("backupsContainer").innerHTML = renderProgramTable(
+      res.qualifiedBackups,
+      "No Top-90 program in this field reached >=52% probability for your current profile. Check Targets & Trap Audit or adjust testing and prerequisites."
+    );
+    wireProgramRowClicks(el("backupsContainer"));
 
-    el("targetsContainer").innerHTML = res.targetsOutsideTop20.length
-      ? res.targetsOutsideTop20.map((ev) => `
-          <div class="compact-item">
-            <strong>#${ev.fieldRank} ${escapeHtml(ev.school.name)}</strong>
-            <span class="pill pill-blue">${(ev.prob * 100).toFixed(0)}% (80%: ${Math.round(ev.low80 * 100)}%-${Math.round(ev.high80 * 100)}%)</span>
-            <div class="micro-note">${escapeHtml(ev.backupVerdict)}</div>
-          </div>
-        `).join("")
-      : `<div class="micro-note">All accessible programs in #21-#60 already qualified as Realistic Backups above or fell into Reaches.</div>`;
+    el("targetsContainer").innerHTML = renderProgramTable(
+      res.targetsOutsideTop20,
+      "All accessible programs in #21-#60 either qualified as Backups or fell into Reaches."
+    );
+    wireProgramRowClicks(el("targetsContainer"));
 
     const trapItems = [];
     res.trapDisqualified.forEach((ev) => {
       trapItems.push(`
-        <div class="compact-item">
-          <strong>#${ev.fieldRank} ${escapeHtml(ev.school.name)}</strong>
-          <span class="pill pill-red">Not a Backup (${ev.eligible ? (ev.prob * 100).toFixed(0) + "%" : "Ineligible"})</span>
+        <div class="audit-row audit-row-clickable" tabindex="0" role="button" data-uid="${escapeHtml(ev.unitid)}">
+          <div class="audit-row-head">
+            <strong>#${ev.fieldRank} ${escapeHtml(ev.school.name)}</strong>
+            <span class="pill pill-red">${ev.eligible ? Math.round(ev.prob * 100) + "% (Disqualified)" : "Ineligible"}</span>
+          </div>
           <div class="micro-note">${escapeHtml(ev.backupVerdict)}</div>
         </div>
       `);
     });
     (res.fieldMeta.excluded_notable || []).slice(0, 5).forEach((ex) => {
       trapItems.push(`
-        <div class="compact-item">
-          <strong>${escapeHtml(ex.name)}</strong>
-          <span class="pill pill-neutral">Excluded from Field Ranking</span>
+        <div class="audit-row">
+          <div class="audit-row-head">
+            <strong>${escapeHtml(ex.name)}</strong>
+            <span class="pill pill-neutral">Cohort Exclusion</span>
+          </div>
           <div class="micro-note">${escapeHtml(ex.reason)}</div>
         </div>
       `);
     });
     if ((res.fieldMeta.notable_non_offering || []).length) {
       trapItems.push(`
-        <div class="compact-item">
-          <strong>Top Overall Universities With 0 Bachelor's Filings in This Exact CIP</strong>
-          <div class="micro-note">${escapeHtml(res.fieldMeta.notable_non_offering.join(", "))} (check neighboring disciplines such as Political Science 4510 or Economics 4506 where their equivalent tracks are housed).</div>
+        <div class="audit-row">
+          <div class="audit-row-head">
+            <strong>0 Federal Bachelor's Filings in This Exact CIP</strong>
+          </div>
+          <div class="micro-note">${escapeHtml(res.fieldMeta.notable_non_offering.join(", "))} (check neighboring disciplines where equivalent tracks are housed).</div>
         </div>
       `);
     }
-    el("trapsContainer").innerHTML = trapItems.join("") || `<div class="micro-note">No major trap disqualifications in this field.</div>`;
+    el("trapsContainer").innerHTML = trapItems.join("") || `<div class="micro-note">No trap disqualifications in this field.</div>`;
+    wireProgramRowClicks(el("trapsContainer"));
 
     renderPeersList();
+
+    if (OPEN_DRAWER_UID && EVAL_BY_UID[OPEN_DRAWER_UID]) {
+      openSchoolDrawer(OPEN_DRAWER_UID);
+    }
   }
 
   function renderMethodologyTab() {
     if (!CATALOG) return;
     const tiers = CATALOG.verification_tiers || {};
     el("tiersTableWrap").innerHTML = Object.entries(tiers).map(([_k, t]) => `
-      <div class="tier-box">
-        <div style="font-weight:700;color:var(--primary);margin-bottom:4px;">${escapeHtml(t.label)}</div>
-        <div class="pill pill-blue" style="margin-bottom:6px;">Max Statistical Weight: ${Number(t.max_weight).toFixed(2)}</div>
-        <div style="font-size:13px;">${escapeHtml(t.description)}</div>
+      <div class="tier-item">
+        <div style="font-weight:700;color:var(--ink);margin-bottom:6px;">${escapeHtml(t.label)}</div>
+        <div class="pill pill-blue" style="margin-bottom:8px;">Max Weight: ${Number(t.max_weight).toFixed(2)}</div>
+        <div style="font-size:0.8125rem;color:var(--ink-2);">${escapeHtml(t.description)}</div>
       </div>
     `).join("");
 
     const judgments = CATALOG.documented_judgments || [];
     el("judgmentsListWrap").innerHTML = judgments.map((j) => `
-      <div class="judgment-box">
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:5px;">
+      <div class="judgment-item">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
           <strong>${escapeHtml(j.id)}: ${escapeHtml(j.title)}</strong>
           <span class="pill pill-amber">${escapeHtml(j.confidence)}</span>
         </div>
-        <div style="font-size:13.5px;">${escapeHtml(j.detail)}</div>
+        <div style="font-size:0.8125rem;color:var(--ink-2);">${escapeHtml(j.detail)}</div>
       </div>
     `).join("");
   }
 
-  // Interactive Privacy Redactor for Proof Images
   function setupRedactorCanvas() {
     const fileInput = el("proofFileInput");
     const canvas = el("redactionCanvas");
@@ -1127,7 +1523,7 @@
           im.onload = () => {
             redactImg = im;
             redactRects = [];
-            const scale = Math.min(1, 560 / Math.max(1, im.naturalWidth));
+            const scale = Math.min(1, 540 / Math.max(1, im.naturalWidth));
             canvas.width = Math.round(im.naturalWidth * scale);
             canvas.height = Math.round(im.naturalHeight * scale);
             el("redactorWrap").classList.remove("hidden");
@@ -1204,16 +1600,16 @@
     const all = [...localSubs, ...VERIFIED_SUBS];
     const wrap = el("communitySubmissionsList");
     if (!all.length) {
-      wrap.innerHTML = `<div class="micro-note">No proof-backed community submissions stored yet. Your graded submission will appear here immediately and adjust peer calculations.</div>`;
+      wrap.innerHTML = `<div class="micro-note">No proof-backed community submissions stored yet.</div>`;
       return;
     }
     wrap.innerHTML = all.map((p) => `
-      <div class="peer-card">
-        <div class="peer-header">
+      <div class="peer-row" style="padding-left:0;padding-right:0;">
+        <div class="peer-row-head">
           <strong>${escapeHtml(p.major)}</strong>
-          <span class="pill ${p.conf >= 0.66 ? "pill-green" : "pill-blue"}">${escapeHtml(p.tier_label)} • ${p.conf_pct}% Authenticity</span>
+          <span class="pill ${p.conf >= 0.66 ? "pill-green" : "pill-blue"}">${escapeHtml(p.tier_label)} · ${p.conf_pct}%</span>
         </div>
-        <div style="font-size:12.8px;">${escapeHtml(p.excerpt)}</div>
+        <div class="micro-note">${escapeHtml(p.excerpt)}</div>
         <div class="peer-decisions">
           ${(p.decisions || []).map((d) => `<span class="pill ${d.outcome === "accepted" ? "pill-green" : "pill-red"}">${escapeHtml(d.school)}: ${escapeHtml(d.outcome)}</span>`).join("")}
         </div>
@@ -1289,7 +1685,7 @@
       const actsText = el("subActivitiesInput").value.trim();
 
       if (!decisions.length) {
-        el("proofAuditOutput").innerHTML = `<span style="color:var(--red);font-weight:600;">Please enter at least one accepted, waitlisted, or rejected college before running the forensic grader.</span>`;
+        el("proofAuditOutput").innerHTML = `<span style="color:var(--red);font-weight:600;">Enter at least one accepted, waitlisted, or rejected college before running the forensic audit.</span>`;
         return;
       }
 
@@ -1308,7 +1704,7 @@
           authenticityScore: decisions.some((d) => d.outcome === "rejected") ? 0.36 : 0.24,
           authenticityPct: decisions.some((d) => d.outcome === "rejected") ? 36 : 24,
           tierKey: "tier_3c_dcum_anonymous",
-          tierLabel: "Unverified Self-Report (Upload portal screenshot or PDF to unlock Tier 2A 70%-90% weight)",
+          tierLabel: "Unverified Self-Report (Attach portal screenshot or PDF to unlock Tier 2A weight)",
           signals: ["No proof file attached; capped at unverified self-report tier"]
         };
       }
@@ -1321,9 +1717,9 @@
             ${escapeHtml(audit.tierLabel)}
           </span>
         </div>
-        <div><strong>Authenticity Score &amp; Model Weight:</strong> ${audit.authenticityPct}% (weight ${audit.authenticityScore})</div>
-        <div class="micro-note"><strong>SHA-256 Digest:</strong> <code>${escapeHtml(audit.sha256)}</code></div>
-        <ul style="margin:8px 0 0 18px;padding:0;font-size:12.5px;">
+        <div><strong>Authenticity Score &amp; Weight:</strong> ${audit.authenticityPct}% (weight ${audit.authenticityScore})</div>
+        <div class="micro-note"><strong>SHA-256:</strong> <code>${escapeHtml(audit.sha256)}</code></div>
+        <ul style="margin:8px 0 0 18px;padding:0;font-size:12px;">
           ${audit.signals.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
         </ul>
       `;
@@ -1397,13 +1793,17 @@
   }
 
   async function init() {
-    // Tab switching
+    // Primary topbar tabs
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
         btn.classList.add("active");
         el(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+        el("topbarEvaluatorActions").classList.toggle("hidden", btn.dataset.tab !== "evaluator");
+        if (btn.dataset.tab !== "evaluator") {
+          el("pasteBoxWrap").classList.add("hidden");
+        }
       });
     });
 
@@ -1424,7 +1824,9 @@
     el("metaFieldCount").textContent = Number(META.field_count).toLocaleString();
     el("metaSchoolCount").textContent = Number(META.school_count).toLocaleString();
     el("metaPeerCount").textContent = Number(META.total_graded_crowdsourced_records).toLocaleString();
-    el("metaUpdatedText").textContent = `Nightly refresh active • Snapshot ${META.generated_at_utc.replace("T", " ").replace("Z", " UTC")}`;
+    const snapTxt = `Nightly refresh active · Snapshot ${META.generated_at_utc.replace("T", " ").replace("Z", " UTC")}`;
+    el("metaUpdatedText").textContent = snapTxt;
+    el("datasetMetaBox").title = snapTxt;
 
     populateFieldSelector("");
     renderMethodologyTab();
@@ -1432,7 +1834,7 @@
     setupSubmissionHandlers();
     renderCommunitySubmissions();
 
-    // Wire inputs
+    // Field search & selector
     el("fieldSearchInput").addEventListener("input", (e) => {
       populateFieldSelector(e.target.value);
       recalculate();
@@ -1442,6 +1844,7 @@
       recalculate();
     });
 
+    // Curriculum & inverted scale switches
     el("curriculumSelect").addEventListener("change", () => {
       syncCurriculumFieldVisibility(true);
       recalculate();
@@ -1451,6 +1854,7 @@
       recalculate();
     });
 
+    // All profile controls
     [
       "citizenshipSelect", "homeStateInput", "genderSelect", "schoolTypeSelect",
       "roundSelect", "needsAidCheck", "gpaUwInput", "gpaWInput",
@@ -1469,18 +1873,14 @@
     ].forEach((id) => {
       const node = el(id);
       if (!node) return;
-      node.addEventListener("input", () => {
+      const handler = () => {
         if (id === "hookLegacy") {
           el("legacySchoolWrap").classList.toggle("hidden", !el("hookLegacy").checked);
         }
         recalculate();
-      });
-      node.addEventListener("change", () => {
-        if (id === "hookLegacy") {
-          el("legacySchoolWrap").classList.toggle("hidden", !el("hookLegacy").checked);
-        }
-        recalculate();
-      });
+      };
+      node.addEventListener("input", handler);
+      node.addEventListener("change", handler);
     });
 
     el("btnAddActivity").addEventListener("click", () => {
@@ -1489,8 +1889,16 @@
       renderActivitiesEditor();
     });
 
+    // Paste importer toggle
     el("btnTogglePaste").addEventListener("click", () => {
-      el("pasteBoxWrap").classList.toggle("hidden");
+      const wrap = el("pasteBoxWrap");
+      const open = wrap.classList.toggle("hidden") === false;
+      el("btnTogglePaste").setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) el("rawRedditInput").focus();
+    });
+    el("btnClosePaste").addEventListener("click", () => {
+      el("pasteBoxWrap").classList.add("hidden");
+      el("btnTogglePaste").setAttribute("aria-expanded", "false");
     });
 
     el("btnRunParse").addEventListener("click", () => {
@@ -1505,15 +1913,77 @@
         traitResearch: parsed.activities.some((a) => a.category === "research"),
         traitAdoption: /\b(adopted|piloted|agency|municipal)\b/i.test(raw)
       });
-      el("parseStatusMsg").textContent = `Parsed major (${parsed.majorFreeText || parsed.fieldCode}), ${parsed.activities.length} activities, and academics.`;
+      el("parseStatusMsg").textContent = `Imported ${parsed.majorFreeText || parsed.fieldCode}, ${parsed.activities.length} activities, and transcript metrics.`;
+    });
+
+    // Origin-aware Sample Profiles popover
+    const sampleBtn = el("btnSampleMenu");
+    const sampleMenu = el("sampleMenuPopover");
+    sampleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = sampleMenu.classList.toggle("hidden") === false;
+      sampleBtn.setAttribute("aria-expanded", open ? "true" : "false");
     });
 
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const key = btn.dataset.preset;
+        sampleMenu.classList.add("hidden");
+        sampleBtn.setAttribute("aria-expanded", "false");
         if (PRESETS[key]) applyPresetObject(PRESETS[key]);
       });
     });
+
+    document.addEventListener("click", (e) => {
+      if (!sampleMenu.classList.contains("hidden") && !sampleMenu.contains(e.target) && e.target !== sampleBtn) {
+        sampleMenu.classList.add("hidden");
+        sampleBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    // Mobile profile rail toggle
+    el("btnToggleMobileRail").addEventListener("click", () => {
+      const rail = el("profileFormCard");
+      const open = rail.classList.toggle("mobile-open");
+      el("btnToggleMobileRail").setAttribute("aria-expanded", open ? "true" : "false");
+      el("btnToggleMobileRail").textContent = open ? "Hide Profile" : "Edit Profile";
+    });
+
+    // KPI Strip interactive shortcuts
+    el("kpiBestShotBtn").addEventListener("click", () => {
+      if (!LAST_EVAL) return;
+      const best = LAST_EVAL.top20ByChance.find((e) => e.eligible);
+      if (best) openSchoolDrawer(best.unitid);
+    });
+    el("kpiBackupsBtn").addEventListener("click", () => {
+      switchExplorerView("backups");
+      el("view-backups").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    el("kpiPrereqBtn").addEventListener("click", () => {
+      el("profileFormCard").classList.add("mobile-open");
+      el("secPrereqs").open = true;
+      el("secPrereqs").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    el("kpiPeersBtn").addEventListener("click", () => {
+      switchExplorerView("peers");
+      el("view-peers").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    // Chart scope toggle
+    [el("btnChartScopeAll"), el("btnChartScopeTop20")].forEach((btn) => {
+      btn.addEventListener("click", () => {
+        CHART_SCOPE = btn.dataset.chartScope;
+        el("btnChartScopeAll").classList.toggle("active", CHART_SCOPE === "all");
+        el("btnChartScopeTop20").classList.toggle("active", CHART_SCOPE === "top20");
+        if (LAST_EVAL) renderLandscapeChart(LAST_EVAL);
+      });
+    });
+
+    // Explorer view tabs & table search
+    document.querySelectorAll(".view-tab").forEach((tab) => {
+      tab.addEventListener("click", () => switchExplorerView(tab.dataset.view));
+    });
+    el("schoolTableSearch").addEventListener("input", () => recalculate());
 
     el("sortTop20ByChance").addEventListener("click", () => {
       TOP20_SORT = "chance";
@@ -1529,6 +1999,19 @@
     });
 
     el("peerSourceFilter").addEventListener("change", renderPeersList);
+
+    // Drawer close interactions
+    el("btnCloseDrawer").addEventListener("click", closeSchoolDrawer);
+    el("drawerBackdrop").addEventListener("click", closeSchoolDrawer);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (OPEN_DRAWER_UID) closeSchoolDrawer();
+        if (!sampleMenu.classList.contains("hidden")) {
+          sampleMenu.classList.add("hidden");
+          sampleBtn.setAttribute("aria-expanded", "false");
+        }
+      }
+    });
 
     // Default initial load: curriculum-neutral U.S. 4.0 GPA public high school sample
     applyPresetObject(PRESETS.us_public_cs);
