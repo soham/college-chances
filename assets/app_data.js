@@ -610,6 +610,7 @@
       el,
       escapeHtml,
       categoryPillClass,
+      shortCategoryLabel,
       peerMatchBadgeClass,
       formatCredibilityBadgeText,
       formatCredibilityTooltip,
@@ -1378,6 +1379,292 @@
       `).join("");
     }
 
+    let tooltipWarm = false;
+    let tooltipWarmResetTimer = null;
+
+    function renderLandscapeChart(res) {
+      const svg = el("landscapeSvg");
+      const tooltip = el("chartTooltip");
+      if (!svg) return;
+      const { CHART_SCOPE } = getState();
+
+      const poolMap = new Map();
+      res.top20ByRank.forEach((e) => poolMap.set(e.unitid, e));
+      if (CHART_SCOPE === "all") {
+        res.qualifiedBackups.slice(0, 10).forEach((e) => poolMap.set(e.unitid, e));
+        res.targetsOutsideTop20.slice(0, 5).forEach((e) => poolMap.set(e.unitid, e));
+        res.trapDisqualified.slice(0, 3).forEach((e) => poolMap.set(e.unitid, e));
+      }
+      const items = Array.from(poolMap.values());
+      if (!items.length) {
+        svg.innerHTML = "";
+        return;
+      }
+
+      const W = 820;
+      const H = 250;
+      const padL = 44;
+      const padR = 24;
+      const padT = 16;
+      const padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const scores = items.map((d) => d.fieldScore);
+      const minS = Math.max(40, Math.floor((Math.min(...scores) - 3) / 5) * 5);
+      const maxS = Math.min(100, Math.ceil((Math.max(...scores) + 2) / 5) * 5);
+      const spanS = Math.max(5, maxS - minS);
+
+      const xOf = (sc) => padL + ((sc - minS) / spanS) * plotW;
+      const yOf = (p) => padT + (1 - Math.max(0, Math.min(1, p))) * plotH;
+
+      let out = "";
+
+      [0, 0.25, 0.52, 0.75, 1.0].forEach((yv) => {
+        const y = yOf(yv).toFixed(1);
+        const isGate = Math.abs(yv - 0.52) < 0.001;
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${isGate ? "#157347" : "#e6e3da"}" stroke-width="${isGate ? "1.25" : "1"}" ${isGate ? 'stroke-dasharray="4 4"' : ""} />`;
+        out += `<text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="10.5" fill="${isGate ? "#157347" : "#616b78"}" font-weight="${isGate ? "700" : "500"}">${Math.round(yv * 100)}%</text>`;
+        if (isGate) {
+          out += `<text x="${W - padR - 4}" y="${Number(y) - 6}" text-anchor="end" font-size="10" font-weight="600" fill="#157347">52% Realistic Backup Threshold</text>`;
+        }
+      });
+
+      const step = spanS <= 20 ? 5 : 10;
+      for (let s = minS; s <= maxS; s += step) {
+        const x = xOf(s).toFixed(1);
+        out += `<line x1="${x}" y1="${H - padB}" x2="${x}" y2="${H - padB + 4}" stroke="#c6c0b3" />`;
+        out += `<text x="${x}" y="${H - padB + 16}" text-anchor="middle" font-size="10.5" fill="#616b78">${s}</text>`;
+      }
+      const wp = res.profile.rankingWeights ? res.profile.rankingWeights.pct : { research: 48, selectivity: 30, resources: 10, earnings: 12 };
+      out += `<text x="${padL + plotW / 2}" y="${H - 4}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#616b78">Field Composite Score (${wp.research}% Research · ${wp.selectivity}% Caliber · ${wp.resources}% Resources · ${wp.earnings}% Pay)</text>`;
+
+      const labelUids = new Set();
+      if (res.top20ByRank[0]) labelUids.add(res.top20ByRank[0].unitid);
+      const bestElig = res.top20ByChance.find((e) => e.eligible);
+      if (bestElig) labelUids.add(bestElig.unitid);
+      if (res.qualifiedBackups[0]) labelUids.add(res.qualifiedBackups[0].unitid);
+      if (res.qualifiedBackups[1]) labelUids.add(res.qualifiedBackups[1].unitid);
+
+      const SHORT_NAMES = {
+        "243744": "Stanford", "166683": "MIT", "110404": "Caltech",
+        "166027": "Harvard", "186131": "Princeton", "130794": "Yale",
+        "144050": "UChicago", "215062": "UPenn", "190150": "Columbia",
+        "190415": "Cornell", "211440": "Carnegie Mellon", "110635": "UC Berkeley",
+        "110662": "UCLA", "123961": "USC", "139755": "Georgia Tech",
+        "145637": "UIUC", "236948": "UW Seattle", "170976": "UMich",
+        "228778": "UT Austin", "201645": "Case Western", "186380": "Rutgers",
+        "243780": "Purdue", "240444": "UW-Madison", "163286": "UMD"
+      };
+      const placedBoxes = [];
+
+      items.forEach((ev) => {
+        const cx = xOf(ev.fieldScore);
+        const cy = yOf(ev.eligible ? ev.prob : 0.01);
+        const yLo = yOf(ev.eligible ? ev.low80 : 0);
+        const yHi = yOf(ev.eligible ? ev.high80 : 0.02);
+
+        let fill = "#9a5306";
+        let r = 5;
+        if (!ev.eligible || ev.hasPrereqDisqualification) {
+          fill = "#b42318";
+          r = 4.5;
+        } else if (ev.isBackup) {
+          fill = "#157347";
+          r = 6;
+        } else if (ev.prob >= 0.30) {
+          fill = "#1d4ed8";
+          r = 5.5;
+        } else if (ev.prob < 0.10) {
+          fill = "#b42318";
+          r = 4.8;
+        }
+
+        out += `<g class="chart-node" tabindex="0" role="button" data-uid="${escapeHtml(ev.unitid)}" aria-label="#${ev.fieldRank} ${escapeHtml(ev.school.name)}: ${ev.eligible ? (ev.prob * 100).toFixed(1) + "%" : "Ineligible"}">`;
+        if (ev.eligible) {
+          out += `<line x1="${cx.toFixed(1)}" y1="${yHi.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yLo.toFixed(1)}" stroke="${fill}" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round" />`;
+        }
+        out += `<circle class="chart-hit-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="11" fill="transparent" />`;
+        out += `<circle class="chart-dot" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" data-base-r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="1.5" />`;
+
+        if (labelUids.has(ev.unitid)) {
+          let shortNm = SHORT_NAMES[ev.unitid] || ev.school.name
+            .replace(/^University of California,\s*/, "UC ")
+            .replace(/^University of /, "U ")
+            .replace(/\s+University$/, "")
+            .replace(/\s+College$/, "");
+          if (shortNm.length > 18) shortNm = shortNm.slice(0, 17).trim() + ".";
+          const lx = Math.min(W - padR - 42, Math.max(padL + 28, cx));
+          const ly = cy > padT + 22 ? cy - 10 : cy + 16;
+          const collides = placedBoxes.some((b) => Math.abs(b.x - lx) < 76 && Math.abs(b.y - ly) < 16);
+          if (!collides) {
+            placedBoxes.push({ x: lx, y: ly });
+            out += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#141c24" pointer-events="none">${escapeHtml(shortNm)}</text>`;
+          }
+        }
+        out += `</g>`;
+      });
+
+      svg.innerHTML = out;
+
+      const stage = el("landscapeChartStage");
+      svg.querySelectorAll(".chart-node").forEach((node) => {
+        const uid = node.dataset.uid;
+        const showTip = () => {
+          const { EVAL_BY_UID } = getState();
+          const ev = EVAL_BY_UID[uid];
+          if (!ev || !tooltip || !stage) return;
+          clearTimeout(tooltipWarmResetTimer);
+          tooltip.dataset.instant = tooltipWarm ? "true" : "false";
+          tooltipWarm = true;
+
+          const circle = node.querySelector("circle.chart-dot") || node.querySelector("circle");
+          if (circle) circle.setAttribute("r", "8");
+          const stageRect = stage.getBoundingClientRect();
+          const cRect = (circle || node).getBoundingClientRect();
+          const relX = Math.min(stageRect.width - 110, Math.max(110, cRect.left - stageRect.left + cRect.width / 2));
+          const relY = Math.max(12, cRect.top - stageRect.top - 8);
+
+          tooltip.style.left = `${relX}px`;
+          tooltip.style.top = `${relY}px`;
+          const chanceLine = ev.eligible
+            ? `<strong>${(ev.prob * 100).toFixed(1)}%</strong> (80% band: ${Math.round(ev.low80 * 100)}%-${Math.round(ev.high80 * 100)}%)`
+            : `<strong>Ineligible</strong>`;
+          tooltip.innerHTML = `
+            <div style="font-weight:700;">#${ev.fieldRank} ${escapeHtml(ev.school.name)}</div>
+            <div class="tabular">${chanceLine}</div>
+            <div style="color:#cbd5e1;font-size:11px;">Score ${ev.fieldScore} · Base ${ev.eligible ? (ev.effBaseRate * 100).toFixed(1) + "%" : "N/A"} · Click to audit</div>
+          `;
+          tooltip.classList.remove("hidden");
+        };
+
+        const hideTip = () => {
+          const { EVAL_BY_UID } = getState();
+          const ev = EVAL_BY_UID[uid];
+          const circle = node.querySelector("circle.chart-dot") || node.querySelector("circle");
+          if (circle) {
+            circle.setAttribute("r", circle.dataset.baseR || (ev && ev.isBackup ? "6" : (ev && ev.prob >= 0.30 ? "5.5" : "5")));
+          }
+          if (tooltip) tooltip.classList.add("hidden");
+          clearTimeout(tooltipWarmResetTimer);
+          tooltipWarmResetTimer = setTimeout(() => {
+            tooltipWarm = false;
+          }, 420);
+        };
+
+        node.addEventListener("mouseenter", showTip);
+        node.addEventListener("focus", showTip);
+        node.addEventListener("mouseleave", hideTip);
+        node.addEventListener("blur", hideTip);
+        node.addEventListener("click", () => openSchoolDrawer(uid));
+        node.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openSchoolDrawer(uid);
+          }
+        });
+      });
+    }
+
+    function renderProgramTable(list, emptyMsg) {
+      const q = (el("schoolTableSearch") ? el("schoolTableSearch").value : "").toLowerCase().trim();
+      const filtered = q
+        ? list.filter((ev) => ev.school.name.toLowerCase().includes(q) || (ev.school.state || "").toLowerCase().includes(q) || ev.category.toLowerCase().includes(q))
+        : list;
+
+      if (!filtered.length) {
+        return `<div class="empty-state-box">${escapeHtml(q ? "No universities in this view match your search filter." : emptyMsg)}</div>`;
+      }
+
+      const rowsHtml = filtered.map((ev) => {
+        const s = ev.school;
+        const pct = (ev.prob * 100).toFixed(1);
+        const lo = Math.round(ev.low80 * 100);
+        const hi = Math.round(ev.high80 * 100);
+        const earnTxt = ev.fieldEarn ? `$${Math.round(Number(ev.fieldEarn) / 1000)}k` : "N/R";
+        const tpTag = s.test_policy === "test_blind"
+          ? `<span class="pill pill-amber">Test-Blind</span>`
+          : (s.test_policy === "test_required" ? `<span class="pill pill-neutral">Test-Req</span>` : "");
+        const capTag = ev.hasRestrictedMajorGate ? `<span class="pill pill-neutral" title="Restricted direct-admit major cap">Capped Major</span>` : "";
+        const prereqTag = ev.hasPrereqDisqualification ? `<span class="pill pill-red">Prereq Gap</span>` : "";
+        const satRange = s.sat_25 && s.sat_75
+          ? `SAT ${s.sat_25}-${s.sat_75}`
+          : (s.test_policy === "test_blind" ? "Test-Blind" : "SAT Not Reported");
+        const multiSub = ev.totalSelectedFields
+          ? ` · Offers ${ev.offeredFieldCount}/${ev.totalSelectedFields} fields${Math.abs((ev.maxFieldProb || 0) - (ev.minFieldProb || 0)) >= 0.04 ? ` (${Math.round(ev.minFieldProb * 100)}%-${Math.round(ev.maxFieldProb * 100)}%)` : ""}`
+          : "";
+
+        return `
+          <tr class="program-row ${!ev.eligible ? "is-ineligible" : ""}" tabindex="0" role="button" data-uid="${escapeHtml(ev.unitid)}" aria-label="Inspect ${escapeHtml(s.name)}">
+            <td class="rank-cell">#${ev.fieldRank}</td>
+            <td>
+              <div class="school-cell-main">
+                <span class="school-row-name">${escapeHtml(s.name)}</span>
+                ${tpTag}${capTag}${prereqTag}
+              </div>
+              <div class="school-cell-sub">${s.is_public ? "Public" : "Private"} · ${escapeHtml(s.state)} · ${escapeHtml(satRange)}${s.usnews_display ? " · USN " + escapeHtml(s.usnews_display) : ""}${escapeHtml(multiSub)}</div>
+            </td>
+            <td class="num-col hide-mobile" title="Research &amp; Peer Rep ${ev.resScore} · Selectivity ${ev.selScore}${ev.resrcScore !== null ? " · Resources " + ev.resrcScore : ""}${ev.earnScore !== null ? " · Earnings " + ev.earnScore : ""}">${ev.fieldScore.toFixed(1)}</td>
+            <td class="num-col hide-mobile">${ev.eligible ? (ev.effBaseRate * 100).toFixed(1) + "%" : "N/A"}</td>
+            <td class="num-col hide-mobile">${escapeHtml(earnTxt)}</td>
+            <td><span class="pill ${categoryPillClass(ev.category)}">${escapeHtml(shortCategoryLabel(ev.category))}</span></td>
+            <td class="chance-cell">
+              <div class="chance-top-line">
+                <span class="chance-pct">${ev.eligible ? pct + "%" : "Ineligible"}</span>
+                <span class="chance-band-txt">${ev.eligible ? `${lo}%-${hi}%` : "Blocked"}</span>
+              </div>
+              <div class="whisker-track" aria-hidden="true">
+                <div class="whisker-range ${ev.isBackup ? "range-green" : ""}" style="left:${lo}%;width:${Math.max(2, hi - lo)}%;"></div>
+                <div class="whisker-dot ${ev.isBackup ? "dot-green" : ""}" style="left:calc(${Math.min(98, Math.round(ev.prob * 100))}% - 1.5px);"></div>
+              </div>
+            </td>
+            <td class="action-col">
+              <button type="button" class="btn btn-secondary btn-xs btn-what-it-takes" data-what-uid="${escapeHtml(ev.unitid)}" aria-label="What it takes to get into ${escapeHtml(s.name)}">What It Takes</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <table class="program-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>University</th>
+              <th class="num-col hide-mobile">Field Score</th>
+              <th class="num-col hide-mobile">Eff. Base Rate</th>
+              <th class="num-col hide-mobile">5-Yr Pay</th>
+              <th>Tier</th>
+              <th class="num-col">Chance (80% Band)</th>
+              <th class="action-col">Path In</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function wireProgramRowClicks(container) {
+      if (!container) return;
+      container.querySelectorAll("[data-what-uid]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openSchoolDrawer(btn.dataset.whatUid, "what_it_takes");
+        });
+      });
+      container.querySelectorAll("[data-uid]").forEach((row) => {
+        const uid = row.dataset.uid;
+        row.addEventListener("click", () => openSchoolDrawer(uid, "audit"));
+        row.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            if (e.target && e.target.dataset && e.target.dataset.whatUid) return;
+            e.preventDefault();
+            openSchoolDrawer(uid, "audit");
+          }
+        });
+      });
+    }
+
     return {
       openArchiveSnapshotDrawer,
       renderWhatItTakesHtml,
@@ -1386,7 +1673,10 @@
       renderCommunitySubmissions,
       setupSubmissionHandlers,
       renderPeersList,
-      renderMethodologyTab
+      renderMethodologyTab,
+      renderLandscapeChart,
+      renderProgramTable,
+      wireProgramRowClicks
     };
   }
 

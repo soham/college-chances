@@ -89,6 +89,11 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
         self.assertNotIn("kpiLeadProb", app_js)
         self.assertIn("Submit a New Acceptance with Proof", html)
         self.assertNotIn(">Submit Proof<", html)
+        self.assertNotIn("Unattended Nightly Refresh", html)
+        self.assertNotIn('id="btnTogglePaste"', html)
+        self.assertNotIn('id="pasteBoxWrap"', html)
+        self.assertIn('id="btnParseIntoSubmit"', html)
+        self.assertIn("SAVED_DRAFT_KEY", app_js)
 
         # Verify ZERO holistic unit checkboxes and ZERO institutional hook checkboxes are pre-checked in HTML seed
         for chk_id in (

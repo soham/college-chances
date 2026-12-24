@@ -5,6 +5,7 @@
 
   const GITHUB_REPO = "soham/college-chances";
   const LOCAL_SUBS_KEY = "college_chances_local_submissions_v1";
+  const SAVED_DRAFT_KEY = "college_chances_saved_draft_v1";
 
   const EXT_LINK_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
   const CLOSE_CHIP_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
@@ -20,7 +21,10 @@
   const LOADED_SCHOOL_SHARDS = new Set();
   const LOADED_PEER_SHARDS = new Set();
   let HYDRATING_SPECIALIZED = false;
-  const ASSET_CACHE_TAG = "20261224e";
+  let SUPPRESS_DRAFT_SAVE = true;
+  let ACTIVE_TAB = "evaluator";
+  let SELECTED_FIELD_CODE = "GRP_CS";
+  const ASSET_CACHE_TAG = "20261224f";
   let HOLISTIC_MODE = "structured"; // "structured" | "paragraph"
   let VISIBLE_DISTINCTIONS = 1; // 1..3
   let ACTIVE_WIZ_SAMPLE = null;
@@ -39,9 +43,6 @@
   let DRAWER_TAB = "audit"; // "audit" | "what_it_takes"
   let OPEN_ARCHIVE_PEER_ID = null;
   let LAST_PROOF_AUDIT = null;
-
-  // Instant-subsequent-tooltip timer (Emil Kowalski pattern)
-  let tooltipWarm = false;
 
   const {
     CURRICULUM_UI_META,
@@ -101,7 +102,7 @@
   function populateFieldSelector(filterText) {
     const sel = el("fieldSelect");
     if (!sel || !CATALOG) return;
-    const currentVal = sel.value || "GRP_CS";
+    const currentVal = SELECTED_FIELD_CODE || sel.value || "GRP_CS";
     const q = (filterText || "").toLowerCase().trim();
     const fields = CATALOG.fields || [];
 
@@ -128,8 +129,10 @@
     const allVisibleCodes = [...groups, ...cips].map((f) => f.code);
     if (allVisibleCodes.includes(currentVal)) {
       sel.value = currentVal;
+      SELECTED_FIELD_CODE = currentVal;
     } else if (allVisibleCodes.length > 0) {
       sel.value = allVisibleCodes[0];
+      if (!filterText) SELECTED_FIELD_CODE = allVisibleCodes[0];
     }
     updateSelectedFieldNote();
   }
@@ -167,9 +170,11 @@
   function setFieldMode(mode, skipRecalc) {
     FIELD_MODE = ["single", "undecided", "multi"].includes(mode) ? mode : "single";
     if (FIELD_MODE === "undecided" && el("fieldSelect")) {
+      SELECTED_FIELD_CODE = "UNDECIDED";
       el("fieldSelect").value = "UNDECIDED";
       updateSelectedFieldNote();
-    } else if (FIELD_MODE === "single" && el("fieldSelect") && el("fieldSelect").value === "UNDECIDED") {
+    } else if (FIELD_MODE === "single" && el("fieldSelect") && (el("fieldSelect").value === "UNDECIDED" || SELECTED_FIELD_CODE === "UNDECIDED")) {
+      SELECTED_FIELD_CODE = "GRP_CS";
       el("fieldSelect").value = "GRP_CS";
       updateSelectedFieldNote();
     } else if (FIELD_MODE === "multi" && CANDIDATE_FIELDS.length === 0) {
@@ -394,9 +399,12 @@
 
   function applyPresetObject(p) {
     if (p.fieldCode) {
+      SELECTED_FIELD_CODE = p.fieldCode;
       el("fieldSearchInput").value = "";
       populateFieldSelector("");
-      el("fieldSelect").value = p.fieldCode;
+      if (Array.from(el("fieldSelect").options).some((o) => o.value === p.fieldCode)) {
+        el("fieldSelect").value = p.fieldCode;
+      }
       updateSelectedFieldNote();
     }
     if (Array.isArray(p.candidateFieldCodes) && p.candidateFieldCodes.length) {
@@ -473,7 +481,9 @@
     el("distinctionDesc3Input").value = p.distinctionDesc3 || "";
     el("awardTier3Select").value = p.awardTier3 || "auto";
 
-    if (p.distinctionTitle3 || p.distinctionDesc3 || (p.awardTier3 && p.awardTier3 !== "auto" && p.awardTier3 !== "none")) {
+    if (p.visibleDistinctions && Number(p.visibleDistinctions) >= 1 && Number(p.visibleDistinctions) <= 3) {
+      VISIBLE_DISTINCTIONS = Number(p.visibleDistinctions);
+    } else if (p.distinctionTitle3 || p.distinctionDesc3 || (p.awardTier3 && p.awardTier3 !== "auto" && p.awardTier3 !== "none")) {
       VISIBLE_DISTINCTIONS = 3;
     } else if (p.distinctionTitle2 || p.distinctionDesc2 || (p.awardTier2 && p.awardTier2 !== "auto" && p.awardTier2 !== "none")) {
       VISIBLE_DISTINCTIONS = 2;
@@ -500,7 +510,8 @@
   }
 
   function readFormProfile() {
-    const selectedSingle = el("fieldSelect").value;
+    const domVal = el("fieldSelect") ? el("fieldSelect").value : "";
+    const selectedSingle = (CATALOG && domVal) ? domVal : (SELECTED_FIELD_CODE || domVal || "GRP_CS");
     const effectiveMode = FIELD_MODE === "single" && selectedSingle === "UNDECIDED" ? "undecided" : FIELD_MODE;
     return {
       fieldMode: effectiveMode,
@@ -598,6 +609,149 @@
     7: "See My Field Chances & Backups"
   };
 
+  function saveDraftToStorage() {
+    if (SUPPRESS_DRAFT_SAVE) return;
+    try {
+      const prof = readFormProfile();
+      prof.distinctionTitle2 = el("distinctionTitle2Input") ? el("distinctionTitle2Input").value : "";
+      prof.distinctionDesc2 = el("distinctionDesc2Input") ? el("distinctionDesc2Input").value : "";
+      prof.awardTier2 = el("awardTier2Select") ? el("awardTier2Select").value : "auto";
+      prof.distinctionTitle3 = el("distinctionTitle3Input") ? el("distinctionTitle3Input").value : "";
+      prof.distinctionDesc3 = el("distinctionDesc3Input") ? el("distinctionDesc3Input").value : "";
+      prof.awardTier3 = el("awardTier3Select") ? el("awardTier3Select").value : "auto";
+      prof.visibleDistinctions = VISIBLE_DISTINCTIONS;
+
+      const payload = {
+        v: 1,
+        profile: prof,
+        ui: {
+          activeTab: ACTIVE_TAB,
+          workbenchMode: WORKBENCH_MODE,
+          wizardStep: WIZARD_STEP,
+          activeView: ACTIVE_VIEW,
+          chartScope: CHART_SCOPE,
+          top20Sort: TOP20_SORT,
+          activeWizSample: ACTIVE_WIZ_SAMPLE
+        },
+        submit: {
+          rawReddit: el("rawRedditInput") ? el("rawRedditInput").value : "",
+          major: el("subMajorInput") ? el("subMajorInput").value : "",
+          cohort: el("subCohortSelect") ? el("subCohortSelect").value : "",
+          curriculum: el("subCurriculumSelect") ? el("subCurriculumSelect").value : "us_4_0",
+          citizenship: el("subCitizenshipSelect") ? el("subCitizenshipSelect").value : "us_domestic",
+          nativeGrade: el("subNativeGradeInput") ? el("subNativeGradeInput").value : "",
+          sat: el("subSatInput") ? el("subSatInput").value : "",
+          act: el("subActInput") ? el("subActInput").value : "",
+          accepted: el("subAcceptedInput") ? el("subAcceptedInput").value : "",
+          waitlisted: el("subWaitlistedInput") ? el("subWaitlistedInput").value : "",
+          rejected: el("subRejectedInput") ? el("subRejectedInput").value : "",
+          activities: el("subActivitiesInput") ? el("subActivitiesInput").value : ""
+        }
+      };
+      localStorage.setItem(SAVED_DRAFT_KEY, JSON.stringify(payload));
+    } catch (_e) {
+      // ignore quota or private-mode restriction
+    }
+  }
+
+  function switchPrimaryTab(tabName) {
+    const nextTab = ["evaluator", "submit", "methodology"].includes(tabName) ? tabName : "evaluator";
+    ACTIVE_TAB = nextTab;
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === nextTab);
+    });
+    document.querySelectorAll(".tab-panel").forEach((p) => {
+      p.classList.toggle("hidden", p.id !== `tab-${nextTab}`);
+    });
+    if (el("topbarEvaluatorActions")) {
+      el("topbarEvaluatorActions").classList.toggle("hidden", nextTab !== "evaluator");
+    }
+    saveDraftToStorage();
+  }
+
+  function restoreDraftFromStorage() {
+    try {
+      const raw = localStorage.getItem(SAVED_DRAFT_KEY);
+      if (!raw) return false;
+      const saved = JSON.parse(raw);
+      if (!saved || typeof saved !== "object" || !saved.profile) return false;
+
+      applyPresetObject(saved.profile);
+
+      const sub = saved.submit || {};
+      if (el("rawRedditInput") && sub.rawReddit !== undefined) el("rawRedditInput").value = sub.rawReddit;
+      if (el("subMajorInput") && sub.major !== undefined) el("subMajorInput").value = sub.major;
+      if (el("subCohortSelect") && sub.cohort) el("subCohortSelect").value = sub.cohort;
+      if (el("subCurriculumSelect") && sub.curriculum) el("subCurriculumSelect").value = sub.curriculum;
+      if (el("subCitizenshipSelect") && sub.citizenship) el("subCitizenshipSelect").value = sub.citizenship;
+      syncSubCurriculumLabels();
+      if (el("subNativeGradeInput") && sub.nativeGrade !== undefined) el("subNativeGradeInput").value = sub.nativeGrade;
+      if (el("subSatInput") && sub.sat !== undefined) el("subSatInput").value = sub.sat;
+      if (el("subActInput") && sub.act !== undefined) el("subActInput").value = sub.act;
+      if (el("subAcceptedInput") && sub.accepted !== undefined) el("subAcceptedInput").value = sub.accepted;
+      if (el("subWaitlistedInput") && sub.waitlisted !== undefined) el("subWaitlistedInput").value = sub.waitlisted;
+      if (el("subRejectedInput") && sub.rejected !== undefined) el("subRejectedInput").value = sub.rejected;
+      if (el("subActivitiesInput") && sub.activities !== undefined) el("subActivitiesInput").value = sub.activities;
+
+      const ui = saved.ui || {};
+      ACTIVE_WIZ_SAMPLE = ui.activeWizSample || null;
+      document.querySelectorAll("[data-wiz-preset]").forEach((c) => {
+        c.classList.toggle("is-selected", Boolean(ACTIVE_WIZ_SAMPLE && c.dataset.wizPreset === ACTIVE_WIZ_SAMPLE));
+      });
+      if (el("wizardSampleStatus")) {
+        el("wizardSampleStatus").classList.toggle("hidden", !ACTIVE_WIZ_SAMPLE);
+      }
+      if (ui.chartScope === "top20" || ui.chartScope === "all") {
+        CHART_SCOPE = ui.chartScope;
+        if (el("btnChartScopeAll")) el("btnChartScopeAll").classList.toggle("active", CHART_SCOPE === "all");
+        if (el("btnChartScopeTop20")) el("btnChartScopeTop20").classList.toggle("active", CHART_SCOPE === "top20");
+      }
+      if (ui.top20Sort === "rank" || ui.top20Sort === "chance") {
+        TOP20_SORT = ui.top20Sort;
+        if (el("sortTop20ByChance")) el("sortTop20ByChance").classList.toggle("active", TOP20_SORT === "chance");
+        if (el("sortTop20ByRank")) el("sortTop20ByRank").classList.toggle("active", TOP20_SORT === "rank");
+      }
+      if (ui.wizardStep) setWizardStep(Number(ui.wizardStep));
+      if (ui.workbenchMode === "results" || ui.workbenchMode === "wizard") {
+        setWorkbenchMode(ui.workbenchMode);
+      }
+      if (ui.activeView && ["top20", "backups", "targets_traps", "peers"].includes(ui.activeView)) {
+        switchExplorerView(ui.activeView);
+      }
+      if (ui.activeTab && ["evaluator", "submit", "methodology"].includes(ui.activeTab)) {
+        switchPrimaryTab(ui.activeTab);
+      }
+      return true;
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function resetAllSavedState() {
+    SUPPRESS_DRAFT_SAVE = true;
+    try {
+      localStorage.removeItem(SAVED_DRAFT_KEY);
+    } catch (_e) {
+      // ignore
+    }
+    ACTIVE_WIZ_SAMPLE = null;
+    RANKING_WEIGHTS = { ...window.CollegeChancesEngine.DEFAULT_RANKING_WEIGHTS };
+    CANDIDATE_FIELDS = ["GRP_CS", "GRP_ECON"];
+    applyPresetObject(INITIAL_SEED_PROFILE);
+    document.querySelectorAll("[data-wiz-preset]").forEach((c) => c.classList.remove("is-selected"));
+    if (el("wizardSampleStatus")) el("wizardSampleStatus").classList.add("hidden");
+    [
+      "rawRedditInput", "subMajorInput", "subNativeGradeInput", "subSatInput",
+      "subActInput", "subAcceptedInput", "subWaitlistedInput", "subRejectedInput", "subActivitiesInput"
+    ].forEach((id) => {
+      if (el(id)) el(id).value = "";
+    });
+    if (el("parseStatusMsg")) el("parseStatusMsg").textContent = "";
+    WIZARD_STEP = 1;
+    setWorkbenchMode("wizard");
+    SUPPRESS_DRAFT_SAVE = false;
+  }
+
   function setWorkbenchMode(mode) {
     WORKBENCH_MODE = mode === "results" ? "results" : "wizard";
     const tabEval = el("tab-evaluator");
@@ -609,6 +763,7 @@
     } else {
       setWizardStep(WIZARD_STEP);
     }
+    saveDraftToStorage();
   }
 
   function setWizardStep(stepNum) {
@@ -633,6 +788,7 @@
     if (el("btnWizardNext")) {
       el("btnWizardNext").textContent = WIZARD_NEXT_LABELS[WIZARD_STEP] || "See Results";
     }
+    saveDraftToStorage();
   }
 
   function toggleInlineStepEdit(stepNum) {
@@ -928,306 +1084,6 @@
     el("summaryBlindspots").innerHTML = `<ul style="margin:4px 0 0 18px;padding:0;">${blindNotes.map((n) => `<li style="margin-bottom:4px;">${escapeHtml(n)}</li>`).join("")}</ul>`;
   }
 
-  /* SIGNATURE INTERACTIVE SVG FIELD LANDSCAPE PLOT */
-  function renderLandscapeChart(res) {
-    const svg = el("landscapeSvg");
-    const tooltip = el("chartTooltip");
-    if (!svg) return;
-
-    const poolMap = new Map();
-    res.top20ByRank.forEach((e) => poolMap.set(e.unitid, e));
-    if (CHART_SCOPE === "all") {
-      res.qualifiedBackups.slice(0, 10).forEach((e) => poolMap.set(e.unitid, e));
-      res.targetsOutsideTop20.slice(0, 5).forEach((e) => poolMap.set(e.unitid, e));
-      res.trapDisqualified.slice(0, 3).forEach((e) => poolMap.set(e.unitid, e));
-    }
-    const items = Array.from(poolMap.values());
-    if (!items.length) {
-      svg.innerHTML = "";
-      return;
-    }
-
-    const W = 820;
-    const H = 250;
-    const padL = 44;
-    const padR = 24;
-    const padT = 16;
-    const padB = 34;
-    const plotW = W - padL - padR;
-    const plotH = H - padT - padB;
-
-    const scores = items.map((d) => d.fieldScore);
-    const minS = Math.max(40, Math.floor((Math.min(...scores) - 3) / 5) * 5);
-    const maxS = Math.min(100, Math.ceil((Math.max(...scores) + 2) / 5) * 5);
-    const spanS = Math.max(5, maxS - minS);
-
-    const xOf = (sc) => padL + ((sc - minS) / spanS) * plotW;
-    const yOf = (p) => padT + (1 - Math.max(0, Math.min(1, p))) * plotH;
-
-    let out = "";
-
-    // Horizontal probability gridlines + 52% Backup Gate line
-    [0, 0.25, 0.52, 0.75, 1.0].forEach((yv) => {
-      const y = yOf(yv).toFixed(1);
-      const isGate = Math.abs(yv - 0.52) < 0.001;
-      out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${isGate ? "#157347" : "#e6e3da"}" stroke-width="${isGate ? "1.25" : "1"}" ${isGate ? 'stroke-dasharray="4 4"' : ""} />`;
-      out += `<text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="10.5" fill="${isGate ? "#157347" : "#616b78"}" font-weight="${isGate ? "700" : "500"}">${Math.round(yv * 100)}%</text>`;
-      if (isGate) {
-        out += `<text x="${W - padR - 4}" y="${Number(y) - 6}" text-anchor="end" font-size="10" font-weight="600" fill="#157347">52% Realistic Backup Threshold</text>`;
-      }
-    });
-
-    // Vertical composite score ticks
-    const step = spanS <= 20 ? 5 : 10;
-    for (let s = minS; s <= maxS; s += step) {
-      const x = xOf(s).toFixed(1);
-      out += `<line x1="${x}" y1="${H - padB}" x2="${x}" y2="${H - padB + 4}" stroke="#c6c0b3" />`;
-      out += `<text x="${x}" y="${H - padB + 16}" text-anchor="middle" font-size="10.5" fill="#616b78">${s}</text>`;
-    }
-    const wp = res.profile.rankingWeights ? res.profile.rankingWeights.pct : { research: 48, selectivity: 30, resources: 10, earnings: 12 };
-    out += `<text x="${padL + plotW / 2}" y="${H - 4}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#616b78">Field Composite Score (${wp.research}% Research · ${wp.selectivity}% Caliber · ${wp.resources}% Resources · ${wp.earnings}% Pay)</text>`;
-
-    // Choose up to 4 non-overlapping callout labels (Rank #1, Best Top-20 Chance, Top Backup)
-    const labelUids = new Set();
-    if (res.top20ByRank[0]) labelUids.add(res.top20ByRank[0].unitid);
-    const bestElig = res.top20ByChance.find((e) => e.eligible);
-    if (bestElig) labelUids.add(bestElig.unitid);
-    if (res.qualifiedBackups[0]) labelUids.add(res.qualifiedBackups[0].unitid);
-    if (res.qualifiedBackups[1]) labelUids.add(res.qualifiedBackups[1].unitid);
-
-    const placedBoxes = [];
-
-    items.forEach((ev) => {
-      const cx = xOf(ev.fieldScore);
-      const cy = yOf(ev.eligible ? ev.prob : 0.01);
-      const yLo = yOf(ev.eligible ? ev.low80 : 0);
-      const yHi = yOf(ev.eligible ? ev.high80 : 0.02);
-
-      let fill = "#9a5306";
-      let r = 5;
-      if (!ev.eligible || ev.hasPrereqDisqualification) {
-        fill = "#b42318";
-        r = 4.5;
-      } else if (ev.isBackup) {
-        fill = "#157347";
-        r = 6;
-      } else if (ev.prob >= 0.30) {
-        fill = "#1d4ed8";
-        r = 5.5;
-      } else if (ev.prob < 0.10) {
-        fill = "#b42318";
-        r = 4.8;
-      }
-
-      out += `<g class="chart-node" tabindex="0" role="button" data-uid="${escapeHtml(ev.unitid)}" aria-label="#${ev.fieldRank} ${escapeHtml(ev.school.name)}: ${ev.eligible ? (ev.prob * 100).toFixed(1) + "%" : "Ineligible"}">`;
-      if (ev.eligible) {
-        out += `<line x1="${cx.toFixed(1)}" y1="${yHi.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yLo.toFixed(1)}" stroke="${fill}" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round" />`;
-      }
-      out += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="1.5" />`;
-
-      if (labelUids.has(ev.unitid)) {
-        const SHORT_NAMES = {
-          "243744": "Stanford",
-          "166683": "MIT",
-          "110404": "Caltech",
-          "166027": "Harvard",
-          "186131": "Princeton",
-          "130794": "Yale",
-          "144050": "UChicago",
-          "215062": "UPenn",
-          "190150": "Columbia",
-          "190415": "Cornell",
-          "211440": "Carnegie Mellon",
-          "110635": "UC Berkeley",
-          "110662": "UCLA",
-          "123961": "USC",
-          "139755": "Georgia Tech",
-          "145637": "UIUC",
-          "236948": "UW Seattle",
-          "170976": "UMich",
-          "228778": "UT Austin",
-          "201645": "Case Western",
-          "186380": "Rutgers",
-          "243780": "Purdue",
-          "240444": "UW-Madison",
-          "163286": "UMD"
-        };
-        let shortNm = SHORT_NAMES[ev.unitid] || ev.school.name
-          .replace(/^University of California,\s*/, "UC ")
-          .replace(/^University of /, "U ")
-          .replace(/\s+University$/, "")
-          .replace(/\s+College$/, "");
-        if (shortNm.length > 18) shortNm = shortNm.slice(0, 17).trim() + ".";
-        const lx = Math.min(W - padR - 42, Math.max(padL + 28, cx));
-        const ly = cy > padT + 22 ? cy - 10 : cy + 16;
-        const collides = placedBoxes.some((b) => Math.abs(b.x - lx) < 76 && Math.abs(b.y - ly) < 16);
-        if (!collides) {
-          placedBoxes.push({ x: lx, y: ly });
-          out += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#141c24" pointer-events="none">${escapeHtml(shortNm)}</text>`;
-        }
-      }
-      out += `</g>`;
-    });
-
-    svg.innerHTML = out;
-
-    const stage = el("landscapeChartStage");
-    svg.querySelectorAll(".chart-node").forEach((node) => {
-      const uid = node.dataset.uid;
-      const showTip = () => {
-        const ev = EVAL_BY_UID[uid];
-        if (!ev) return;
-        clearTimeout(tooltipWarmResetTimer);
-        tooltip.dataset.instant = tooltipWarm ? "true" : "false";
-        tooltipWarm = true;
-
-        const circle = node.querySelector("circle");
-        circle.setAttribute("r", "8");
-        const stageRect = stage.getBoundingClientRect();
-        const cRect = circle.getBoundingClientRect();
-        const relX = Math.min(stageRect.width - 110, Math.max(110, cRect.left - stageRect.left + cRect.width / 2));
-        const relY = Math.max(12, cRect.top - stageRect.top - 8);
-
-        tooltip.style.left = `${relX}px`;
-        tooltip.style.top = `${relY}px`;
-        const chanceLine = ev.eligible
-          ? `<strong>${(ev.prob * 100).toFixed(1)}%</strong> (80% band: ${Math.round(ev.low80 * 100)}%-${Math.round(ev.high80 * 100)}%)`
-          : `<strong>Ineligible</strong>`;
-        tooltip.innerHTML = `
-          <div style="font-weight:700;">#${ev.fieldRank} ${escapeHtml(ev.school.name)}</div>
-          <div class="tabular">${chanceLine}</div>
-          <div style="color:#cbd5e1;font-size:11px;">Score ${ev.fieldScore} · Base ${ev.eligible ? (ev.effBaseRate * 100).toFixed(1) + "%" : "N/A"} · Click to audit</div>
-        `;
-        tooltip.classList.remove("hidden");
-      };
-
-      const hideTip = () => {
-        const ev = EVAL_BY_UID[uid];
-        const circle = node.querySelector("circle");
-        if (circle && ev) {
-          circle.setAttribute("r", ev.isBackup ? "6" : (ev.prob >= 0.30 ? "5.5" : "5"));
-        }
-        tooltip.classList.add("hidden");
-        clearTimeout(tooltipWarmResetTimer);
-        tooltipWarmResetTimer = setTimeout(() => {
-          tooltipWarm = false;
-        }, 420);
-      };
-
-      node.addEventListener("mouseenter", showTip);
-      node.addEventListener("focus", showTip);
-      node.addEventListener("mouseleave", hideTip);
-      node.addEventListener("blur", hideTip);
-      node.addEventListener("click", () => openSchoolDrawer(uid));
-      node.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openSchoolDrawer(uid);
-        }
-      });
-    });
-  }
-
-  /* CLEAN SCANNABLE PROGRAM TABLE */
-  function renderProgramTable(list, emptyMsg) {
-    const q = (el("schoolTableSearch") ? el("schoolTableSearch").value : "").toLowerCase().trim();
-    const filtered = q
-      ? list.filter((ev) => ev.school.name.toLowerCase().includes(q) || (ev.school.state || "").toLowerCase().includes(q) || ev.category.toLowerCase().includes(q))
-      : list;
-
-    if (!filtered.length) {
-      return `<div class="empty-state-box">${escapeHtml(q ? "No universities in this view match your search filter." : emptyMsg)}</div>`;
-    }
-
-    const rowsHtml = filtered.map((ev) => {
-      const s = ev.school;
-      const pct = (ev.prob * 100).toFixed(1);
-      const lo = Math.round(ev.low80 * 100);
-      const hi = Math.round(ev.high80 * 100);
-      const earnTxt = ev.fieldEarn ? `$${Math.round(Number(ev.fieldEarn) / 1000)}k` : "N/R";
-      const tpTag = s.test_policy === "test_blind"
-        ? `<span class="pill pill-amber">Test-Blind</span>`
-        : (s.test_policy === "test_required" ? `<span class="pill pill-neutral">Test-Req</span>` : "");
-      const capTag = ev.hasRestrictedMajorGate ? `<span class="pill pill-neutral" title="Restricted direct-admit major cap">Capped Major</span>` : "";
-      const prereqTag = ev.hasPrereqDisqualification ? `<span class="pill pill-red">Prereq Gap</span>` : "";
-      const satRange = s.sat_25 && s.sat_75
-        ? `SAT ${s.sat_25}-${s.sat_75}`
-        : (s.test_policy === "test_blind" ? "Test-Blind" : "SAT Not Reported");
-      const multiSub = ev.totalSelectedFields
-        ? ` · Offers ${ev.offeredFieldCount}/${ev.totalSelectedFields} fields${Math.abs((ev.maxFieldProb || 0) - (ev.minFieldProb || 0)) >= 0.04 ? ` (${Math.round(ev.minFieldProb * 100)}%-${Math.round(ev.maxFieldProb * 100)}%)` : ""}`
-        : "";
-
-      return `
-        <tr class="program-row ${!ev.eligible ? "is-ineligible" : ""}" tabindex="0" role="button" data-uid="${escapeHtml(ev.unitid)}" aria-label="Inspect ${escapeHtml(s.name)}">
-          <td class="rank-cell">#${ev.fieldRank}</td>
-          <td>
-            <div class="school-cell-main">
-              <span class="school-row-name">${escapeHtml(s.name)}</span>
-              ${tpTag}${capTag}${prereqTag}
-            </div>
-            <div class="school-cell-sub">${s.is_public ? "Public" : "Private"} · ${escapeHtml(s.state)} · ${escapeHtml(satRange)}${s.usnews_display ? " · USN " + escapeHtml(s.usnews_display) : ""}${escapeHtml(multiSub)}</div>
-          </td>
-          <td class="num-col hide-mobile" title="Research &amp; Peer Rep ${ev.resScore} · Selectivity ${ev.selScore}${ev.resrcScore !== null ? " · Resources " + ev.resrcScore : ""}${ev.earnScore !== null ? " · Earnings " + ev.earnScore : ""}">${ev.fieldScore.toFixed(1)}</td>
-          <td class="num-col hide-mobile">${ev.eligible ? (ev.effBaseRate * 100).toFixed(1) + "%" : "N/A"}</td>
-          <td class="num-col hide-mobile">${escapeHtml(earnTxt)}</td>
-          <td><span class="pill ${categoryPillClass(ev.category)}">${escapeHtml(shortCategoryLabel(ev.category))}</span></td>
-          <td class="chance-cell">
-            <div class="chance-top-line">
-              <span class="chance-pct">${ev.eligible ? pct + "%" : "Ineligible"}</span>
-              <span class="chance-band-txt">${ev.eligible ? `${lo}%-${hi}%` : "Blocked"}</span>
-            </div>
-            <div class="whisker-track" aria-hidden="true">
-              <div class="whisker-range ${ev.isBackup ? "range-green" : ""}" style="left:${lo}%;width:${Math.max(2, hi - lo)}%;"></div>
-              <div class="whisker-dot ${ev.isBackup ? "dot-green" : ""}" style="left:calc(${Math.min(98, Math.round(ev.prob * 100))}% - 1.5px);"></div>
-            </div>
-          </td>
-          <td class="action-col">
-            <button type="button" class="btn btn-secondary btn-xs btn-what-it-takes" data-what-uid="${escapeHtml(ev.unitid)}" aria-label="What it takes to get into ${escapeHtml(s.name)}">What It Takes</button>
-          </td>
-        </tr>
-      `;
-    }).join("");
-
-    return `
-      <table class="program-table">
-        <thead>
-          <tr>
-            <th>Rank</th>
-            <th>University</th>
-            <th class="num-col hide-mobile">Field Score</th>
-            <th class="num-col hide-mobile">Eff. Base Rate</th>
-            <th class="num-col hide-mobile">5-Yr Pay</th>
-            <th>Tier</th>
-            <th class="num-col">Chance (80% Band)</th>
-            <th class="action-col">Path In</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    `;
-  }
-
-  function wireProgramRowClicks(container) {
-    if (!container) return;
-    container.querySelectorAll("[data-what-uid]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openSchoolDrawer(btn.dataset.whatUid, "what_it_takes");
-      });
-    });
-    container.querySelectorAll("[data-uid]").forEach((row) => {
-      const uid = row.dataset.uid;
-      row.addEventListener("click", () => openSchoolDrawer(uid, "audit"));
-      row.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          if (e.target && e.target.dataset && e.target.dataset.whatUid) return;
-          e.preventDefault();
-          openSchoolDrawer(uid, "audit");
-        }
-      });
-    });
-  }
-
   function formatCredibilityBadgeText(peer) {
     const pct = peer.conf_pct !== undefined ? peer.conf_pct : Math.round((peer.conf || 0.5) * 100);
     if (peer.tier && String(peer.tier).startsWith("tier_2")) {
@@ -1287,6 +1143,7 @@
     el("schoolTableControls").classList.toggle("hidden", viewName === "peers");
     el("top20SortGroup").classList.toggle("hidden", viewName !== "top20");
     el("peerFilterWrap").classList.toggle("hidden", viewName !== "peers");
+    saveDraftToStorage();
   }
 
   function recalculatePreloadPreview() {
@@ -1395,6 +1252,7 @@
   }
 
   function recalculate() {
+    saveDraftToStorage();
     if (!CATALOG || !CROWDSOURCED) {
       recalculatePreloadPreview();
       return;
@@ -1512,13 +1370,17 @@
     renderCommunitySubmissions,
     setupSubmissionHandlers,
     renderPeersList,
-    renderMethodologyTab
+    renderMethodologyTab,
+    renderLandscapeChart,
+    renderProgramTable,
+    wireProgramRowClicks
   } = createControllers({
     GITHUB_REPO,
     EXT_LINK_SVG,
     el,
     escapeHtml,
     categoryPillClass,
+    shortCategoryLabel,
     peerMatchBadgeClass,
     formatCredibilityBadgeText,
     formatCredibilityTooltip,
@@ -1530,7 +1392,7 @@
     saveLocalSubmissions,
     syncSubCurriculumLabels,
     recalculate,
-    getState: () => ({ CATALOG, CROWDSOURCED, VERIFIED_SUBS, EVAL_BY_UID, LAST_EVAL, DRAWER_TAB, OPEN_DRAWER_UID, OPEN_ARCHIVE_PEER_ID }),
+    getState: () => ({ CATALOG, CROWDSOURCED, VERIFIED_SUBS, EVAL_BY_UID, LAST_EVAL, DRAWER_TAB, OPEN_DRAWER_UID, OPEN_ARCHIVE_PEER_ID, CHART_SCOPE }),
     setState: (patch) => {
       if ("OPEN_DRAWER_UID" in patch) OPEN_DRAWER_UID = patch.OPEN_DRAWER_UID;
       if ("OPEN_ARCHIVE_PEER_ID" in patch) OPEN_ARCHIVE_PEER_ID = patch.OPEN_ARCHIVE_PEER_ID;
@@ -1595,7 +1457,7 @@
       el("metaPeerCount").textContent = Number(metaObj.total_graded_crowdsourced_records).toLocaleString();
     }
     if (metaObj.generated_at_utc) {
-      const snapTxt = `Nightly refresh active · Snapshot ${String(metaObj.generated_at_utc).replace("T", " ").replace("Z", " UTC")}`;
+      const snapTxt = `Dataset snapshot ${String(metaObj.generated_at_utc).replace("T", " ").replace("Z", " UTC")}`;
       if (el("metaUpdatedText")) el("metaUpdatedText").textContent = snapTxt;
       if (el("datasetMetaBox")) el("datasetMetaBox").title = snapTxt;
     }
@@ -1728,10 +1590,11 @@
         VERIFIED_SUBS = subData;
       }
 
-      const savedFieldVal = el("fieldSelect") ? el("fieldSelect").value : "GRP_CS";
+      const savedFieldVal = SELECTED_FIELD_CODE || (el("fieldSelect") ? el("fieldSelect").value : "GRP_CS");
       const savedFilter = el("fieldSearchInput") ? el("fieldSearchInput").value : "";
       populateFieldSelector(savedFilter);
       if (el("fieldSelect") && Array.from(el("fieldSelect").options).some((o) => o.value === savedFieldVal)) {
+        SELECTED_FIELD_CODE = savedFieldVal;
         el("fieldSelect").value = savedFieldVal;
         updateSelectedFieldNote();
       }
@@ -1781,16 +1644,7 @@
 
     // Primary topbar tabs (bound synchronously before network fetches so UI is immediately responsive)
     document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
-        btn.classList.add("active");
-        el(`tab-${btn.dataset.tab}`).classList.remove("hidden");
-        el("topbarEvaluatorActions").classList.toggle("hidden", btn.dataset.tab !== "evaluator");
-        if (btn.dataset.tab !== "evaluator") {
-          el("pasteBoxWrap").classList.add("hidden");
-        }
-      });
+      btn.addEventListener("click", () => switchPrimaryTab(btn.dataset.tab));
     });
 
     syncWeightControlsUI();
@@ -1887,7 +1741,8 @@
       recalculate();
     });
     el("fieldSelect").addEventListener("change", () => {
-      if (el("fieldSelect").value === "UNDECIDED") {
+      SELECTED_FIELD_CODE = el("fieldSelect").value || "GRP_CS";
+      if (SELECTED_FIELD_CODE === "UNDECIDED") {
         setFieldMode("undecided", true);
       } else if (FIELD_MODE === "undecided") {
         setFieldMode("single", true);
@@ -1999,20 +1854,66 @@
       setHolisticMode("structured");
     });
 
-    // Paste importer toggle
-    el("btnTogglePaste").addEventListener("click", () => {
-      const wrap = el("pasteBoxWrap");
-      const open = wrap.classList.toggle("hidden") === false;
-      el("btnTogglePaste").setAttribute("aria-expanded", open ? "true" : "false");
-      if (open) el("rawRedditInput").focus();
-    });
-    el("btnClosePaste").addEventListener("click", () => {
-      el("pasteBoxWrap").classList.add("hidden");
-      el("btnTogglePaste").setAttribute("aria-expanded", "false");
-    });
+    // Integrated raw post importer inside Submit a New Acceptance with Proof tab
+    const formatParsedNativeGrade = (parsed) => {
+      if (parsed.curriculum === "ib_diploma" && parsed.ibScore) return `${parsed.ibScore}/${parsed.ibMaxScale || 45}`;
+      if (parsed.curriculum === "uk_alevel" && parsed.alevelGrades) return parsed.alevelGrades;
+      if (parsed.curriculum === "india_board") return parsed.india12Pct ? `${parsed.india12Pct}%` : (parsed.india10Pct ? `${parsed.india10Pct}%` : "");
+      if (parsed.curriculum === "french_bac" && parsed.bacScore20) return `${parsed.bacScore20}/20`;
+      if (parsed.curriculum === "german_abitur" && parsed.abiturScore) return String(parsed.abiturScore);
+      if (parsed.curriculum === "australia_atar" && parsed.atarScore) return String(parsed.atarScore);
+      if (parsed.curriculum === "canada_pct") return parsed.cegepRScore ? String(parsed.cegepRScore) : (parsed.percentGrade ? `${parsed.percentGrade}%` : "");
+      if (parsed.curriculum === "china_gaokao") return parsed.gaokaoScore ? `${parsed.gaokaoScore}/750` : (parsed.percentGrade ? `${parsed.percentGrade}%` : "");
+      if (parsed.curriculum === "scale_10" && parsed.score10) return `${parsed.score10}/10`;
+      if (parsed.curriculum === "swiss_6" && parsed.swissScore6) return `${parsed.swissScore6}/6.0`;
+      if (parsed.curriculum === "us_100" && parsed.percentGrade) return String(parsed.percentGrade);
+      if (parsed.customScore) return `${parsed.customScore}/${parsed.customMax || 5.0}`;
+      return parsed.gpaUw ? String(parsed.gpaUw) : "";
+    };
+
+    if (el("btnParseIntoSubmit")) {
+      el("btnParseIntoSubmit").addEventListener("click", () => {
+        const raw = el("rawRedditInput").value;
+        if (!raw.trim()) {
+          el("parseStatusMsg").textContent = "Paste a forum profile post above first.";
+          return;
+        }
+        const parsed = window.CollegeChancesParser.parseRedditProfile(raw, CATALOG ? CATALOG.fields : []);
+        if (parsed.majorFreeText) el("subMajorInput").value = parsed.majorFreeText;
+        if (parsed.curriculum && el("subCurriculumSelect")) {
+          el("subCurriculumSelect").value = parsed.curriculum;
+          syncSubCurriculumLabels();
+        }
+        if (parsed.citizenship && el("subCitizenshipSelect")) el("subCitizenshipSelect").value = parsed.citizenship;
+        const nativeScore = formatParsedNativeGrade(parsed);
+        if (nativeScore) el("subNativeGradeInput").value = nativeScore;
+        el("subSatInput").value = parsed.sat || "";
+        el("subActInput").value = parsed.act || "";
+        if (parsed.acceptedSchools && parsed.acceptedSchools.length) {
+          el("subAcceptedInput").value = parsed.acceptedSchools.join(", ");
+        }
+        if (parsed.waitlistedSchools && parsed.waitlistedSchools.length) {
+          el("subWaitlistedInput").value = parsed.waitlistedSchools.join(", ");
+        }
+        if (parsed.rejectedSchools && parsed.rejectedSchools.length) {
+          el("subRejectedInput").value = parsed.rejectedSchools.join(", ");
+        }
+        const actSummary = [
+          parsed.holisticParagraph || "",
+          parsed.awardsText ? `Awards: ${parsed.awardsText.replace(/\s+/g, " ")}` : ""
+        ].filter(Boolean).join("\n");
+        if (actSummary) el("subActivitiesInput").value = actSummary.slice(0, 700);
+        el("parseStatusMsg").textContent = `Auto-filled major, transcript, and ${(parsed.acceptedSchools || []).length} accepted / ${(parsed.rejectedSchools || []).length} rejected outcomes below.`;
+        saveDraftToStorage();
+      });
+    }
 
     el("btnRunParse").addEventListener("click", () => {
       const raw = el("rawRedditInput").value;
+      if (!raw.trim()) {
+        el("parseStatusMsg").textContent = "Paste a forum profile post above first.";
+        return;
+      }
       const parsed = window.CollegeChancesParser.parseRedditProfile(raw, CATALOG ? CATALOG.fields : []);
       const sensed = window.CollegeChancesEngine.autoSenseHolisticParagraph(parsed.holisticParagraph || "", parsed.majorFreeText || parsed.fieldCode);
       applyPresetObject({
@@ -2021,9 +1922,24 @@
         holisticUnits: sensed.units
       });
       el("parseStatusMsg").textContent = `Imported ${parsed.majorFreeText || parsed.fieldCode}, ${parsed.activities.length} activities, and transcript metrics.`;
-      el("pasteBoxWrap").classList.add("hidden");
-      el("btnTogglePaste").setAttribute("aria-expanded", "false");
+      switchPrimaryTab("evaluator");
       setWorkbenchMode("results");
+    });
+
+    // Persist Submit-tab draft inputs across page refreshes too
+    [
+      "rawRedditInput", "subMajorInput", "subCohortSelect", "subCurriculumSelect",
+      "subCitizenshipSelect", "subNativeGradeInput", "subSatInput", "subActInput",
+      "subAcceptedInput", "subWaitlistedInput", "subRejectedInput", "subActivitiesInput"
+    ].forEach((id) => {
+      const node = el(id);
+      if (!node) return;
+      node.addEventListener("input", saveDraftToStorage);
+      node.addEventListener("change", saveDraftToStorage);
+    });
+
+    [el("btnResetSavedProfile"), el("btnResetWizardForm")].forEach((btn) => {
+      if (btn) btn.addEventListener("click", resetAllSavedState);
     });
 
     // Wizard-page inline Sample Chips (fills Steps 1-7 in place so visitors can inspect the wizard or jump to results)
@@ -2044,10 +1960,7 @@
     });
     if (el("btnWizardResetSeed")) {
       el("btnWizardResetSeed").addEventListener("click", () => {
-        ACTIVE_WIZ_SAMPLE = null;
-        applyPresetObject(INITIAL_SEED_PROFILE);
-        document.querySelectorAll("[data-wiz-preset]").forEach((c) => c.classList.remove("is-selected"));
-        if (el("wizardSampleStatus")) el("wizardSampleStatus").classList.add("hidden");
+        resetAllSavedState();
       });
     }
     if (el("btnWizardSampleViewResults")) {
@@ -2114,6 +2027,7 @@
     document.querySelectorAll("[data-field-pick]").forEach((chip) => {
       chip.addEventListener("click", () => {
         const picked = chip.dataset.fieldPick;
+        SELECTED_FIELD_CODE = picked;
         el("fieldSearchInput").value = "";
         populateFieldSelector("");
         el("fieldSelect").value = picked;
@@ -2144,6 +2058,7 @@
         CHART_SCOPE = btn.dataset.chartScope;
         el("btnChartScopeAll").classList.toggle("active", CHART_SCOPE === "all");
         el("btnChartScopeTop20").classList.toggle("active", CHART_SCOPE === "top20");
+        saveDraftToStorage();
         if (LAST_EVAL) renderLandscapeChart(LAST_EVAL);
       });
     });
@@ -2183,14 +2098,19 @@
     });
 
     // Default initial load: curriculum-neutral U.S. 4.0 GPA baseline with ZERO holistic signals seeded, opening cleanly in Guided Wizard Step 1
+    SUPPRESS_DRAFT_SAVE = true;
     applyPresetObject(INITIAL_SEED_PROFILE);
     WIZARD_STEP = 1;
     setWorkbenchMode("wizard");
 
-    // Optional URL query deep-links for shareable views (?preset=<key>&mode=results&wit=<unitid>&audit=<unitid>&step=<1..7>&holistic=paragraph)
+    // Restore user's previously entered form values from localStorage unless an explicit ?preset= query parameter overrides it
     try {
       const qs = new URLSearchParams(window.location.search || "");
-      if (qs.get("preset") && PRESETS[qs.get("preset")]) {
+      const hasUrlPreset = Boolean(qs.get("preset") && PRESETS[qs.get("preset")]);
+      if (!hasUrlPreset) {
+        restoreDraftFromStorage();
+      }
+      if (hasUrlPreset) {
         const pk = qs.get("preset");
         ACTIVE_WIZ_SAMPLE = pk;
         applyPresetObject(PRESETS[pk]);
@@ -2214,6 +2134,7 @@
     } catch (_e) {
       // ignore malformed query string
     }
+    SUPPRESS_DRAFT_SAVE = false;
 
     // Stream edge-safe dataset shards asynchronously without blocking UI interactions
     loadDatasetBundles();

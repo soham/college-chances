@@ -184,7 +184,10 @@
       holisticParagraph: "",
       awardsText: "",
       activities: [],
-      decisionsText: ""
+      decisionsText: "",
+      acceptedSchools: [],
+      waitlistedSchools: [],
+      rejectedSchools: []
     };
 
     if (!text.trim()) return out;
@@ -524,7 +527,10 @@
         out.distinctionDesc3 = (out.activities[2] ? out.activities[2].description : awLines[2] || "").slice(0, 280);
       }
       out.holisticParagraph = out.activities
-        .map((a) => `${a.role || a.title}: ${a.description} (${a.years || 2} yrs)`)
+        .map((a) => {
+          const base = `${a.role || a.title}: ${a.description}`;
+          return /\b(?:yrs?|years?)\b/i.test(a.description) ? base : `${base} (${a.years || 2} yrs)`;
+        })
         .join(". ")
         .slice(0, 900);
     } else if (awLines.length > 0) {
@@ -552,6 +558,41 @@
     if (decSec && !out.decisionsText) {
       out.decisionsText = decSec.slice(0, 1200);
     }
+
+    // Structured Accepted / Waitlisted / Rejected college extraction for pre-filling Submit a New Acceptance with Proof
+    let curBucket = "";
+    text.split(/\r?\n/).forEach((rawLn) => {
+      const clean = rawLn.replace(/^[\s#*>\-•\d\.\)]+/, "").replace(/\*\*/g, "").trim();
+      if (!clean) return;
+      if (/^(?:Acceptances?|Accepted|Admitted)\b/i.test(clean)) {
+        curBucket = "accepted";
+        const inline = clean.split(/:\s*/).slice(1).join(": ").trim();
+        if (inline) out.acceptedSchools.push(...inline.split(/[,;]+/).map((s) => s.trim()).filter((s) => s.length >= 2));
+        return;
+      }
+      if (/^(?:Waitlists?|Waitlisted|Deferrals?|Deferred)\b/i.test(clean)) {
+        curBucket = "waitlisted";
+        const inline = clean.split(/:\s*/).slice(1).join(": ").trim();
+        if (inline) out.waitlistedSchools.push(...inline.split(/[,;]+/).map((s) => s.trim()).filter((s) => s.length >= 2));
+        return;
+      }
+      if (/^(?:Rejections?|Rejected|Denials?|Denied)\b/i.test(clean)) {
+        curBucket = "rejected";
+        const inline = clean.split(/:\s*/).slice(1).join(": ").trim();
+        if (inline) out.rejectedSchools.push(...inline.split(/[,;]+/).map((s) => s.trim()).filter((s) => s.length >= 2));
+        return;
+      }
+      if (/^(?:Additional|Reflection|Final|Notes?|Comments?|Demographics|Academics|Extracurriculars|Activities|Awards|Honors)\b/i.test(clean)) {
+        curBucket = "";
+        return;
+      }
+      if (curBucket && clean.length >= 2 && clean.length <= 120 && !/^(?:none|n\/?a)$/i.test(clean)) {
+        const targetArr = curBucket === "accepted"
+          ? out.acceptedSchools
+          : (curBucket === "waitlisted" ? out.waitlistedSchools : out.rejectedSchools);
+        if (targetArr.length < 16) targetArr.push(clean);
+      }
+    });
 
     return out;
   }

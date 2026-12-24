@@ -263,25 +263,19 @@ body {
   transform: scale(0.985);
 }
 
-/* COLLAPSIBLE PASTE DRAWER */
-.paste-drawer {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 14px 0;
-}
-
-.paste-drawer-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
+/* INTEGRATED POST IMPORT BLOCK IN SUBMIT TAB */
+.submit-import-block {
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px dashed var(--border);
 }
 
 .paste-actions {
   margin-top: 8px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 /* BUTTONS & SEGMENTED CONTROLS */
@@ -315,6 +309,7 @@ body {
 .btn-xs {
   padding: 4px 9px;
   font-size: 0.75rem;
+  white-space: nowrap;
 }
 
 .btn-primary {
@@ -1595,19 +1590,13 @@ textarea:focus {
   border-radius: var(--radius-sm);
   font-size: 0.75rem;
   line-height: 1.35;
+  width: max-content;
   max-width: 240px;
   box-shadow: var(--shadow-popover);
   transform-origin: bottom center;
   transform: translate(-50%, -100%) scale(1);
   opacity: 1;
   transition: opacity 125ms var(--ease-out), transform 125ms var(--ease-out);
-}
-
-@starting-style {
-  .chart-tooltip:not(.hidden) {
-    opacity: 0;
-    transform: translate(-50%, -96%) scale(0.96);
-  }
 }
 
 .chart-tooltip[data-instant="true"] {

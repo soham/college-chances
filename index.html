@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>College Chances · Field Rankings &amp; Verifiable Backups</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='2.5' y='2.5' width='19' height='19' rx='5' fill='%23ffffff' stroke='%230f4c5c' stroke-width='2'/%3E%3Cpath d='M7 15.5L10.5 11.5L13.5 13.5L17 8.5' stroke='%230f4c5c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='17' cy='8.5' r='1.75' fill='%230f4c5c'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/styles.css?v=20261224e" />
+  <link rel="stylesheet" href="assets/styles.css?v=20261224f" />
 </head>
 <body>
   <header class="topbar">
@@ -17,13 +17,13 @@
           <circle cx="17" cy="8.5" r="1.75" fill="currentColor" />
         </svg>
         <h1 class="brand-title">College Chances</h1>
-        <div class="meta-inline" id="datasetMetaBox" title="Refreshed nightly via GitHub Actions">
+        <div class="meta-inline" id="datasetMetaBox" title="Verified dataset snapshot">
           <span><strong id="metaFieldCount">331</strong> fields</span>
           <span class="dot-sep" aria-hidden="true">·</span>
           <span><strong id="metaSchoolCount">1,233</strong> colleges</span>
           <span class="dot-sep" aria-hidden="true">·</span>
           <span><strong id="metaPeerCount">3,911</strong> graded outcomes</span>
-          <span class="sr-only" id="metaUpdatedText">Loading latest nightly snapshot...</span>
+          <span class="sr-only" id="metaUpdatedText">Loading dataset snapshot...</span>
         </div>
       </div>
 
@@ -34,14 +34,6 @@
       </nav>
 
       <div class="topbar-actions" id="topbarEvaluatorActions">
-        <button type="button" class="btn btn-secondary btn-sm" id="btnTogglePaste" aria-expanded="false" aria-controls="pasteBoxWrap">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-            <rect x="8" y="2" width="8" height="4" rx="1" />
-          </svg>
-          <span>Import Post</span>
-        </button>
-
         <div class="popover-anchor">
           <button type="button" class="btn btn-ghost btn-sm" id="btnSampleMenu" aria-expanded="false" aria-haspopup="true" aria-controls="sampleMenuPopover">
             <span>Samples</span>
@@ -89,21 +81,6 @@
     </div>
   </header>
 
-  <!-- Collapsible Paste Importer Drawer under Topbar -->
-  <div id="pasteBoxWrap" class="paste-drawer hidden">
-    <div class="container paste-drawer-inner">
-      <div class="paste-drawer-head">
-        <label for="rawRedditInput" class="field-label">Paste a raw <code>r/collegeresults</code> or <code>r/IntlToUSA</code> profile to populate all fields and open results</label>
-        <button type="button" class="btn btn-ghost btn-xs" id="btnClosePaste" aria-label="Close importer">Close</button>
-      </div>
-      <textarea id="rawRedditInput" rows="5" placeholder="**Demographics**&#10;* Residence: Texas&#10;* Hooks: None&#10;**Intended Major(s)**: Computer Science&#10;**Academics**&#10;* GPA (UW/W): 3.96 UW / 4.52 W (11 APs, Calc BC, Physics C)&#10;* SAT: 1550&#10;**Extracurriculars**&#10;1. ..."></textarea>
-      <div class="paste-actions">
-        <button type="button" class="btn btn-primary btn-sm" id="btnRunParse">Parse Profile &amp; View Results</button>
-        <span id="parseStatusMsg" class="micro-note"></span>
-      </div>
-    </div>
-  </div>
-
   <main class="container app-shell">
     <div id="dataLoadBanner" class="data-load-banner" role="status" aria-live="polite">
       <span id="dataLoadStatusText">Loading field catalog and graded peer outcomes...</span>
@@ -132,7 +109,10 @@
                 <h2 class="wizard-main-title">Build Your Applicant Profile</h2>
                 <p class="wizard-main-sub">Seven quick steps calibrate your Top-20 definition, field chances, verified backups, and closest archived peers.</p>
               </div>
-              <button type="button" class="btn btn-ghost btn-sm" id="btnSkipWizard">Skip to Results</button>
+              <div class="inline-controls">
+                <button type="button" class="btn btn-ghost btn-xs" id="btnResetWizardForm" title="Clear saved values and reset form">Reset</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnSkipWizard">Skip to Results</button>
+              </div>
             </div>
 
             <!-- SAMPLE PROFILES DIRECTLY ON WIZARD PAGE -->
@@ -172,7 +152,10 @@
           <!-- RESULTS-MODE COMPACT RAIL HEADER (Visible once results are shown) -->
           <div class="rail-compact-head" id="railCompactHeader">
             <span class="rail-compact-title">Applicant Profile</span>
-            <button type="button" class="btn btn-ghost btn-xs" id="btnOpenWizard">Guided Wizard</button>
+            <div class="inline-controls">
+              <button type="button" class="btn btn-ghost btn-xs" id="btnResetSavedProfile" title="Clear saved values and reset form">Reset</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btnOpenWizard">Guided Wizard</button>
+            </div>
           </div>
 
           <!-- STEP 1 (TOP): RESIDENCY, ROUND, FINANCIAL AID & INSTITUTIONAL HOOKS -->
@@ -1176,9 +1159,19 @@
       <div class="submit-grid">
         <div class="surface-panel panel-padded">
           <h2 class="panel-title">Submit a New Acceptance with Proof</h2>
-          <p class="panel-subtitle" style="margin-bottom:16px;">
-            Uploaded decision letters and score reports undergo automated forensic checks (SHA-256 deduplication, metadata scan, and Error Level Analysis) to earn up to 0.90 Tier 2A calibration weight.
+          <p class="panel-subtitle" style="margin-bottom:14px;">
+            Paste a raw forum post to pre-fill your submission or evaluate chances, or enter your acceptance details directly below alongside a redacted portal screenshot or PDF.
           </p>
+
+          <div class="submit-import-block">
+            <label for="rawRedditInput" class="field-label">Import Raw <code>r/collegeresults</code> or <code>r/IntlToUSA</code> Post (Optional)</label>
+            <textarea id="rawRedditInput" rows="4" placeholder="**Demographics**&#10;* Residence: Texas&#10;* Hooks: None&#10;**Intended Major(s)**: Computer Science&#10;**Academics**&#10;* GPA (UW/W): 3.96 UW / 4.52 W (11 APs, Calc BC, Physics C)&#10;* SAT: 1550&#10;**Extracurriculars**&#10;1. ...&#10;**Acceptances**: University of Michigan (EA)"></textarea>
+            <div class="paste-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnParseIntoSubmit">Auto-Fill Acceptance Form Below</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnRunParse">Evaluate Profile in Dashboard</button>
+              <span id="parseStatusMsg" class="micro-note"></span>
+            </div>
+          </div>
 
           <div class="grid-2">
             <div>
@@ -1317,13 +1310,6 @@
         </p>
         <div id="judgmentsListWrap" class="judgments-list"></div>
       </div>
-
-      <div class="surface-panel panel-padded" style="margin-top:20px;">
-        <h2 class="panel-title">Unattended Nightly Refresh &amp; Proof Grading Architecture</h2>
-        <p class="body-prose">
-          A scheduled GitHub Actions pipeline executes nightly at 02:15 UTC to fetch fresh admissions outcome posts from Arctic Shift (<code>r/collegeresults</code> and <code>r/IntlToUSA</code>), College Confidential, DC Urban Moms Forum 47, OpenAlex bibliometrics, and federal College Scorecard releases. Community issue submissions trigger an automated server-side forensic workflow running optical character recognition, PDF producer verification, and Error Level Analysis before merging verified anonymized records.
-        </p>
-      </div>
     </section>
   </main>
 
@@ -1346,11 +1332,11 @@
     <div class="drawer-body" id="drawerBodyContent"></div>
   </aside>
 
-  <script src="assets/engine_core.js?v=20261224e"></script>
-  <script src="assets/engine.js?v=20261224e"></script>
-  <script src="assets/parser.js?v=20261224e"></script>
-  <script src="assets/proof_grader.js?v=20261224e"></script>
-  <script src="assets/app_data.js?v=20261224e"></script>
-  <script src="assets/app.js?v=20261224e"></script>
+  <script src="assets/engine_core.js?v=20261224f"></script>
+  <script src="assets/engine.js?v=20261224f"></script>
+  <script src="assets/parser.js?v=20261224f"></script>
+  <script src="assets/proof_grader.js?v=20261224f"></script>
+  <script src="assets/app_data.js?v=20261224f"></script>
+  <script src="assets/app.js?v=20261224f"></script>
 </body>
 </html>
