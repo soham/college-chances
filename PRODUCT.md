@@ -25,11 +25,13 @@ Used during active school-list construction alongside Common Application drafts,
 ## Capabilities and Constraints
 
 - Static client-side HTML, CSS, and JavaScript hosted on GitHub Pages with nightly unattended GitHub Actions data refresh and automated proof-submission forensic grading.
-- Covers 331 undergraduate views (Undecided / Exploratory campus view, 8 split-adjusted canonical discipline groups, 322 individual 4-digit Classification of Instructional Programs codes, plus an interactive multi-field combiner for students deciding among N fields).
+- Covers 331 undergraduate views (Undecided / Exploratory campus view, 8 split-adjusted canonical discipline groups, 322 individual 4-digit Classification of Instructional Programs codes, plus an interactive multi-field combiner with explicit pool-selection and strictest-major backup transparency for students deciding among N fields).
 - Supports 14 secondary grading systems natively plus a universal normal-or-inverted custom scale converter.
 - Enforces 19 subject-prerequisite, portfolio, audition, and exploratory-breadth gates plus institutional STEM and University of California minimum subject rules.
+- Evaluates up to 3 standout distinctive qualifications separately from a unified 6-unit Holistic Portfolio (offering both free-text paragraph auto-sensing and structured checkbox-plus-dropdown depth controls, unseeded by default, with strict monotonic calibration).
+- Models University of Chicago Summer Student Early Notification (`ED0 / SSEN`) alongside binding Early Decision, non-binding Early Action, and Regular Decision rounds, surfacing official Common App `"Early Action"` + portal `SSEN` form rules and October release mechanics.
 - Exposes user-editable Top-20 ranking pillar weights (Research & Faculty Reputation, Student Caliber & Selectivity, Academic Resources, and 5-Year Field Pay) inside the wizard and live on the Field Landscape chart.
-- Includes a per-university "What It Takes" counterfactual simulator auditing every wizard input to show which single or combined move unlocks admission.
+- Includes inline sample profiles on the Guided Wizard page as well as the top bar, plus a per-university "What It Takes" counterfactual simulator auditing every wizard input.
 - Preserves pre-deletion Arctic Shift Reddit archive snapshots alongside forensic credibility breakdowns so deleted student posts remain auditable.
 
 ## Evidence on Hand
@@ -40,7 +42,7 @@ Used during active school-list construction alongside Common Application drafts,
 
 ## Product Principles
 
-1. **Guided intake, minimal rail.** Walk new visitors through seven focused questions (`Residency, Round & Aid`, `Undergraduate Field / Undecided / N Fields`, `Academics & Testing`, `Subject Prerequisites`, `Standout Distinction`, unseeded `Holistic Signals & Hooks`, and `Define Top-20 Weights`), then collapse inputs into a calm seven-row summary rail beside the visual field landscape.
+1. **Guided intake, minimal rail.** Walk new visitors through seven focused questions (`Residency, Round, Aid & Hooks`, `Undergraduate Field / Undecided / N Fields`, `Academics & Testing`, `Subject Prerequisites`, `Standout Distinctions (Up to 3)`, unseeded `Holistic Portfolio`, and `Define Top-20 Weights`) with one-click sample profiles available directly on the wizard card, then collapse inputs into a calm seven-row summary rail beside the visual field landscape.
 2. **Major-level honesty.** Never allow high campus-wide acceptance rates to disguise restricted direct-admit caps or missing subject prerequisites.
 3. **Visible uncertainty.** Pair every point estimate with its 80% interval, primary data anchor, and nearest graded peer evidence.
 4. **Curriculum neutrality.** Treat every global secondary school transcript in its own native scale without defaulting to any single diploma.

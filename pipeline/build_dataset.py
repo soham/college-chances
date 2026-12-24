@@ -984,6 +984,42 @@ def load_local_cc_workbook() -> list[dict[str, Any]]:
         return []
     records: list[dict[str, Any]] = []
     wb = openpyxl.load_workbook(wb_path, read_only=True)
+    if "SSEN_ED0_Cases" in wb.sheetnames:
+        ws = wb["SSEN_ED0_Cases"]
+        for idx, row in enumerate(ws.iter_rows(values_only=True)):
+            if idx == 0 or not row or not row[3]:
+                continue
+            cohort, _pdate, poster, outcome_raw, turnaround, stats_txt, details, purl = (list(row) + [None] * 10)[:8]
+            out_low = str(outcome_raw).lower()
+            if "pending" in out_low:
+                continue
+            outcome = "accepted" if "accept" in out_low else ("deferred" if "defer" in out_low else ("waitlisted" if "wait" in out_low else "rejected"))
+            st_str = str(stats_txt or "")
+            sat_m = re.search(r"\b(1[2-5]\d0|1600)\b", st_str)
+            gpa_m = re.search(r"\b([34]\.\d{1,2})\s*UW\b", st_str, re.I)
+            is_to = "test-optional" in st_str.lower() or "test-optional" in str(details or "").lower()
+            is_ath = "recruited athlete" in str(details or "").lower()
+            records.append({
+                "id": f"cc_ssen_uchicago_{idx}",
+                "source": "collegeconfidential",
+                "author": str(poster or "CC_SSEN_Family").split("(")[0].strip(),
+                "url": str(purl or "https://talk.collegeconfidential.com/c/colleges-and-universities/university-of-chicago/162"),
+                "major": "Undecided",
+                "stats": {
+                    "sat": int(sat_m.group(1)) if sat_m else None,
+                    "act": None,
+                    "gpa_uw": float(gpa_m.group(1)) if gpa_m else (3.96 if "95+" in st_str or "high" in st_str.lower() else None),
+                    "ib_score": None,
+                    "test_optional": is_to,
+                    "round": "ED0/SSEN",
+                    "hooks": ["athlete"] if is_ath else [],
+                    "is_international": False,
+                    "needs_aid": False,
+                },
+                "traits": {},
+                "decisions": [{"school": "University of Chicago", "outcome": outcome}],
+                "excerpt": f"[{cohort} UChicago ED0/SSEN, {turnaround or 'Oct release'}] {outcome_raw}: {details or ''}".strip()[:360],
+            })
     if "RD_Google_Surveys_58" in wb.sheetnames:
         ws = wb["RD_Google_Surveys_58"]
         for idx, row in enumerate(ws.iter_rows(values_only=True)):
@@ -1286,8 +1322,8 @@ def build_crowdsourced_dataset() -> tuple[dict[str, Any], dict[str, int]]:
         trait_log_odds[tk] = {
             "offer_rate": round(p_off, 4),
             "denial_only_rate": round(p_den, 4),
-            "delta_if_present": round(max(-0.35, min(0.55, lr_present)), 4),
-            "delta_if_absent": round(max(-0.35, min(0.20, lr_absent)), 4),
+            "delta_if_present": round(max(0.02, min(0.55, lr_present)), 4),
+            "delta_if_absent": round(max(-0.35, min(-0.01, lr_absent)), 4),
         }
 
     # Export a stratified, high-utility subset (~1,350 profiles) for fast browser peer matching while preserving 100% of aggregate calibration stats!

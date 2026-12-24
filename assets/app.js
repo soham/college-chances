@@ -13,7 +13,9 @@
   let CROWDSOURCED = null;
   let META = null;
   let VERIFIED_SUBS = [];
-  let ACTIVITIES = [];
+  let HOLISTIC_MODE = "structured"; // "structured" | "paragraph"
+  let VISIBLE_DISTINCTIONS = 1; // 1..3
+  let ACTIVE_WIZ_SAMPLE = null;
   let FIELD_MODE = "single"; // "single" | "undecided" | "multi"
   let CANDIDATE_FIELDS = ["GRP_CS", "GRP_ECON"];
   let RANKING_WEIGHTS = { research: 48, selectivity: 30, resources: 10, earnings: 12 };
@@ -176,8 +178,29 @@
     }
   };
 
+  const UNIT_DOM_MAP = [
+    ["research", "unitResearchCheck", "unitResearchLevel"],
+    ["leadership", "unitLeadershipCheck", "unitLeadershipLevel"],
+    ["project", "unitProjectCheck", "unitProjectLevel"],
+    ["work_service", "unitWorkCheck", "unitWorkLevel"],
+    ["team", "unitTeamCheck", "unitTeamLevel"],
+    ["coherence", "unitCoherenceCheck", "unitCoherenceLevel"]
+  ];
+
+  const SAMPLE_LABELS = {
+    us_public_cs: "U.S. 4.0 + AP (Computer Science)",
+    uchicago_ssen_policy: "UChicago ED0 / SSEN (Policy & Econ)",
+    undecided_explore: "Exploring 3 Majors (Econ, Policy, CS)",
+    us_to_polisci: "U.S. Test-Optional (First-Gen PoliSci)",
+    uk_alevel_econ: "British GCE A-Levels (Economics)",
+    india_cbse_eng: "Indian CBSE Board (Engineering)",
+    euro_abitur_policy: "German Abitur 1.1 (Public Policy)",
+    ib_biomed: "IB Diploma 43/45 (Biological Sciences)"
+  };
+
   const PRESETS = {
     us_public_cs: {
+      fieldMode: "single",
       fieldCode: "GRP_CS",
       citizenship: "us_domestic",
       homeState: "NJ",
@@ -208,21 +231,73 @@
       hookQuestbridge: false,
       hookFaculty: false,
       awardTier: "auto",
-      distinctionTitle: "University Computer Vision Dataset Research & Paid Math Instructor",
-      distinctionDesc: "Co-authored university computer vision dataset poster, led weekly algorithms workshops for 45 students across 3 years (national computing division), and tutored math 8 hrs/wk.",
-      traitOwnership: true,
-      traitMultiYear: true,
-      traitResponsibility: true,
-      traitCoherence: true,
-      traitResearch: true,
-      traitAdoption: false,
-      activities: [
-        { role: "USACO Gold & CS Club President", title: "High School Algorithms & Competitive Programming", description: "Organized weekly problem-solving workshops for 45 students across 3 years.", years: 3, category: "club_leadership", relatedToMajor: true },
-        { role: "Undergraduate Lab Intern", title: "Computer Vision Dataset Curation at State University", description: "Wrote Python data-cleaning pipeline and co-authored workshop poster.", years: 2, category: "research", relatedToMajor: true },
-        { role: "Math & Coding Tutor", title: "Paid After-School Math Instructor", description: "Tutored middle school algebra and geometry 8 hours per week.", years: 2, category: "work_family", relatedToMajor: false }
-      ]
+      distinctionTitle: "University Computer Vision Dataset Research & Workshop Co-Author",
+      distinctionDesc: "Built Python dataset curation pipeline at state university vision lab over 2 years; co-authored peer-reviewed workshop poster.",
+      awardTier2: "auto",
+      distinctionTitle2: "USACO Gold Division & High School Algorithms Workshop Founder",
+      distinctionDesc2: "Qualified for national computing Gold division and led weekly algorithms workshops for 45 students across 3 years.",
+      holisticMode: "structured",
+      holisticParagraph: "Co-authored a computer vision dataset workshop poster at a state university lab over 2 years, served 3 years as Computing Club president running weekly algorithms sessions for 45 students, and worked 8 hrs/wk as a paid middle-school math instructor.",
+      holisticUnits: {
+        research: { enabled: true, level: "published_mentored" },
+        leadership: { enabled: true, level: "founder_scaled" },
+        project: { enabled: true, level: "multi_year_users" },
+        work_service: { enabled: true, level: "heavy_work_family" },
+        team: { enabled: false, level: "multi_year_member" },
+        coherence: { enabled: true, level: "deep_thread" }
+      }
+    },
+    uchicago_ssen_policy: {
+      fieldMode: "multi",
+      fieldCode: "GRP_POLICY",
+      candidateFieldCodes: ["GRP_POLICY", "GRP_ECON"],
+      citizenship: "us_domestic",
+      homeState: "IL",
+      gender: "unspecified",
+      schoolType: "public",
+      round: "ED0_SSEN",
+      needsAid: false,
+      curriculum: "us_4_0",
+      gpaUw: 3.96,
+      gpaW: 4.48,
+      apIbCount: 11,
+      classRankBand: "top_5",
+      mathLevel: "advanced_calc",
+      hasPhysics: true,
+      hasChemistry: true,
+      hasBiology: true,
+      hasCsCourse: false,
+      hasHumanitiesCore: true,
+      foreignLanguageYears: 4,
+      artSupplement: "none",
+      sat: 1560,
+      act: "",
+      testOptional: false,
+      hookFirstGen: false,
+      hookLegacy: false,
+      legacySchool: "",
+      hookAthlete: false,
+      hookQuestbridge: false,
+      hookFaculty: false,
+      awardTier: "auto",
+      distinctionTitle: "Municipal Bus Rapid Transit Wayfinding Audit Adopted by City Agency",
+      distinctionDesc: "Conducted commuter station audit and GTFS headway brief over 2 years; recommendations piloted by municipal transit authority across 12 stations.",
+      awardTier2: "auto",
+      distinctionTitle2: "National Public Forum Debate Elimination Finalist & Youth Coach",
+      distinctionDesc2: "Reached national elimination rounds and coached 35 middle- and high-school debaters weekly for 3 years.",
+      holisticMode: "paragraph",
+      holisticParagraph: "Completed UChicago Pre-College Summer Session in Public Policy, co-authored a municipal bus wayfinding research brief piloted by our city transit agency, founded a civic policy essay newsletter read by 1,600 subscribers over 2 years, and coached 35 novice debaters weekly for 3 years.",
+      holisticUnits: {
+        research: { enabled: true, level: "external_adoption" },
+        leadership: { enabled: true, level: "founder_scaled" },
+        project: { enabled: true, level: "multi_year_users" },
+        work_service: { enabled: true, level: "multi_year_mentor" },
+        team: { enabled: true, level: "captain_principal" },
+        coherence: { enabled: true, level: "deep_thread" }
+      }
     },
     us_to_polisci: {
+      fieldMode: "single",
       fieldCode: "GRP_POLISCI",
       citizenship: "us_domestic",
       homeState: "VA",
@@ -253,20 +328,24 @@
       hookQuestbridge: false,
       hookFaculty: false,
       awardTier: "auto",
-      distinctionTitle: "County School Board Student Delegate & Evening Household Caregiver",
-      distinctionDesc: "Elected to represent 14,000 students on county district policy reviews over 2 years while working 15 hrs/wk grocery shifts and caring for younger siblings.",
-      traitOwnership: true,
-      traitMultiYear: true,
-      traitResponsibility: true,
-      traitCoherence: true,
-      traitResearch: false,
-      traitAdoption: false,
-      activities: [
-        { role: "Student Board Representative", title: "County School Board Student Advisory Delegate", description: "Represented 14,000 students on district policy reviews over 2 years.", years: 2, category: "club_leadership", relatedToMajor: true },
-        { role: "Family Caregiver & Cashier", title: "Evening Grocery Shift + Younger Sibling Care", description: "Worked 15 hrs/wk and managed household evening routine.", years: 3, category: "work_family", relatedToMajor: false }
-      ]
+      distinctionTitle: "Elected County School Board Student Advisory Delegate",
+      distinctionDesc: "Elected to represent 14,000 high school students on county district policy reviews across 2 academic years.",
+      awardTier2: "auto",
+      distinctionTitle2: "15 hr/wk Grocery Cashier & Evening Sibling Caregiver",
+      distinctionDesc2: "Worked 15 hours per week across 3 years while managing weekday evening household care for younger siblings.",
+      holisticMode: "structured",
+      holisticParagraph: "Represented 14,000 students for 2 years on the county school board advisory committee while working 15 hrs/wk evening grocery shifts and caring for younger siblings.",
+      holisticUnits: {
+        research: { enabled: false, level: "published_mentored" },
+        leadership: { enabled: true, level: "multi_year_officer" },
+        project: { enabled: false, level: "multi_year_users" },
+        work_service: { enabled: true, level: "heavy_work_family" },
+        team: { enabled: false, level: "multi_year_member" },
+        coherence: { enabled: true, level: "connected" }
+      }
     },
     uk_alevel_econ: {
+      fieldMode: "single",
       fieldCode: "GRP_ECON",
       citizenship: "international",
       homeState: "",
@@ -297,20 +376,24 @@
       hookQuestbridge: false,
       hookFaculty: false,
       awardTier: "auto",
-      distinctionTitle: "Royal Economic Society Shortlisted Rail Elasticity Paper & 12-School Symposium",
-      distinctionDesc: "Founded inter-school macroeconomics policy competition across 12 sixth-form colleges over 3 years and shortlisted nationally for econometric study of UK regional rail fares.",
-      traitOwnership: true,
-      traitMultiYear: true,
-      traitResponsibility: true,
-      traitCoherence: true,
-      traitResearch: true,
-      traitAdoption: false,
-      activities: [
-        { role: "Economics Society Chair", title: "Regional Sixth-Form Macroeconomics Symposium", description: "Founded inter-school policy essay competition across 12 UK schools.", years: 3, category: "club_leadership", relatedToMajor: true },
-        { role: "Independent Econometrics Author", title: "UK Regional Rail Fare Elasticity Empirical Paper", description: "Analyzed Office of Rail and Road ticket series in R; shortlisted in Royal Economic Society essay prize.", years: 2, category: "research", relatedToMajor: true }
-      ]
+      distinctionTitle: "Royal Economic Society Shortlisted UK Rail Elasticity Paper",
+      distinctionDesc: "Analyzed Office of Rail and Road fare series in R over 2 years; shortlisted nationally in Royal Economic Society essay competition.",
+      awardTier2: "auto",
+      distinctionTitle2: "Founder of 12-School Sixth-Form Macroeconomics Symposium",
+      distinctionDesc2: "Founded annual inter-school macroeconomics policy competition reaching 280 sixth-form students across 3 years.",
+      holisticMode: "structured",
+      holisticParagraph: "Shortlisted nationally for an empirical R paper on UK regional rail fare elasticity and founded a 12-school sixth-form macroeconomics symposium over 3 years.",
+      holisticUnits: {
+        research: { enabled: true, level: "published_mentored" },
+        leadership: { enabled: true, level: "founder_scaled" },
+        project: { enabled: false, level: "multi_year_users" },
+        work_service: { enabled: true, level: "weekly_service" },
+        team: { enabled: false, level: "multi_year_member" },
+        coherence: { enabled: true, level: "deep_thread" }
+      }
     },
     india_cbse_eng: {
+      fieldMode: "single",
       fieldCode: "GRP_ENG_ALL",
       citizenship: "international",
       homeState: "",
@@ -342,20 +425,24 @@
       hookQuestbridge: false,
       hookFaculty: false,
       awardTier: "auto",
-      distinctionTitle: "National Autonomous Robotics Winner & Neighborhood Air-Quality Sensor Network",
-      distinctionDesc: "Won national autonomous robotics competition over 3 seasons and deployed 14 solar particulate sensors piloted by municipal resident welfare association.",
-      traitOwnership: true,
-      traitMultiYear: true,
-      traitResponsibility: true,
-      traitCoherence: true,
-      traitResearch: true,
-      traitAdoption: true,
-      activities: [
-        { role: "Robotics Subsystem Lead", title: "National Autonomous Robotics Competition Winner", description: "Designed embedded motor-control PCB and sensor fusion loop over 3 seasons.", years: 3, category: "competition_arts_sports", relatedToMajor: true },
-        { role: "Low-Cost Air Quality Sensor Lead", title: "Neighborhood PM2.5 Calibration Network", description: "Deployed 14 solar particulate nodes piloted with local resident welfare association.", years: 2, category: "research", relatedToMajor: true }
-      ]
+      distinctionTitle: "National Autonomous Robotics Competition Winner",
+      distinctionDesc: "Led embedded motor-control PCB and sensor-fusion subsystem across 3 seasons to win national autonomous robotics finals.",
+      awardTier2: "auto",
+      distinctionTitle2: "14-Node Solar Air-Quality Network Adopted by Resident Association",
+      distinctionDesc2: "Engineered and calibrated 14 low-cost particulate sensors piloted across 1,200 neighborhood households.",
+      holisticMode: "structured",
+      holisticParagraph: "Designed embedded PCBs as 3-year robotics subsystem captain, deployed a 14-node solar PM2.5 sensor research network adopted by a municipal resident association, and mentored junior robotics teams weekly.",
+      holisticUnits: {
+        research: { enabled: true, level: "external_adoption" },
+        leadership: { enabled: true, level: "multi_year_officer" },
+        project: { enabled: true, level: "external_adoption" },
+        work_service: { enabled: true, level: "multi_year_mentor" },
+        team: { enabled: true, level: "captain_principal" },
+        coherence: { enabled: true, level: "deep_thread" }
+      }
     },
     euro_abitur_policy: {
+      fieldMode: "single",
       fieldCode: "GRP_POLICY",
       citizenship: "us_abroad",
       homeState: "",
@@ -385,20 +472,24 @@
       hookQuestbridge: false,
       hookFaculty: false,
       awardTier: "auto",
-      distinctionTitle: "Municipal Transit Headway Audit Brief & Youth Debate Coach",
-      distinctionDesc: "Built open GTFS transit headway audit piloted with regional transport authority and coached 35 younger students weekly across 3 school years.",
-      traitOwnership: true,
-      traitMultiYear: true,
-      traitResponsibility: true,
-      traitCoherence: true,
-      traitResearch: true,
-      traitAdoption: true,
-      activities: [
-        { role: "Municipal Mobility Researcher", title: "Regional Transit Headway Audit & Policy Brief", description: "Built open GTFS Python audit and submitted 2-page brief to regional transport authority.", years: 2, category: "research", relatedToMajor: true },
-        { role: "National Debate Coach", title: "Weekly Youth Debate Coaching & Tournament Director", description: "Mentored 35 younger students weekly across 3 school years.", years: 3, category: "service_coaching", relatedToMajor: true }
-      ]
+      distinctionTitle: "Regional Transit Headway Audit Adopted by Transport Authority",
+      distinctionDesc: "Built open GTFS transit headway audit piloted with regional transport authority over 2 years.",
+      awardTier2: "auto",
+      distinctionTitle2: "3-Year Youth Debate Coach & Regional Tournament Director",
+      distinctionDesc2: "Mentored 35 younger bilingual debaters weekly across 3 school years.",
+      holisticMode: "structured",
+      holisticParagraph: "Published an open GTFS transit audit piloted by our regional transport authority and coached 35 younger students weekly in debate for 3 years.",
+      holisticUnits: {
+        research: { enabled: true, level: "external_adoption" },
+        leadership: { enabled: true, level: "multi_year_officer" },
+        project: { enabled: true, level: "multi_year_users" },
+        work_service: { enabled: true, level: "multi_year_mentor" },
+        team: { enabled: true, level: "captain_principal" },
+        coherence: { enabled: true, level: "deep_thread" }
+      }
     },
     ib_biomed: {
+      fieldMode: "single",
       fieldCode: "GRP_BIO",
       citizenship: "us_domestic",
       homeState: "CA",
@@ -429,18 +520,21 @@
       hookQuestbridge: false,
       hookFaculty: false,
       awardTier: "auto",
-      distinctionTitle: "Antimicrobial Peptide Wet-Lab Protocol & 240-Hour Hospital Triage Shift",
-      distinctionDesc: "Published open wet-lab inhibition protocol over 2 years and completed 240 hours of weekly hospital emergency patient transport across 3 years.",
-      traitOwnership: true,
-      traitMultiYear: true,
-      traitResponsibility: true,
-      traitCoherence: true,
-      traitResearch: true,
-      traitAdoption: false,
-      activities: [
-        { role: "Wet-Lab Student Researcher", title: "Antimicrobial Peptide Assay Extended Project", description: "Ran inhibition-zone replicates and published open protocol repository.", years: 2, category: "research", relatedToMajor: true },
-        { role: "Hospital Emergency Volunteer", title: "Weekly Patient Transport & Triage Desk Shift", description: "Completed 240 hours over 2.5 years.", years: 3, category: "service_coaching", relatedToMajor: true }
-      ]
+      distinctionTitle: "Antimicrobial Peptide Wet-Lab Assay & Open Protocol",
+      distinctionDesc: "Ran 2-year inhibition-zone replicates and published open wet-lab assay repository.",
+      awardTier2: "auto",
+      distinctionTitle2: "240-Hour Hospital Emergency Triage & Transport Volunteer",
+      distinctionDesc2: "Completed weekly hospital emergency patient transport shifts across 3 years.",
+      holisticMode: "structured",
+      holisticParagraph: "Conducted a 2-year wet-lab antimicrobial peptide study, led school biology olympiad study group for 2 years, and completed 240 hours of weekly hospital emergency shifts.",
+      holisticUnits: {
+        research: { enabled: true, level: "published_mentored" },
+        leadership: { enabled: true, level: "multi_year_officer" },
+        project: { enabled: false, level: "multi_year_users" },
+        work_service: { enabled: true, level: "multi_year_mentor" },
+        team: { enabled: false, level: "multi_year_member" },
+        coherence: { enabled: true, level: "connected" }
+      }
     },
     undecided_explore: {
       fieldMode: "multi",
@@ -475,19 +569,25 @@
       hookQuestbridge: false,
       hookFaculty: false,
       awardTier: "auto",
-      distinctionTitle: "City Youth Budget Advisory Analyst & Editor-in-Chief",
-      distinctionDesc: "Led 22-student high school newspaper for 2 years and built municipal youth transit survey covering 1,400 students.",
-      traitOwnership: true,
-      traitMultiYear: true,
-      traitResponsibility: false,
-      traitCoherence: true,
-      traitResearch: false,
-      traitAdoption: false,
-      activities: []
+      distinctionTitle: "City Youth Budget Survey Lead (1,400 Student Respondents)",
+      distinctionDesc: "Designed and analyzed municipal youth transit and budget survey covering 1,400 students presented to city youth commission.",
+      awardTier2: "auto",
+      distinctionTitle2: "2-Year High School Newspaper Editor-in-Chief",
+      distinctionDesc2: "Led 22-student editorial staff and investigative local reporting section for 2 years.",
+      holisticMode: "structured",
+      holisticParagraph: "Led a 22-student high school newspaper for 2 years and built an open data dashboard for a 1,400-student municipal youth budget survey.",
+      holisticUnits: {
+        research: { enabled: false, level: "working_paper" },
+        leadership: { enabled: true, level: "founder_scaled" },
+        project: { enabled: true, level: "multi_year_users" },
+        work_service: { enabled: false, level: "weekly_service" },
+        team: { enabled: false, level: "multi_year_member" },
+        coherence: { enabled: true, level: "connected" }
+      }
     }
   };
 
-  // Clean unseeded initial profile: zero holistic signals, zero distinction text, and zero activities pre-filled.
+  // Clean unseeded initial profile: zero holistic units, zero paragraph text, zero distinctions, and zero hooks pre-filled.
   const INITIAL_SEED_PROFILE = {
     fieldMode: "single",
     fieldCode: "GRP_CS",
@@ -523,13 +623,22 @@
     awardTier: "auto",
     distinctionTitle: "",
     distinctionDesc: "",
-    traitOwnership: false,
-    traitMultiYear: false,
-    traitResponsibility: false,
-    traitCoherence: false,
-    traitResearch: false,
-    traitAdoption: false,
-    activities: []
+    awardTier2: "auto",
+    distinctionTitle2: "",
+    distinctionDesc2: "",
+    awardTier3: "auto",
+    distinctionTitle3: "",
+    distinctionDesc3: "",
+    holisticMode: "structured",
+    holisticParagraph: "",
+    holisticUnits: {
+      research: { enabled: false, level: "published_mentored" },
+      leadership: { enabled: false, level: "multi_year_officer" },
+      project: { enabled: false, level: "multi_year_users" },
+      work_service: { enabled: false, level: "multi_year_mentor" },
+      team: { enabled: false, level: "multi_year_member" },
+      coherence: { enabled: false, level: "connected" }
+    }
   };
 
   function el(id) {
@@ -758,69 +867,70 @@
     noteEl.textContent = `${f.total_us_colleges_offering} U.S. colleges · ${Number(f.total_2yr_bachelors).toLocaleString()} 2-yr grads${earnTxt}`;
   }
 
-  function renderActivitiesEditor() {
-    const wrap = el("activitiesList");
-    el("actCountBadge").textContent = String(ACTIVITIES.length);
-    if (!ACTIVITIES.length) {
-      wrap.innerHTML = `<div class="micro-note" style="margin-bottom:6px;">No custom rows added. Toggle holistic signals above or add up to 10 slots.</div>`;
-      return;
+  function syncDistinctionSlotsVisibility() {
+    if (el("distSlot2")) el("distSlot2").classList.toggle("hidden", VISIBLE_DISTINCTIONS < 2);
+    if (el("distSlot3")) el("distSlot3").classList.toggle("hidden", VISIBLE_DISTINCTIONS < 3);
+    const addBtn = el("btnAddDistinction");
+    if (addBtn) {
+      addBtn.classList.toggle("hidden", VISIBLE_DISTINCTIONS >= 3);
+      addBtn.textContent = `+ Add Another Distinction (${VISIBLE_DISTINCTIONS} of 3 shown)`;
     }
-    wrap.innerHTML = ACTIVITIES.map((a, idx) => `
-      <div class="activity-slot" data-idx="${idx}">
-        <div class="grid-2" style="margin-bottom:6px;">
-          <input type="text" class="act-role" data-idx="${idx}" value="${escapeHtml(a.role || "")}" placeholder="Role / Activity title" />
-          <select class="act-cat" data-idx="${idx}">
-            <option value="club_leadership" ${a.category === "club_leadership" ? "selected" : ""}>Leadership / Club</option>
-            <option value="research" ${a.category === "research" ? "selected" : ""}>Research / Lab</option>
-            <option value="service_coaching" ${a.category === "service_coaching" ? "selected" : ""}>Coaching / Service</option>
-            <option value="work_family" ${a.category === "work_family" ? "selected" : ""}>Paid Work / Family</option>
-            <option value="competition_arts_sports" ${a.category === "competition_arts_sports" ? "selected" : ""}>Athletics / Robotics / Arts</option>
-          </select>
-        </div>
-        <input type="text" class="act-desc" data-idx="${idx}" value="${escapeHtml(a.description || "")}" placeholder="Concrete output or responsibility..." />
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;">
-          <label class="checkbox-row" style="margin:0;">
-            <input type="checkbox" class="act-rel" data-idx="${idx}" ${a.relatedToMajor ? "checked" : ""} />
-            <span>Major-related</span>
-          </label>
-          <button type="button" class="btn btn-ghost btn-xs act-remove" data-idx="${idx}">Remove</button>
-        </div>
-      </div>
-    `).join("");
+  }
 
-    wrap.querySelectorAll(".act-role").forEach((inp) => {
-      inp.addEventListener("input", (e) => {
-        const i = Number(e.target.dataset.idx);
-        ACTIVITIES[i].role = e.target.value;
-        ACTIVITIES[i].title = e.target.value;
-        recalculate();
-      });
+  function setHolisticMode(mode, skipRecalc) {
+    HOLISTIC_MODE = mode === "paragraph" ? "paragraph" : "structured";
+    if (el("btnHolisticModeStructured")) el("btnHolisticModeStructured").classList.toggle("active", HOLISTIC_MODE === "structured");
+    if (el("btnHolisticModeParagraph")) el("btnHolisticModeParagraph").classList.toggle("active", HOLISTIC_MODE === "paragraph");
+    if (el("holisticPanelStructured")) el("holisticPanelStructured").classList.toggle("hidden", HOLISTIC_MODE !== "structured");
+    if (el("holisticPanelParagraph")) el("holisticPanelParagraph").classList.toggle("hidden", HOLISTIC_MODE !== "paragraph");
+    syncHolisticUnitSelectStates();
+    if (!skipRecalc) recalculate();
+  }
+
+  function syncHolisticUnitSelectStates() {
+    UNIT_DOM_MAP.forEach(([_uk, chkId, selId]) => {
+      const chk = el(chkId);
+      const sel = el(selId);
+      if (chk && sel) {
+        sel.disabled = !chk.checked;
+      }
     });
-    wrap.querySelectorAll(".act-cat").forEach((inp) => {
-      inp.addEventListener("change", (e) => {
-        ACTIVITIES[Number(e.target.dataset.idx)].category = e.target.value;
-        recalculate();
-      });
+  }
+
+  function readHolisticUnitsFromDom() {
+    const out = {};
+    UNIT_DOM_MAP.forEach(([uk, chkId, selId]) => {
+      const chk = el(chkId);
+      const sel = el(selId);
+      out[uk] = {
+        enabled: Boolean(chk && chk.checked),
+        level: sel ? sel.value : ""
+      };
     });
-    wrap.querySelectorAll(".act-desc").forEach((inp) => {
-      inp.addEventListener("input", (e) => {
-        ACTIVITIES[Number(e.target.dataset.idx)].description = e.target.value;
-        recalculate();
-      });
+    return out;
+  }
+
+  function writeHolisticUnitsToDom(unitsObj) {
+    const u = unitsObj || {};
+    UNIT_DOM_MAP.forEach(([uk, chkId, selId]) => {
+      const chk = el(chkId);
+      const sel = el(selId);
+      const spec = (window.CollegeChancesEngine.HOLISTIC_PORTFOLIO_UNITS || {})[uk];
+      const item = u[uk] || {};
+      if (chk) chk.checked = Boolean(item.enabled);
+      if (sel) {
+        const nextLvl = (spec && spec.levels[item.level]) ? item.level : (spec ? spec.defaultLevel : sel.value);
+        sel.value = nextLvl;
+      }
     });
-    wrap.querySelectorAll(".act-rel").forEach((inp) => {
-      inp.addEventListener("change", (e) => {
-        ACTIVITIES[Number(e.target.dataset.idx)].relatedToMajor = e.target.checked;
-        recalculate();
-      });
-    });
-    wrap.querySelectorAll(".act-remove").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        ACTIVITIES.splice(Number(e.target.dataset.idx), 1);
-        renderActivitiesEditor();
-        recalculate();
-      });
-    });
+    syncHolisticUnitSelectStates();
+  }
+
+  function syncRoundSsenVisibility() {
+    const isSsen = el("roundSelect") && el("roundSelect").value === "ED0_SSEN";
+    if (el("roundSsenNote")) {
+      el("roundSsenNote").classList.toggle("hidden", !isSsen);
+    }
   }
 
   function syncCurriculumFieldVisibility(resetRigorToDefault) {
@@ -891,6 +1001,7 @@
     el("genderSelect").value = p.gender || "unspecified";
     el("schoolTypeSelect").value = p.schoolType || "public";
     el("roundSelect").value = p.round || "RD";
+    syncRoundSsenVisibility();
     el("needsAidCheck").checked = Boolean(p.needsAid);
 
     const normCur = p.curriculum === "us_ap" ? "us_4_0" : (p.curriculum === "ib" ? "ib_diploma" : (p.curriculum === "cbse_isc" ? "india_board" : (p.curriculum === "alevel" ? "uk_alevel" : (p.curriculum || "us_4_0"))));
@@ -942,14 +1053,30 @@
     el("distinctionTitleInput").value = p.distinctionTitle || "";
     el("distinctionDescInput").value = p.distinctionDesc || "";
     el("awardTierSelect").value = p.awardTier || "auto";
-    el("traitOwnership").checked = Boolean(p.traitOwnership);
-    el("traitMultiYear").checked = Boolean(p.traitMultiYear);
-    el("traitResponsibility").checked = Boolean(p.traitResponsibility);
-    el("traitCoherence").checked = Boolean(p.traitCoherence);
-    el("traitResearch").checked = Boolean(p.traitResearch);
-    el("traitAdoption").checked = Boolean(p.traitAdoption);
-    ACTIVITIES = Array.isArray(p.activities) ? JSON.parse(JSON.stringify(p.activities)) : [];
-    renderActivitiesEditor();
+    el("distinctionTitle2Input").value = p.distinctionTitle2 || "";
+    el("distinctionDesc2Input").value = p.distinctionDesc2 || "";
+    el("awardTier2Select").value = p.awardTier2 || "auto";
+    el("distinctionTitle3Input").value = p.distinctionTitle3 || "";
+    el("distinctionDesc3Input").value = p.distinctionDesc3 || "";
+    el("awardTier3Select").value = p.awardTier3 || "auto";
+
+    if (p.distinctionTitle3 || p.distinctionDesc3 || (p.awardTier3 && p.awardTier3 !== "auto" && p.awardTier3 !== "none")) {
+      VISIBLE_DISTINCTIONS = 3;
+    } else if (p.distinctionTitle2 || p.distinctionDesc2 || (p.awardTier2 && p.awardTier2 !== "auto" && p.awardTier2 !== "none")) {
+      VISIBLE_DISTINCTIONS = 2;
+    } else {
+      VISIBLE_DISTINCTIONS = 1;
+    }
+    syncDistinctionSlotsVisibility();
+
+    el("holisticParagraphInput").value = p.holisticParagraph || "";
+    if (p.holisticUnits) {
+      writeHolisticUnitsToDom(p.holisticUnits);
+    } else {
+      const derivedHol = window.CollegeChancesEngine.evaluateHolisticPortfolio(p, p.fieldCode || "");
+      writeHolisticUnitsToDom(derivedHol.units);
+    }
+    setHolisticMode(p.holisticMode || "structured", true);
     recalculate();
   }
 
@@ -1019,13 +1146,15 @@
       distinctionTitle: el("distinctionTitleInput").value,
       distinctionDesc: el("distinctionDescInput").value,
       awardTier: el("awardTierSelect").value,
-      traitOwnership: el("traitOwnership").checked,
-      traitMultiYear: el("traitMultiYear").checked,
-      traitResponsibility: el("traitResponsibility").checked,
-      traitCoherence: el("traitCoherence").checked,
-      traitResearch: el("traitResearch").checked,
-      traitAdoption: el("traitAdoption").checked,
-      activities: ACTIVITIES
+      distinctionTitle2: VISIBLE_DISTINCTIONS >= 2 ? el("distinctionTitle2Input").value : "",
+      distinctionDesc2: VISIBLE_DISTINCTIONS >= 2 ? el("distinctionDesc2Input").value : "",
+      awardTier2: VISIBLE_DISTINCTIONS >= 2 ? el("awardTier2Select").value : "auto",
+      distinctionTitle3: VISIBLE_DISTINCTIONS >= 3 ? el("distinctionTitle3Input").value : "",
+      distinctionDesc3: VISIBLE_DISTINCTIONS >= 3 ? el("distinctionDesc3Input").value : "",
+      awardTier3: VISIBLE_DISTINCTIONS >= 3 ? el("awardTier3Select").value : "auto",
+      holisticMode: HOLISTIC_MODE,
+      holisticParagraph: el("holisticParagraphInput").value,
+      holisticUnits: readHolisticUnitsFromDom()
     };
   }
 
@@ -1050,8 +1179,8 @@
     1: "Next: Undergraduate Field",
     2: "Next: Academics & Testing",
     3: "Next: Subject Prerequisites",
-    4: "Next: Standout Distinction",
-    5: "Next: Holistic Signals & Hooks",
+    4: "Next: Standout Distinctions",
+    5: "Next: Holistic Portfolio",
     6: "Next: Define Top 20 Weights",
     7: "See My Field Chances & Backups"
   };
@@ -1125,11 +1254,10 @@
     return map[cip2] || null;
   }
 
-  function renderDistinctionPreview(res) {
-    const de = res.profile.distinctionEval;
-    if (!de || !el("distinctionPreviewBox")) return;
-    el("distDomainText").textContent = de.domainLabel;
-    const badge = el("distTierBadge");
+  function renderSingleSlotPreview(de, domainId, badgeId, sigId, coachId) {
+    if (!de || !el(domainId)) return;
+    el(domainId).textContent = de.domainLabel;
+    const badge = el(badgeId);
     const shortTier = {
       international: "Global / Tier-1 Selective",
       national: "National / Adopted Impact",
@@ -1143,16 +1271,45 @@
         ? "pill-green"
         : (de.effectiveTier === "state_regional" ? "pill-blue" : "pill-neutral")
     );
-    const sigWrap = el("distSignalsWrap");
-    if (de.detectedSignals && de.detectedSignals.length) {
-      sigWrap.innerHTML = de.detectedSignals
-        .slice(0, 5)
-        .map((s) => `<span class="pill pill-neutral">${escapeHtml(s)}</span>`)
-        .join("");
-    } else {
-      sigWrap.innerHTML = `<span class="micro-note">Enter an activity title and concrete details above to preview detected signals.</span>`;
+    const sigWrap = el(sigId);
+    if (sigWrap) {
+      if (de.detectedSignals && de.detectedSignals.length) {
+        sigWrap.innerHTML = de.detectedSignals
+          .slice(0, 5)
+          .map((s) => `<span class="pill pill-neutral">${escapeHtml(s)}</span>`)
+          .join("");
+      } else {
+        sigWrap.innerHTML = `<span class="micro-note">Enter a title and concrete details above to preview detected signals.</span>`;
+      }
     }
-    el("distCoachingNote").textContent = de.coachingHint || "";
+    if (coachId && el(coachId)) {
+      el(coachId).textContent = de.coachingHint || "";
+    }
+  }
+
+  function renderDistinctionPreview(res) {
+    const dl = res.profile.distinctionsEval;
+    if (!dl || !Array.isArray(dl.slots)) return;
+    renderSingleSlotPreview(dl.slots[0], "distDomainText", "distTierBadge", "distSignalsWrap", "distCoachingNote");
+    renderSingleSlotPreview(dl.slots[1], "distDomain2Text", "distTier2Badge", "distSignals2Wrap", null);
+    renderSingleSlotPreview(dl.slots[2], "distDomain3Text", "distTier3Badge", "distSignals3Wrap", null);
+
+    // Also update live Auto-Sensed Holistic Paragraph preview card
+    const paraTxt = el("holisticParagraphInput") ? el("holisticParagraphInput").value : "";
+    const sensed = window.CollegeChancesEngine.autoSenseHolisticParagraph(paraTxt, res.fieldMeta ? res.fieldMeta.title : "");
+    if (el("holisticAutoCountBadge")) {
+      el("holisticAutoCountBadge").textContent = `${sensed.activeCount} ${sensed.activeCount === 1 ? "unit" : "units"} sensed`;
+      el("holisticAutoCountBadge").className = "pill tabular " + (sensed.activeCount > 0 ? "pill-green" : "pill-neutral");
+    }
+    if (el("holisticAutoPillsWrap")) {
+      if (sensed.activeSummaries.length > 0) {
+        el("holisticAutoPillsWrap").innerHTML = sensed.activeSummaries
+          .map((u) => `<span class="pill pill-blue">${escapeHtml(u.shortLabel)}: ${escapeHtml(u.levelShort)}</span>`)
+          .join("");
+      } else {
+        el("holisticAutoPillsWrap").innerHTML = `<span class="micro-note">Write a sentence or two above and we will detect research adoption, multi-year club leadership, builds, work/coaching duties, and major coherence automatically.</span>`;
+      }
+    }
   }
 
   function updateRailSummaryBadges(res) {
@@ -1176,41 +1333,37 @@
     el("badgeAcademics").textContent = `${p.gpa4.toFixed(2)} Index · ${testShort}`;
 
     const citShort = p.citizenship === "international" ? "Intl" : (p.citizenship === "us_abroad" ? "US Abroad" : (p.homeState ? `US (${p.homeState})` : "US"));
-    el("badgeDemographics").textContent = `${citShort} · ${p.round} · ${p.needsAid ? "Need Aid" : "No Aid"}`;
-    if (el("homeStateWrap")) {
-      el("homeStateWrap").style.opacity = p.citizenship === "us_domestic" ? "1" : "0.45";
-    }
-
-    // Step 5 badge: Standout Distinction ONLY
-    const awMap = { none: "Not entered yet", school_local: "Community", state_regional: "Regional", national: "National", international: "Global Tier-1" };
-    if (el("badgeDistinction")) {
-      if (p.distinctionTitle) {
-        const trimmed = p.distinctionTitle.slice(0, 20) + (p.distinctionTitle.length > 20 ? "..." : "");
-        el("badgeDistinction").textContent = `${trimmed} · ${awMap[p.awardTier] || "Assessed"}`;
-      } else {
-        el("badgeDistinction").textContent = awMap[p.awardTier] || "Not entered yet";
-      }
-    }
-
-    // Step 6 badge: Holistic Signals & Hooks ONLY (strictly counting the 6 Step 6 toggles)
-    const explicitSigCount = [
-      el("traitOwnership") && el("traitOwnership").checked,
-      el("traitMultiYear") && el("traitMultiYear").checked,
-      el("traitResponsibility") && el("traitResponsibility").checked,
-      el("traitCoherence") && el("traitCoherence").checked,
-      el("traitResearch") && el("traitResearch").checked,
-      el("traitAdoption") && el("traitAdoption").checked
-    ].filter(Boolean).length;
+    const rndShort = p.round === "ED0_SSEN" ? "ED0/SSEN" : p.round;
     const activeHooks = [
       p.athlete ? "Athlete" : null,
       p.legacy ? "Legacy" : null,
       p.firstGen ? "First-Gen" : null,
-      p.questbridge ? "QuestBridge" : null,
+      p.questbridge ? "QB" : null,
       p.facultyChild ? "Faculty" : null
     ].filter(Boolean);
-    const hookSuffix = activeHooks.length ? activeHooks.join(", ") : "Unhooked";
-    const actSuffix = ACTIVITIES.length ? ` · ${ACTIVITIES.length} slots` : "";
-    el("badgeHolistic").textContent = `${explicitSigCount} signals · ${hookSuffix}${actSuffix}`;
+    const hookPart = activeHooks.length ? ` · ${activeHooks.join(",")}` : "";
+    el("badgeDemographics").textContent = `${citShort} · ${rndShort} · ${p.needsAid ? "Need Aid" : "No Aid"}${hookPart}`;
+    if (el("homeStateWrap")) {
+      el("homeStateWrap").style.opacity = p.citizenship === "us_domestic" ? "1" : "0.45";
+    }
+
+    // Step 5 badge: Up to 3 Standout Distinctions ONLY
+    const awMap = { none: "0 of 3 entered", school_local: "Community", state_regional: "Regional", national: "National", international: "Global Tier-1" };
+    const dl = p.distinctionsEval || { count: 0, topTier: "none" };
+    if (el("badgeDistinction")) {
+      if (dl.count > 0) {
+        el("badgeDistinction").textContent = `${dl.count}/3 entered · ${awMap[dl.topTier] || "Assessed"}`;
+      } else {
+        el("badgeDistinction").textContent = "0 of 3 entered";
+      }
+    }
+
+    // Step 6 badge: Unified Holistic Portfolio ONLY (no hooks here!)
+    const hol = p.holisticEval || { activeCount: 0, mode: "structured" };
+    const modeTag = hol.mode === "paragraph" ? "Auto-Sensed" : "Selected";
+    el("badgeHolistic").textContent = hol.activeCount > 0
+      ? `${hol.activeCount}/6 units (${modeTag})`
+      : "0 of 6 units";
 
     // Step 7 badge & wizard live Top-8 preview
     syncWeightControlsUI(p.rankingWeights);
@@ -1232,7 +1385,7 @@
     }
 
     el("mobileMajorLabel").textContent = shortTitle;
-    el("mobileStatsLabel").textContent = `${citShort} · ${p.round} · ${p.gpa4.toFixed(2)} Index · ${testShort}`;
+    el("mobileStatsLabel").textContent = `${citShort} · ${rndShort} · ${p.gpa4.toFixed(2)} Index · ${testShort}`;
   }
 
   function renderPrereqReadiness(res) {
@@ -1290,6 +1443,30 @@
     el("countBackups").textContent = String(backups.length);
     el("countTargetsTraps").textContent = String(res.targetsOutsideTop20.length + res.trapDisqualified.length);
     el("countPeers").textContent = String(res.globalPeers.length);
+
+    // Multi-Major selection transparency banner on both Wizard Step 2 and Dashboard Canvas
+    const multiBanner = el("multiFieldCanvasNotice");
+    const multiExplain = f.multiSelectionExplain;
+    if (multiExplain && el("multiRulesList")) {
+      el("multiRulesList").innerHTML = multiExplain.rulesSummary
+        .map((line) => {
+          const [head, ...rest] = line.split(":");
+          return `<li><strong>${escapeHtml(head)}:</strong>${escapeHtml(rest.join(":"))}</li>`;
+        })
+        .join("");
+    }
+    if (multiBanner) {
+      if (multiExplain) {
+        multiBanner.classList.remove("hidden");
+        multiBanner.innerHTML = `
+          <div style="font-weight:700;color:var(--primary-deep);margin-bottom:3px;">How Colleges Are Selected Across Your ${multiExplain.selectedCount} Candidate Majors (${escapeHtml(multiExplain.selectedTitles.join(", "))})</div>
+          <div><strong>1. Pool &amp; Coverage:</strong> Evaluates the top <span class="tabular">${multiExplain.evaluatedPoolSize}</span> campuses out of <span class="tabular">${multiExplain.totalCollegesAny}</span> U.S. colleges offering at least one selected major (<span class="tabular">${multiExplain.evaluatedOfferingAll}</span> in this pool offer all <span class="tabular">${multiExplain.selectedCount}/${multiExplain.selectedCount}</span>). Campuses missing a major receive a <span class="tabular">-4.5 &times; (missing/${multiExplain.selectedCount})</span> breadth deduction and an <em>Offers k/${multiExplain.selectedCount} fields</em> tag. <strong>2. Chances &amp; Strictest-Major Backup Gate:</strong> Each major is scored separately with its own direct-admit caps; a college qualifies under <em>Qualified Backups</em> only when it offers <span class="tabular">${multiExplain.minBackupCoverage}/${multiExplain.selectedCount}</span> majors and <strong>every</strong> offered major clears &gt;=52% and prerequisite gates (mixed safe/capped campuses appear in <em>Targets &amp; Trap Audit</em>).</div>
+        `;
+      } else {
+        multiBanner.classList.add("hidden");
+        multiBanner.innerHTML = "";
+      }
+    }
 
     // Explain standalone 4-digit federal CIP scope when major flagships report under a merged core group
     const cipNotice = el("narrowCipNotice");
@@ -1938,7 +2115,18 @@
           `</div>`
         : `<div class="micro-note">No school-specific peer row matched closely; estimate uses Tier 1 institutional baseline plus 3,901-profile global trait calibration.</div>`;
 
+      const ssenHtml = ev.uchicagoSsenGuidance
+        ? `<div class="uchicago-ssen-box">
+             <div style="font-weight:700;color:var(--primary-deep);margin-bottom:4px;">${escapeHtml(ev.uchicagoSsenGuidance.headline)}</div>
+             <div style="margin-bottom:3px;"><strong>Eligibility &amp; Window:</strong> ${escapeHtml(ev.uchicagoSsenGuidance.eligibility)}</div>
+             <div style="margin-bottom:3px;"><strong>Turnaround &amp; Release:</strong> ${escapeHtml(ev.uchicagoSsenGuidance.turnaroundAndRelease)}</div>
+             <div style="margin-bottom:3px;"><strong>${escapeHtml(ev.uchicagoSsenGuidance.commonAppRule)}</strong></div>
+             <div><strong>Recs &amp; Essays:</strong> ${escapeHtml(ev.uchicagoSsenGuidance.recAndEssayRule)}</div>
+           </div>`
+        : "";
+
       tabBodyHtml = `
+        ${ssenHtml}
         ${warnHtml}
         ${multiBreakdownHtml}
         <div class="drawer-section-title">Primary Institutional &amp; Field Anchor (Tier 1)</div>
@@ -2693,9 +2881,16 @@
       "hasCsCourseCheck", "hasHumanitiesCoreCheck", "foreignLangSelect", "artSupplementSelect",
       "satInput", "actInput", "testOptionalCheck", "hookFirstGen", "hookLegacy",
       "legacySchoolInput", "hookAthlete", "hookQuestbridge", "hookFaculty",
-      "distinctionTitleInput", "distinctionDescInput",
-      "awardTierSelect", "traitOwnership", "traitMultiYear", "traitResponsibility",
-      "traitCoherence", "traitResearch", "traitAdoption"
+      "distinctionTitleInput", "distinctionDescInput", "awardTierSelect",
+      "distinctionTitle2Input", "distinctionDesc2Input", "awardTier2Select",
+      "distinctionTitle3Input", "distinctionDesc3Input", "awardTier3Select",
+      "holisticParagraphInput",
+      "unitResearchCheck", "unitResearchLevel",
+      "unitLeadershipCheck", "unitLeadershipLevel",
+      "unitProjectCheck", "unitProjectLevel",
+      "unitWorkCheck", "unitWorkLevel",
+      "unitTeamCheck", "unitTeamLevel",
+      "unitCoherenceCheck", "unitCoherenceLevel"
     ].forEach((id) => {
       const node = el(id);
       if (!node) return;
@@ -2703,16 +2898,66 @@
         if (id === "hookLegacy") {
           el("legacySchoolWrap").classList.toggle("hidden", !el("hookLegacy").checked);
         }
+        if (id === "roundSelect") {
+          syncRoundSsenVisibility();
+        }
+        if (id.startsWith("unit") && id.endsWith("Check")) {
+          syncHolisticUnitSelectStates();
+        }
         recalculate();
       };
       node.addEventListener("input", handler);
       node.addEventListener("change", handler);
     });
 
-    el("btnAddActivity").addEventListener("click", () => {
-      if (ACTIVITIES.length >= 10) return;
-      ACTIVITIES.push({ role: "", title: "", description: "", years: 2, category: "club_leadership", relatedToMajor: true });
-      renderActivitiesEditor();
+    // Up to 3 Distinctions progressive add/remove controls
+    el("btnAddDistinction").addEventListener("click", () => {
+      if (VISIBLE_DISTINCTIONS < 3) {
+        VISIBLE_DISTINCTIONS += 1;
+        syncDistinctionSlotsVisibility();
+        recalculate();
+      }
+    });
+    el("btnRemoveDist2").addEventListener("click", () => {
+      if (VISIBLE_DISTINCTIONS === 3) {
+        el("distinctionTitle2Input").value = el("distinctionTitle3Input").value;
+        el("distinctionDesc2Input").value = el("distinctionDesc3Input").value;
+        el("awardTier2Select").value = el("awardTier3Select").value;
+        el("distinctionTitle3Input").value = "";
+        el("distinctionDesc3Input").value = "";
+        el("awardTier3Select").value = "auto";
+        VISIBLE_DISTINCTIONS = 2;
+      } else {
+        el("distinctionTitle2Input").value = "";
+        el("distinctionDesc2Input").value = "";
+        el("awardTier2Select").value = "auto";
+        VISIBLE_DISTINCTIONS = 1;
+      }
+      syncDistinctionSlotsVisibility();
+      recalculate();
+    });
+    el("btnRemoveDist3").addEventListener("click", () => {
+      el("distinctionTitle3Input").value = "";
+      el("distinctionDesc3Input").value = "";
+      el("awardTier3Select").value = "auto";
+      VISIBLE_DISTINCTIONS = 2;
+      syncDistinctionSlotsVisibility();
+      recalculate();
+    });
+
+    // Step 6 Holistic Portfolio 2-way mode switcher & auto-sense sync
+    ["btnHolisticModeStructured", "btnHolisticModeParagraph"].forEach((id) => {
+      const btn = el(id);
+      if (btn) {
+        btn.addEventListener("click", () => setHolisticMode(btn.dataset.holisticMode));
+      }
+    });
+    el("btnCopySensedToUnits").addEventListener("click", () => {
+      const paraTxt = el("holisticParagraphInput").value;
+      const majorHint = LAST_EVAL && LAST_EVAL.fieldMeta ? LAST_EVAL.fieldMeta.title : "";
+      const sensed = window.CollegeChancesEngine.autoSenseHolisticParagraph(paraTxt, majorHint);
+      writeHolisticUnitsToDom(sensed.units);
+      setHolisticMode("structured");
     });
 
     // Paste importer toggle
@@ -2730,20 +2975,45 @@
     el("btnRunParse").addEventListener("click", () => {
       const raw = el("rawRedditInput").value;
       const parsed = window.CollegeChancesParser.parseRedditProfile(raw, CATALOG.fields);
+      const sensed = window.CollegeChancesEngine.autoSenseHolisticParagraph(parsed.holisticParagraph || "", parsed.majorFreeText || parsed.fieldCode);
       applyPresetObject({
         ...parsed,
-        traitOwnership: parsed.activities.length > 0,
-        traitMultiYear: true,
-        traitResponsibility: parsed.activities.some((a) => a.category === "work_family" || a.category === "service_coaching"),
-        traitCoherence: true,
-        traitResearch: parsed.activities.some((a) => a.category === "research"),
-        traitAdoption: /\b(adopted|piloted|agency|municipal)\b/i.test(raw)
+        holisticMode: parsed.holisticParagraph ? "paragraph" : "structured",
+        holisticUnits: sensed.units
       });
       el("parseStatusMsg").textContent = `Imported ${parsed.majorFreeText || parsed.fieldCode}, ${parsed.activities.length} activities, and transcript metrics.`;
       el("pasteBoxWrap").classList.add("hidden");
       el("btnTogglePaste").setAttribute("aria-expanded", "false");
       setWorkbenchMode("results");
     });
+
+    // Wizard-page inline Sample Chips (fills Steps 1-7 in place so visitors can inspect the wizard or jump to results)
+    document.querySelectorAll("[data-wiz-preset]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const key = chip.dataset.wizPreset;
+        if (!PRESETS[key]) return;
+        ACTIVE_WIZ_SAMPLE = key;
+        applyPresetObject(PRESETS[key]);
+        document.querySelectorAll("[data-wiz-preset]").forEach((c) => {
+          c.classList.toggle("is-selected", c.dataset.wizPreset === key);
+        });
+        if (el("wizardSampleStatus")) {
+          el("wizardSampleStatus").classList.remove("hidden");
+          el("wizardSampleStatusText").textContent = `Loaded ${SAMPLE_LABELS[key] || key} across Steps 1-7. Step through to inspect or open results.`;
+        }
+      });
+    });
+    if (el("btnWizardResetSeed")) {
+      el("btnWizardResetSeed").addEventListener("click", () => {
+        ACTIVE_WIZ_SAMPLE = null;
+        applyPresetObject(INITIAL_SEED_PROFILE);
+        document.querySelectorAll("[data-wiz-preset]").forEach((c) => c.classList.remove("is-selected"));
+        if (el("wizardSampleStatus")) el("wizardSampleStatus").classList.add("hidden");
+      });
+    }
+    if (el("btnWizardSampleViewResults")) {
+      el("btnWizardSampleViewResults").addEventListener("click", () => setWorkbenchMode("results"));
+    }
 
     // Origin-aware Sample Profiles popover
     const sampleBtn = el("btnSampleMenu");
@@ -2878,9 +3148,24 @@
     WIZARD_STEP = 1;
     setWorkbenchMode("wizard");
 
-    // Optional URL query deep-links for shareable views (?mode=results&wit=<unitid>&step=<1..7>)
+    // Optional URL query deep-links for shareable views (?preset=<key>&mode=results&wit=<unitid>&audit=<unitid>&step=<1..7>&holistic=paragraph)
     try {
       const qs = new URLSearchParams(window.location.search || "");
+      if (qs.get("preset") && PRESETS[qs.get("preset")]) {
+        const pk = qs.get("preset");
+        ACTIVE_WIZ_SAMPLE = pk;
+        applyPresetObject(PRESETS[pk]);
+        document.querySelectorAll("[data-wiz-preset]").forEach((c) => {
+          c.classList.toggle("is-selected", c.dataset.wizPreset === pk);
+        });
+        if (el("wizardSampleStatus")) {
+          el("wizardSampleStatus").classList.remove("hidden");
+          el("wizardSampleStatusText").textContent = `Loaded ${SAMPLE_LABELS[pk] || pk} across Steps 1-7. Step through to inspect or open results.`;
+        }
+      }
+      if (qs.get("holistic") === "paragraph" || qs.get("holistic") === "structured") {
+        setHolisticMode(qs.get("holistic"));
+      }
       if (qs.get("step")) setWizardStep(Number(qs.get("step")));
       if (qs.get("mode") === "results") setWorkbenchMode("results");
       if (qs.get("view") && ["top20", "backups", "targets_traps", "peers"].includes(qs.get("view"))) {
@@ -2890,6 +3175,9 @@
       if (qs.get("wit") && EVAL_BY_UID[qs.get("wit")]) {
         setWorkbenchMode("results");
         openSchoolDrawer(qs.get("wit"), "what_it_takes");
+      } else if (qs.get("audit") && EVAL_BY_UID[qs.get("audit")]) {
+        setWorkbenchMode("results");
+        openSchoolDrawer(qs.get("audit"), "audit");
       }
     } catch (_e) {
       // ignore malformed query string

@@ -98,7 +98,7 @@ This Operate-mode dashboard replaces stacked walls of form boxes and verbose car
 Deep factor math, Common Data Set citations, and nearest peer outcomes stay one click away inside a hardware-accelerated slide-over inspection drawer rather than repeating across 50 stacked cards.
 
 **Key Characteristics:**
-- Guided 7-step intake wizard (`Residency, Round & Aid`, `Undergraduate Field / Undecided / From N Fields`, `Academics & Testing`, `Subject Prerequisites`, `Standout Distinction`, unseeded `Holistic Signals & Hooks`, `Define Top 20`) that collapses into a calm 7-row read-only summary rail once results appear.
+- Guided 7-step intake wizard (`Residency, Round, Aid & Hooks`, `Undergraduate Field / Undecided / From N Fields`, `Academics & Testing`, `Subject Prerequisites`, `Standout Distinctions (Up to 3)`, unseeded `Holistic Portfolio` with paragraph auto-sensor or checkbox-dropdown units, `Define Top 20`) with inline wizard sample profiles, collapsing into a calm 7-row read-only summary rail once results appear.
 - Signature interactive SVG Field Chance vs. Composite Score scatter-whisker plot with zero-delay subsequent hover tooltips and live synced 4-pillar Top-20 weight sliders.
 - Segmented view switching (`Top 20`, `Qualified Backups`, `Targets & Traps`, `Similar Peers` with heuristic match percentage pills, forensic credibility breakdowns, and pre-deletion Arctic Shift archive snapshots) plus a per-row `What It Takes` counterfactual simulator.
 - Single-elevation discipline: hairline structural borders on flat surfaces, offset ambient shadows reserved strictly for floating popovers and the inspection drawer.

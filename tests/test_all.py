@@ -87,10 +87,14 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
         self.assertIn("Submit a New Acceptance with Proof", html)
         self.assertNotIn(">Submit Proof<", html)
 
-        # Verify ZERO holistic checkboxes are checked in HTML seed
-        for trait_id in ("traitOwnership", "traitMultiYear", "traitResponsibility", "traitCoherence", "traitResearch", "traitAdoption"):
-            tag_line = [ln for ln in html.splitlines() if f'id="{trait_id}"' in ln][0]
-            self.assertNotIn("checked", tag_line, f"{trait_id} must not be pre-checked in HTML seed")
+        # Verify ZERO holistic unit checkboxes and ZERO institutional hook checkboxes are pre-checked in HTML seed
+        for chk_id in (
+            "unitResearchCheck", "unitLeadershipCheck", "unitProjectCheck",
+            "unitWorkCheck", "unitTeamCheck", "unitCoherenceCheck",
+            "hookFirstGen", "hookLegacy", "hookAthlete", "hookQuestbridge", "hookFaculty",
+        ):
+            tag_line = [ln for ln in html.splitlines() if f'id="{chk_id}"' in ln][0]
+            self.assertNotIn("checked", tag_line, f"{chk_id} must not be pre-checked in HTML seed")
 
         idx_s1 = html.index('id="secDemographics" data-step="1"')
         idx_s2 = html.index('id="secField" data-step="2"')
@@ -100,6 +104,24 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
         idx_s6 = html.index('id="secHolistic" data-step="6"')
         idx_s7 = html.index('id="secWeights" data-step="7"')
         self.assertTrue(idx_s1 < idx_s2 < idx_s3 < idx_s4 < idx_s5 < idx_s6 < idx_s7, "7-step wizard order mismatch")
+
+        # Verify Institutional Hooks live inside Step 1 (Residency & Round) and NOT inside Step 6 (Holistic Portfolio)
+        idx_hook_fg = html.index('id="hookFirstGen"')
+        idx_hook_leg = html.index('id="hookLegacy"')
+        self.assertTrue(idx_s1 < idx_hook_fg < idx_s2, "hookFirstGen must live inside Step 1 Residency & Round")
+        self.assertTrue(idx_s1 < idx_hook_leg < idx_s2, "hookLegacy must live inside Step 1 Residency & Round")
+
+        # Verify Wizard page inline samples, UChicago ED0/SSEN round option, up to 3 distinctions, and multi-major clarity banners exist
+        self.assertIn('id="wizardSamplesStrip"', html)
+        self.assertIn('data-wiz-preset="uchicago_ssen_policy"', html)
+        self.assertIn('value="ED0_SSEN"', html)
+        self.assertIn('id="distSlot1"', html)
+        self.assertIn('id="distSlot2"', html)
+        self.assertIn('id="distSlot3"', html)
+        self.assertIn('id="holisticParagraphInput"', html)
+        self.assertIn('id="multiFieldCanvasNotice"', html)
+        self.assertIn('id="multiSelectionRulesBox"', html)
+        self.assertIn("J8_UCHICAGO_SSEN_ED0", judgment_ids)
 
         # Verify every Reddit peer points to the Arctic Shift archive reader and carries a captured archive snapshot
         reddit_peers = [p for p in self.crowdsourced["peers"] if p["source"] in ("reddit_close_read", "collegeresults", "intltousa")]
@@ -612,6 +634,116 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
         }
         if (!(witPurdueNeedsMove.combinedPath.finalProb > witPurdueNeedsMove.baseline.prob + 0.25)) {
           throw new Error('Combined path at Purdue did not lift probability substantially');
+        }
+
+        // 13. Regression Test: Monotonicity at UChicago (144050) across ALL holistic units, legacy traits, SAT steps & up to 3 distinctions
+        for (const fCode of ['GRP_CS', 'GRP_ECON', 'GRP_POLICY', 'UNDECIDED']) {
+          for (const rnd of ['RD', 'EA', 'ED', 'ED0_SSEN']) {
+            const baseP = {
+              fieldCode: fCode,
+              round: rnd,
+              gpaUw: 3.95,
+              apIbCount: 9,
+              sat: 1530,
+              citizenship: 'us_domestic',
+              homeState: 'NJ'
+            };
+            const rBase = Engine.rankFieldForProfile(catalog, cs, baseP).allEvaluated.find(x => x.unitid === '144050');
+            if (!rBase) continue;
+
+            // Legacy project ownership and job/coaching responsibility must STRICTLY INCREASE UChicago probability and low80
+            const rOwn = Engine.rankFieldForProfile(catalog, cs, { ...baseP, traitOwnership: true }).allEvaluated.find(x => x.unitid === '144050');
+            const rResp = Engine.rankFieldForProfile(catalog, cs, { ...baseP, traitResponsibility: true }).allEvaluated.find(x => x.unitid === '144050');
+            if (!(rOwn.prob > rBase.prob && rOwn.low80 > rBase.low80)) {
+              throw new Error(`UChicago project ownership dropped/stalled [${fCode} ${rnd}]: ${rBase.prob} -> ${rOwn.prob}`);
+            }
+            if (!(rResp.prob > rBase.prob && rResp.low80 > rBase.low80)) {
+              throw new Error(`UChicago job/coaching duty dropped/stalled [${fCode} ${rnd}]: ${rBase.prob} -> ${rResp.prob}`);
+            }
+
+            // Unified 6-unit Holistic Portfolio: each unit and higher level must strictly increase probability
+            for (const unitKey of Object.keys(Engine.HOLISTIC_PORTFOLIO_UNITS)) {
+              const spec = Engine.HOLISTIC_PORTFOLIO_UNITS[unitKey];
+              let prevProb = rBase.prob;
+              for (const lvlKey of Object.keys(spec.levels)) {
+                const rUnit = Engine.rankFieldForProfile(catalog, cs, {
+                  ...baseP,
+                  holisticMode: 'structured',
+                  holisticUnits: { [unitKey]: { enabled: true, level: lvlKey } }
+                }).allEvaluated.find(x => x.unitid === '144050');
+                if (!(rUnit.prob > prevProb)) {
+                  throw new Error(`UChicago holistic unit non-monotonic [${fCode} ${rnd} ${unitKey}:${lvlKey}]: ${prevProb} -> ${rUnit.prob}`);
+                }
+                prevProb = rUnit.prob;
+              }
+            }
+          }
+        }
+
+        // SAT monotonicity at UChicago and yield-sensitive RD colleges (1480 < 1530 < 1560)
+        const uch1480 = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'UNDECIDED', round: 'EA', gpaUw: 3.95, sat: 1480 }).allEvaluated.find(x => x.unitid === '144050').prob;
+        const uch1530 = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'UNDECIDED', round: 'EA', gpaUw: 3.95, sat: 1530 }).allEvaluated.find(x => x.unitid === '144050').prob;
+        const uch1560 = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'UNDECIDED', round: 'EA', gpaUw: 3.95, sat: 1560 }).allEvaluated.find(x => x.unitid === '144050').prob;
+        if (!(uch1480 < uch1530 && uch1530 < uch1560)) {
+          throw new Error(`UChicago SAT non-monotonic: ${uch1480}, ${uch1530}, ${uch1560}`);
+        }
+
+        // 14. UChicago ED0 / SSEN Round Progression & Guidance Check
+        const uchRd = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'GRP_POLICY', round: 'RD', gpaUw: 3.96, sat: 1560 }).allEvaluated.find(x => x.unitid === '144050');
+        const uchEa = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'GRP_POLICY', round: 'EA', gpaUw: 3.96, sat: 1560 }).allEvaluated.find(x => x.unitid === '144050');
+        const uchEd = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'GRP_POLICY', round: 'ED', gpaUw: 3.96, sat: 1560 }).allEvaluated.find(x => x.unitid === '144050');
+        const uchSsen = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'GRP_POLICY', round: 'ED0_SSEN', gpaUw: 3.96, sat: 1560 }).allEvaluated.find(x => x.unitid === '144050');
+        if (!(uchRd.prob < uchEa.prob && uchEa.prob < uchEd.prob && uchEd.prob < uchSsen.prob)) {
+          throw new Error(`UChicago round progression failed: RD=${uchRd.prob}, EA=${uchEa.prob}, ED=${uchEd.prob}, SSEN=${uchSsen.prob}`);
+        }
+        if (!uchSsen.uchicagoSsenGuidance || !uchSsen.uchicagoSsenGuidance.commonAppRule.includes('Early Action')) {
+          throw new Error('Missing verified UChicago SSEN Common App Early Action guidance');
+        }
+        const witUchicago = Engine.simulateWhatItTakes('144050', { fieldCode: 'GRP_POLICY', round: 'EA', gpaUw: 3.96, sat: 1560 }, catalog, cs);
+        const uchRoundLever = witUchicago.levers.find(l => l.id === 'round');
+        if (!uchRoundLever || !uchRoundLever.proposedMove.includes('ED0 / SSEN') || !(uchRoundLever.delta > 0.04)) {
+          throw new Error('What It Takes at UChicago failed to propose ED0 / SSEN');
+        }
+        const uchHooksLever = witUchicago.levers.find(l => l.id === 'hooks_context');
+        if (!uchHooksLever || uchHooksLever.stepNum !== 1) {
+          throw new Error('Hooks structural context must belong to Step 1 in What It Takes');
+        }
+
+        // 15. Up to 3 Distinctive Qualifications (0 < 1 < 2 < 3 strict progression)
+        const d0 = Engine.rankFieldForProfile(catalog, cs, { fieldCode: 'GRP_ECON', gpaUw: 3.95, sat: 1550 }).allEvaluated.find(x => x.unitid === '144050').prob;
+        const d1 = Engine.rankFieldForProfile(catalog, cs, {
+          fieldCode: 'GRP_ECON', gpaUw: 3.95, sat: 1550,
+          distinctionTitle: 'National Policy Brief', distinctionDesc: 'Adopted by municipal transit agency across 12 stations over 2 years.'
+        }).allEvaluated.find(x => x.unitid === '144050').prob;
+        const d2 = Engine.rankFieldForProfile(catalog, cs, {
+          fieldCode: 'GRP_ECON', gpaUw: 3.95, sat: 1550,
+          distinctionTitle: 'National Policy Brief', distinctionDesc: 'Adopted by municipal transit agency across 12 stations over 2 years.',
+          distinctionTitle2: 'All-State Symphony Principal Cellist', distinctionDesc2: 'Selected 1st chair statewide across 3 seasons.'
+        }).allEvaluated.find(x => x.unitid === '144050').prob;
+        const d3 = Engine.rankFieldForProfile(catalog, cs, {
+          fieldCode: 'GRP_ECON', gpaUw: 3.95, sat: 1550,
+          distinctionTitle: 'National Policy Brief', distinctionDesc: 'Adopted by municipal transit agency across 12 stations over 2 years.',
+          distinctionTitle2: 'All-State Symphony Principal Cellist', distinctionDesc2: 'Selected 1st chair statewide across 3 seasons.',
+          distinctionTitle3: 'Regional Macroeconomics Symposium Founder', distinctionDesc3: 'Organized 14-school contest for 450 students over 2 years.'
+        }).allEvaluated.find(x => x.unitid === '144050').prob;
+        if (!(d0 < d1 && d1 < d2 && d2 < d3)) {
+          throw new Error(`Up-to-3 distinctions non-monotonic: d0=${d0}, d1=${d1}, d2=${d2}, d3=${d3}`);
+        }
+
+        // 16. Auto-Sense Holistic Paragraph & Multi-Major Selection Explanation Truth Tests
+        const sensedEmpty = Engine.autoSenseHolisticParagraph('', 'Economics');
+        const sensedRich = Engine.autoSenseHolisticParagraph(
+          'Published an econometric transit research brief adopted by our city transit agency, served 3 years as Economics Club founder and president for 60 students, and worked 12 hrs/wk evening retail shifts.',
+          'Economics'
+        );
+        if (sensedEmpty.activeCount !== 0 || sensedRich.activeCount < 3) {
+          throw new Error('Auto-sense paragraph lifecycle test failed');
+        }
+        if (sensedRich.units.research.level !== 'external_adoption' || sensedRich.units.leadership.level !== 'founder_scaled' || sensedRich.units.work_service.level !== 'heavy_work_family') {
+          throw new Error('Auto-sense paragraph unit level accuracy failed: ' + JSON.stringify(sensedRich.units));
+        }
+        if (!multiThreeReady.fieldMeta.multiSelectionExplain || multiThreeReady.fieldMeta.multiSelectionExplain.selectedCount !== 2) {
+          throw new Error('Missing multiSelectionExplain metadata on multi-field evaluation');
         }
 
         console.log('NODE_INVARIANTS_OK');

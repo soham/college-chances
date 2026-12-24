@@ -457,6 +457,128 @@ body {
   max-width: 56ch;
 }
 
+.wizard-samples-strip {
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+}
+
+.wizard-samples-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wizard-samples-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.wizard-sample-status {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--primary-deep);
+  font-weight: 600;
+}
+
+.distinction-slot-card {
+  padding: 10px 0 12px;
+  border-bottom: 1px dashed var(--border);
+  margin-bottom: 10px;
+}
+
+.distinction-slot-card:last-of-type {
+  border-bottom: none;
+}
+
+.distinction-slot-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.holistic-units-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.holistic-unit-card {
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  transition: background-color 140ms ease;
+}
+
+.holistic-unit-card:has(input[type="checkbox"]:checked) {
+  background: var(--primary-wash);
+}
+
+.holistic-unit-head {
+  margin: 0 0 6px !important;
+  color: var(--ink) !important;
+}
+
+.holistic-unit-card select:disabled {
+  opacity: 0.56;
+  background: var(--rail);
+  cursor: not-allowed;
+}
+
+.multi-explain-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  margin-top: 6px;
+}
+
+.multi-rules-list {
+  margin: 4px 0 0 16px;
+  padding: 0;
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  line-height: 1.42;
+}
+
+.multi-rules-list li {
+  margin-bottom: 3px;
+}
+
+.multi-canvas-notice {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--primary-wash);
+  border: 1px solid rgba(15, 76, 92, 0.24);
+  font-size: 0.765rem;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.uchicago-ssen-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--primary-wash);
+  border: 1px solid rgba(15, 76, 92, 0.28);
+  margin-bottom: 14px;
+  font-size: 0.78125rem;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
 .wizard-stepper {
   display: flex;
   flex-wrap: wrap;

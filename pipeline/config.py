@@ -119,11 +119,12 @@ DOCUMENTED_JUDGMENTS: list[dict[str, str]] = [
     },
     {
         "id": "J5_CROWDSOURCED_CONFIDENCE_WEIGHTING",
-        "title": "Downweighting Anonymous and Incomplete Crowdsourced Forum Posts",
-        "confidence": "unscored judgment confidence: 78%-88%; reason: self-reported posts exhibit survivorship bias and missing rejection lists, especially on anonymous parent boards",
+        "title": "Downweighting Anonymous Posts and Monotonic Pool Anchoring",
+        "confidence": "unscored judgment confidence: 78%-88%; reason: self-reported posts exhibit survivorship and activity-itemization bias, especially when rejected applicants write longer diagnostic posts than short acceptance recaps",
         "detail": (
             "Crowdsourced posts never overwrite Tier 1 federal or Common Data Set baseline admit rates. "
-            "Instead, they calibrate holistic profile adjustments (research, external awards, sustained responsibility, and peer similarity) weighted by each post's 0%-100% correctness confidence score, capping anonymous DC Urban Moms anecdotes at 0.28 weight."
+            "School-level peer calibration anchors strictly on trait-invariant pool weights (major cluster, citizenship, and hook parity) rather than top-5 activity-tag cutoffs, "
+            "guaranteeing that adding research, leadership, project ownership, or work/coaching responsibilities never lowers estimated admission chances."
         ),
     },
     {
@@ -151,6 +152,20 @@ DOCUMENTED_JUDGMENTS: list[dict[str, str]] = [
             "Physics expectations at Engineering-housed Computer Science colleges; and Calculus expectations at Wharton and quantitative business schools). "
             "Missing a mandatory major or institutional prerequisite applies a calibrated readiness penalty and disqualifies the school from Realistic Backup status. "
             "Reversing these subject gates in favor of subject-blind GPA scoring would falsely recommend Engineering backups to students without Calculus or Physics, Nursing backups without Chemistry, and Conservatory Music backups without an audition."
+        ),
+    },
+    {
+        "id": "J8_UCHICAGO_SSEN_ED0",
+        "title": "University of Chicago Summer Student Early Notification (SSEN / ED0) Binding Round Calibration",
+        "confidence": "unscored judgment confidence: 68%-82%; reason: UChicago does not publish official SSEN or ED admit rates in its Common Data Set, so lift is calibrated from official SSEN rules plus 2024-2026 College Confidential SSEN and 58-applicant RD outcome cohorts",
+        "detail": (
+            "UChicago's Summer Student Early Notification (SSEN, commonly called ED0) is a binding Early Decision window open September 1 to October 15 exclusively to rising seniors who completed a residential or online UChicago Pre-College Summer Session course (or eligible 2026+ Partner Program / STARS Fly-In). "
+            "Official UChicago SSEN rules deliver decisions within 3 weeks (prior to November 1), waive unready school counselor letters, allow rising-senior Summer Session alumni to reuse their Summer Session teacher recommendation as their sole required teacher letter, "
+            "and instruct applicants to select Early Action on the Common App while signing the binding SSEN/ED form in the UChicago Account (selecting ED on Common App locks the November 1 ED I dropdown if deferred). "
+            "Verified October decision reports confirm that deferred or denied SSEN applicants receive a written release freeing them to apply ED I or ED II elsewhere. "
+            "Because UChicago compresses Regular Decision to ~2.2% (with 65.5% waitlisted and 25.9% rejected across 58 surveyed RD applicants) and uses binding rounds to lock in high-affinity yield ahead of its May 2026 expansion toward ~9,000 undergraduates and Autumn 2027 free-tuition-under-$250k pledge, "
+            "we model distinct progressive odds across UChicago RD, non-binding EA, binding ED I/II, and binding ED0/SSEN (+0.88 log-odds over overall baseline, ~3.6x odds over RD). "
+            "Crucially, SSEN is not automatic: documented 1570-SAT summer-A applicants with rushed essays were rejected in 12 days while lower-stat peers with strong essay fit were admitted. Official publication of UChicago round-by-round CDS C21 figures would replace this estimate."
         ),
     },
 ]
@@ -259,7 +274,7 @@ CDS_SCHOOL_POLICIES: dict[str, dict[str, Any]] = {
     "243744": {"early_type": "REA", "overall_rate": 0.038, "early_rate": None, "rd_rate": None, "sat_25": 1510, "sat_75": 1580, "cds_source": "Stanford CDS 2025-26"},
     "166683": {"early_type": "EA", "overall_rate": 0.045, "early_rate": 0.053, "rd_rate": 0.039, "sat_25": 1530, "sat_75": 1580, "cds_source": "MIT Admissions Class of 2029-2030 statistics"},
     "110404": {"early_type": "REA", "overall_rate": 0.026, "early_rate": None, "rd_rate": None, "sat_25": 1540, "sat_75": 1580, "cds_source": "Caltech CDS & reinstated testing profile"},
-    "144050": {"early_type": "ED/EA/SSEN", "overall_rate": 0.045, "early_rate": None, "rd_rate": 0.022, "sat_25": 1510, "sat_75": 1580, "cds_source": "UChicago CDS (SSEN/ED0, ED I, ED II, EA offered; round splits unpublished)", "yield_sensitive_rd": True},
+    "144050": {"early_type": "ED/EA/SSEN", "overall_rate": 0.045, "early_rate": None, "rd_rate": 0.022, "sat_25": 1510, "sat_75": 1580, "cds_source": "UChicago CDS & Official SSEN Policy (ED0/SSEN Sept 1-Oct 15 for Summer Session alumni, ED I, ED II, EA; ~2.2% RD)", "yield_sensitive_rd": True},
     "215062": {"early_type": "ED", "overall_rate": 0.054, "early_rate": 0.133, "rd_rate": 0.041, "sat_25": 1510, "sat_75": 1570, "cds_source": "UPenn 2025-26 CDS C1/C21"},
     "190150": {"early_type": "ED", "overall_rate": 0.042, "early_rate": 0.139, "rd_rate": 0.033, "sat_25": 1510, "sat_75": 1570, "cds_source": "Columbia 2025-26 CDS C1/C21"},
     "198419": {"early_type": "ED", "overall_rate": 0.051, "early_rate": 0.127, "rd_rate": 0.041, "sat_25": 1510, "sat_75": 1570, "cds_source": "Duke 2025-26 CDS & Class of 2029 release"},

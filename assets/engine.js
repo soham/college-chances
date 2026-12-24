@@ -499,6 +499,90 @@
     international: "Global / Tier-1 Selective Distinction"
   };
 
+  const DISTINCTION_TIER_BASE_LIFT = {
+    none: 0.0,
+    school_local: 0.06,
+    state_regional: 0.16,
+    national: 0.42,
+    international: 1.00
+  };
+
+  // Unified 6-unit Holistic Portfolio taxonomy replacing separate abstract trait chips and optional activity slots.
+  const HOLISTIC_PORTFOLIO_UNITS = {
+    research: {
+      id: "research",
+      label: "Research & Independent Scholarship",
+      shortLabel: "Research",
+      defaultLevel: "published_mentored",
+      levels: {
+        working_paper: { label: "Independent study, lab assistance, or working paper", short: "Working paper / lab", lift: 0.11 },
+        published_mentored: { label: "Faculty-mentored manuscript, conference paper, or journal output", short: "Published / mentored", lift: 0.20 },
+        external_adoption: { label: "External adoption of research (used or cited by agency, lab, hospital, or org)", short: "Externally adopted", lift: 0.34 }
+      }
+    },
+    leadership: {
+      id: "leadership",
+      label: "Leadership, Student Club, Editorial, or Civic Org",
+      shortLabel: "Leadership / Club",
+      defaultLevel: "multi_year_officer",
+      levels: {
+        active_1yr: { label: "Single-year organizer, committee lead, or active member (1 yr)", short: "1-yr organizer", lift: 0.06 },
+        multi_year_officer: { label: "Multi-year club officer, editor, or captain (2+ yrs)", short: "Multi-year officer (2+ yrs)", lift: 0.13 },
+        founder_scaled: { label: "Founder or president scaling measurable school/community impact (2+ yrs)", short: "Founder / president (2+ yrs)", lift: 0.21 }
+      }
+    },
+    project: {
+      id: "project",
+      label: "Self-Directed Project, Startup, Technical Build, or Creative Series",
+      shortLabel: "Project / Build",
+      defaultLevel: "multi_year_users",
+      levels: {
+        prototype_portfolio: { label: "Self-initiated prototype, codebase, publication, or creative portfolio", short: "Prototype / portfolio", lift: 0.09 },
+        multi_year_users: { label: "Multi-year build or creative body with active users/audience (2+ yrs)", short: "Multi-year active users", lift: 0.16 },
+        external_adoption: { label: "Externally adopted product, nonprofit, open-source tool, or commissioned work", short: "Externally adopted", lift: 0.27 }
+      }
+    },
+    work_service: {
+      id: "work_service",
+      label: "Paid Work, Family Caregiving, Coaching, or Regular Service",
+      shortLabel: "Work / Coaching / Care",
+      defaultLevel: "multi_year_mentor",
+      levels: {
+        weekly_service: { label: "Weekly tutoring, youth coaching, or community volunteering (3-7 hrs/wk)", short: "Weekly tutoring / service", lift: 0.08 },
+        multi_year_mentor: { label: "Multi-year coaching, clinic/shelter shift, or mentorship (2+ yrs)", short: "Multi-year coaching (2+ yrs)", lift: 0.13 },
+        heavy_work_family: { label: "Substantial paid job shifts or daily family caregiving (8+ hrs/wk)", short: "8+ hr/wk job or caregiving", lift: 0.19 }
+      }
+    },
+    team: {
+      id: "team",
+      label: "Varsity Athletics, Ensemble Arts, Debate, or Robotics Circuit",
+      shortLabel: "Varsity / Ensemble / Team",
+      defaultLevel: "multi_year_member",
+      levels: {
+        multi_year_member: { label: "Multi-year varsity, ensemble, debate, or robotics team commitment (2+ yrs)", short: "Multi-year team (2+ yrs)", lift: 0.06 },
+        captain_principal: { label: "Varsity captain, principal chair, or competitive squad lead (2+ yrs)", short: "Captain / principal chair", lift: 0.13 }
+      }
+    },
+    coherence: {
+      id: "coherence",
+      label: "Portfolio-Wide Major Coherence",
+      shortLabel: "Major Coherence",
+      defaultLevel: "connected",
+      levels: {
+        connected: { label: "2+ activities directly reinforce my intended major(s)", short: "Aligned with major", lift: 0.09 },
+        deep_thread: { label: "Sustained multi-year thread linking coursework, reading & projects to major", short: "Deep multi-year thread", lift: 0.15 }
+      }
+    }
+  };
+
+  const UCHICAGO_SSEN_GUIDANCE = {
+    headline: "UChicago ED0 / SSEN (Summer Student Early Notification) Research & Strategy",
+    eligibility: "Open Sept 1 to Oct 15 exclusively to rising seniors who completed any residential or online UChicago Pre-College Summer Session course (or eligible 2026+ Partner Program / STARS Fly-In).",
+    turnaroundAndRelease: "Rolling binding decisions arrive within ~1 to 3 weeks (before Nov 1). Deferred or denied applicants receive a written release freeing them to apply ED I or ED II elsewhere.",
+    commonAppRule: "Common App Trap: Select 'Early Action (EA)' on Common App / Coalition and submit the binding SSEN Interest Form + ED Agreement inside your UChicago Account (picking ED on Common App locks your Nov 1 ED I dropdown if deferred).",
+    recAndEssayRule: "No counselor letter is required if unready, and rising-senior Summer Session alumni can reuse their Summer Session teacher letter as their sole teacher recommendation. Do not rush essays: documented 1570-SAT summer-A applicants with rushed essays were rejected in 12 days while lower-stat peers with strong essay voice were admitted."
+  };
+
   const DEFAULT_RANKING_WEIGHTS = {
     research: 48,
     selectivity: 30,
@@ -721,6 +805,9 @@
           ? `To sharpen this assessment before trusting the numbers, ${missingTips.join(" and ")}.`
           : "Concrete scope, duration, and external validation detected and factored into your holistic estimate.");
 
+    const baseTierLift = DISTINCTION_TIER_BASE_LIFT[effectiveTier] || 0;
+    const totalSlotLift = Number((baseTierLift + specificityBonus).toFixed(4));
+
     return {
       title,
       description: desc,
@@ -731,6 +818,8 @@
       isManualOverride,
       detectedSignals,
       specificityBonus,
+      baseTierLift,
+      totalSlotLift,
       coachingHint,
       inferredTraits: {
         personal_ownership: hasOwnershipSignal,
@@ -741,6 +830,287 @@
         external_distinction: ["international", "national", "state_regional"].includes(effectiveTier) || hasGatekeptReview
       }
     };
+  }
+
+  const TIER_RANK_ORDER = { none: 0, school_local: 1, state_regional: 2, national: 3, international: 4 };
+
+  function assessDistinctionList(rawInput) {
+    const raw = rawInput || {};
+    let rawSlots = [];
+    if (Array.isArray(raw.distinctions) && raw.distinctions.length > 0) {
+      rawSlots = raw.distinctions.slice(0, 3).map((d) => ({
+        distinctionTitle: d && (d.title !== undefined ? d.title : d.distinctionTitle) || "",
+        distinctionDesc: d && (d.desc !== undefined ? d.desc : d.distinctionDesc) || "",
+        awardTier: (d && d.awardTier) || "auto"
+      }));
+    } else {
+      rawSlots = [
+        {
+          distinctionTitle: raw.distinctionTitle || "",
+          distinctionDesc: raw.distinctionDesc || "",
+          awardTier: raw.awardTier || "auto",
+          awardsText: raw.awardsText || ""
+        },
+        {
+          distinctionTitle: raw.distinctionTitle2 || "",
+          distinctionDesc: raw.distinctionDesc2 || "",
+          awardTier: raw.awardTier2 || "auto"
+        },
+        {
+          distinctionTitle: raw.distinctionTitle3 || "",
+          distinctionDesc: raw.distinctionDesc3 || "",
+          awardTier: raw.awardTier3 || "auto"
+        }
+      ];
+    }
+    while (rawSlots.length < 3) {
+      rawSlots.push({ distinctionTitle: "", distinctionDesc: "", awardTier: "auto" });
+    }
+
+    const slots = rawSlots.slice(0, 3).map((s) => assessDistinctionText(s));
+    const activeSlots = slots.filter((ev, idx) => {
+      const src = rawSlots[idx] || {};
+      return Boolean(ev.title || ev.description || (src.awardTier && src.awardTier !== "auto" && src.awardTier !== "none"));
+    });
+
+    const sortedLifts = activeSlots
+      .map((s) => s.totalSlotLift)
+      .sort((a, b) => b - a);
+
+    const weights = [1.0, 0.50, 0.28];
+    let combinedLift = 0;
+    sortedLifts.forEach((lf, idx) => {
+      combinedLift += lf * (weights[idx] || 0.20);
+    });
+    combinedLift = Number(clamp(combinedLift, 0, 1.48).toFixed(4));
+
+    let topTier = "none";
+    activeSlots.forEach((s) => {
+      if ((TIER_RANK_ORDER[s.effectiveTier] || 0) > (TIER_RANK_ORDER[topTier] || 0)) {
+        topTier = s.effectiveTier;
+      }
+    });
+
+    return {
+      slots,
+      activeSlots,
+      count: activeSlots.length,
+      topTier,
+      topTierLabel: DISTINCTION_TIER_LABELS[topTier] || DISTINCTION_TIER_LABELS.none,
+      combinedLift,
+      primaryEval: activeSlots[0] || slots[0]
+    };
+  }
+
+  function autoSenseHolisticParagraph(paragraphText, majorHintText) {
+    const txt = String(paragraphText || "").trim();
+    const emptyUnits = {};
+    Object.keys(HOLISTIC_PORTFOLIO_UNITS).forEach((k) => {
+      emptyUnits[k] = { enabled: false, level: HOLISTIC_PORTFOLIO_UNITS[k].defaultLevel };
+    });
+    if (!txt) {
+      return summarizeHolisticUnits(emptyUnits, "paragraph", "");
+    }
+
+    const hasMultiYr = /\b([2-6]\+?\s*(?:yrs?|years?|seasons?)|9-1[12]|10-12|two\s+years|three\s+years|four\s+years|multi[\s-]?year|since\s+202[0-5])\b/i.test(txt);
+    const hasAdopt = /\b(adopted\s+by|piloted\s+(?:by|with|at)|deployed\s+(?:by|at|across)|implemented\s+by|cited\s+by|commissioned\s+by|used\s+by\s+[a-z0-9,\s]*(?:agency|council|board|district|hospital|clinic|department|transit|city|municipality|organization)|ordinance|policy\s+adopted)\b/i.test(txt);
+
+    // 1. Research & Scholarship
+    const hasRes = /\b(research|manuscript|preprint|peer[\s-]?reviewed|journal|lab\b|wet[\s-]?lab|archive|ethnograph|econometric|dataset|professor|principal\s+investigator|symposium|poster|thesis|policy\s+brief|technical\s+note|arxiv|working\s+paper)\b/i.test(txt);
+    if (hasRes) {
+      let lvl = "working_paper";
+      if (hasAdopt && /\b(research|brief|study|paper|audit|report|model|protocol|dataset)\b/i.test(txt)) {
+        lvl = "external_adoption";
+      } else if (/\b(published|peer[\s-]?reviewed|journal|conference|symposium|poster|co[\s-]?authored|mentored|professor|arxiv|shortlisted)\b/i.test(txt)) {
+        lvl = "published_mentored";
+      }
+      emptyUnits.research = { enabled: true, level: lvl };
+    }
+
+    // 2. Club / Student Org / Editorial / Civic Leadership
+    const hasLead = /\b(president|vice\s+president|founder|co[\s-]?founder|founded|chair|co[\s-]?chair|director|editor[\s-]?in[\s-]?chief|managing\s+editor|editor|officer|treasurer|secretary|student\s+council|student\s+government|school\s+board|delegate|club|society|union|committee|organized\s+weekly|led\s+[0-9]*\s*[\-\s]*(?:student|member))\b/i.test(txt);
+    if (hasLead) {
+      let lvl = "active_1yr";
+      if (/\b(founded|co[\s-]?founded|founder|president|editor[\s-]?in[\s-]?chief)\b/i.test(txt) && (hasMultiYr || /\b(\d{2,})\s*(?:students|members|schools|delegates|participants)\b/i.test(txt))) {
+        lvl = "founder_scaled";
+      } else if (hasMultiYr || /\b(president|officer|editor|chair|director|delegate)\b/i.test(txt)) {
+        lvl = "multi_year_officer";
+      }
+      emptyUnits.leadership = { enabled: true, level: lvl };
+    }
+
+    // 3. Self-Directed Project, Startup, Technical Build, or Creative Series
+    const hasProj = /\b(built|created|developed|launched|designed|engineered|programmed|app\b|platform|open[\s-]?source|github|startup|business|revenue|nonprofit|501\s*\(?c\)?\s*3|podcast|newsletter|substack|magazine|zine|portfolio|exhibition|film|documentary|prototype|hardware|sensor|network)\b/i.test(txt);
+    if (hasProj) {
+      let lvl = "prototype_portfolio";
+      if (hasAdopt && (!hasRes || /\b(app|tool|software|platform|sensor|network|nonprofit|startup|system|dashboard)\b/i.test(txt))) {
+        lvl = "external_adoption";
+      } else if (hasMultiYr || /\b(\d{2,}|thousand|\d+k)\+?\s*(?:users|readers|downloads|subscribers|clients|customers|residents|students)\b/i.test(txt)) {
+        lvl = "multi_year_users";
+      }
+      emptyUnits.project = { enabled: true, level: lvl };
+    }
+
+    // 4. Paid Work, Family Caregiving, Coaching, or Regular Service
+    const hrs = parseLargestNumberInText(
+      txt,
+      /\b(\d{1,2}(?:\.\d+)?)\s*()\+?\s*(?:hrs?\/wk|hours?\/week|hrs?\s+per\s+week|hours?\s+per\s+week|hours?\s+a\s+week)\b/gi
+    );
+    const hasWork = hrs >= 3 || /\b(job|paid\s+work|shift|cashier|barista|waiter|server|retail|warehouse|lifeguard|intern|caregiv|babysat|sibling|household|elder|family\s+business|family\s+farm|tutor|tutored|coach|coached|mentor|mentored|volunteer|hospital|clinic|shelter|food\s+bank)\b/i.test(txt);
+    if (hasWork) {
+      let lvl = "weekly_service";
+      if (hrs >= 8 || /\b(paid\s+job|cashier|barista|waiter|server|retail|shift|caregiv|sibling|household|family\s+business)\b/i.test(txt)) {
+        lvl = "heavy_work_family";
+      } else if (hasMultiYr || /\b(\d{3,})\s*hours\b/i.test(txt)) {
+        lvl = "multi_year_mentor";
+      }
+      emptyUnits.work_service = { enabled: true, level: lvl };
+    }
+
+    // 5. Varsity Athletics, Music/Arts Ensemble, Debate, or Robotics Team
+    const hasTeam = /\b(varsity|track|cross\s+country|swim|soccer|tennis|basketball|rowing|crew|fencing|lacrosse|baseball|football|volleyball|orchestra|symphony|band|choir|jazz|conservatory|chamber|cello|violin|piano|debate|forensics|mock\s+trial|model\s+un|robotics|frc|ftc|quiz\s+bowl|science\s+olympiad)\b/i.test(txt);
+    if (hasTeam) {
+      const isCap = /\b(captain|co[\s-]?captain|principal|concertmaster|first\s+chair|lead|team\s+captain|squad\s+leader)\b/i.test(txt);
+      emptyUnits.team = { enabled: true, level: isCap ? "captain_principal" : "multi_year_member" };
+    }
+
+    // 6. Portfolio-Wide Major Coherence
+    const activeNonCoh = ["research", "leadership", "project", "work_service", "team"].filter((k) => emptyUnits[k].enabled);
+    const majTokens = String(majorHintText || "")
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 4 && !["group", "merged", "sciences", "general", "studies", "analysis", "all"].includes(w));
+    const majorHits = majTokens.filter((w) => txt.toLowerCase().includes(w)).length;
+    if (activeNonCoh.length >= 2 && (majorHits >= 1 || (emptyUnits.research.enabled && (emptyUnits.project.enabled || emptyUnits.leadership.enabled)))) {
+      emptyUnits.coherence = { enabled: true, level: (hasMultiYr && activeNonCoh.length >= 3) ? "deep_thread" : "connected" };
+    }
+
+    return summarizeHolisticUnits(emptyUnits, "paragraph", txt);
+  }
+
+  function summarizeHolisticUnits(unitsMap, mode, paragraphText) {
+    const cleanUnits = {};
+    const activeSummaries = [];
+    let rawLift = 0;
+
+    Object.keys(HOLISTIC_PORTFOLIO_UNITS).forEach((uk) => {
+      const spec = HOLISTIC_PORTFOLIO_UNITS[uk];
+      const incoming = (unitsMap && unitsMap[uk]) || {};
+      const enabled = Boolean(incoming.enabled);
+      const levelKey = spec.levels[incoming.level] ? incoming.level : spec.defaultLevel;
+      const levelSpec = spec.levels[levelKey];
+      cleanUnits[uk] = { enabled, level: levelKey };
+      if (enabled) {
+        rawLift += levelSpec.lift;
+        activeSummaries.push({
+          id: uk,
+          shortLabel: spec.shortLabel,
+          levelKey,
+          levelShort: levelSpec.short,
+          levelLabel: levelSpec.label,
+          lift: levelSpec.lift
+        });
+      }
+    });
+
+    // Smooth monotonic damping above +0.55 so all 6 units and every dropdown tier remain strictly positive
+    const dampedLift = rawLift <= 0.55
+      ? rawLift
+      : Math.min(0.95, 0.55 + 0.48 * (rawLift - 0.55));
+
+    const hasMultiYrUnit = (cleanUnits.leadership.enabled && cleanUnits.leadership.level !== "active_1yr") ||
+      (cleanUnits.project.enabled && cleanUnits.project.level !== "prototype_portfolio") ||
+      (cleanUnits.work_service.enabled && cleanUnits.work_service.level !== "weekly_service") ||
+      cleanUnits.team.enabled ||
+      (cleanUnits.coherence.enabled && cleanUnits.coherence.level === "deep_thread");
+
+    const hasAdoptUnit = (cleanUnits.research.enabled && cleanUnits.research.level === "external_adoption") ||
+      (cleanUnits.project.enabled && cleanUnits.project.level === "external_adoption");
+
+    return {
+      mode: mode || "structured",
+      paragraph: String(paragraphText || ""),
+      units: cleanUnits,
+      activeCount: activeSummaries.length,
+      activeSummaries,
+      rawLift: Number(rawLift.toFixed(4)),
+      dampedLift: Number(dampedLift.toFixed(4)),
+      derivedTraits: {
+        personal_ownership: Boolean(cleanUnits.project.enabled || (cleanUnits.leadership.enabled && cleanUnits.leadership.level === "founder_scaled")),
+        multi_year: Boolean(hasMultiYrUnit),
+        recurring_responsibility: Boolean(cleanUnits.work_service.enabled || (cleanUnits.leadership.enabled && cleanUnits.leadership.level !== "active_1yr") || (cleanUnits.team.enabled && cleanUnits.team.level === "captain_principal")),
+        thematic_coherence: Boolean(cleanUnits.coherence.enabled),
+        research: Boolean(cleanUnits.research.enabled),
+        institutional_adoption: Boolean(hasAdoptUnit)
+      }
+    };
+  }
+
+  function evaluateHolisticPortfolio(rawInput, majorHintText) {
+    const raw = rawInput || {};
+    const mode = String(raw.holisticMode || "").toLowerCase();
+
+    if (mode === "paragraph") {
+      return autoSenseHolisticParagraph(raw.holisticParagraph || "", majorHintText);
+    }
+
+    if (raw.holisticUnits && typeof raw.holisticUnits === "object") {
+      return summarizeHolisticUnits(raw.holisticUnits, "structured", raw.holisticParagraph || "");
+    }
+
+    if (String(raw.holisticParagraph || "").trim().length > 0 && raw.traitOwnership === undefined && raw.traitResearch === undefined) {
+      return autoSenseHolisticParagraph(raw.holisticParagraph, majorHintText);
+    }
+
+    // Backwards-compatible mapping from legacy trait booleans or imported activities[]
+    const hasExplicitLegacyBooleans = [
+      "traitOwnership", "traitMultiYear", "traitResponsibility",
+      "traitCoherence", "traitResearch", "traitAdoption"
+    ].some((k) => raw[k] !== undefined);
+
+    if (hasExplicitLegacyBooleans) {
+      const units = {};
+      const own = Boolean(raw.traitOwnership);
+      const multi = Boolean(raw.traitMultiYear);
+      const resp = Boolean(raw.traitResponsibility);
+      const coh = Boolean(raw.traitCoherence);
+      const res = Boolean(raw.traitResearch);
+      const adopt = Boolean(raw.traitAdoption);
+
+      units.research = {
+        enabled: res,
+        level: adopt ? "external_adoption" : "published_mentored"
+      };
+      units.leadership = {
+        enabled: multi,
+        level: own ? "founder_scaled" : "multi_year_officer"
+      };
+      units.project = {
+        enabled: own || (adopt && !res),
+        level: (adopt && !res) ? "external_adoption" : (multi ? "multi_year_users" : "prototype_portfolio")
+      };
+      units.work_service = {
+        enabled: resp,
+        level: multi ? "multi_year_mentor" : "weekly_service"
+      };
+      units.team = {
+        enabled: false,
+        level: "multi_year_member"
+      };
+      units.coherence = {
+        enabled: coh,
+        level: multi ? "deep_thread" : "connected"
+      };
+      return summarizeHolisticUnits(units, "structured", "");
+    }
+
+    const acts = Array.isArray(raw.activities) ? raw.activities.filter((a) => a && (a.title || a.description || a.role)) : [];
+    if (acts.length > 0) {
+      const joined = acts.map((a) => `${a.role || ""} ${a.title || ""}: ${a.description || ""} (${a.years || 2} yrs)`).join(". ");
+      return autoSenseHolisticParagraph(joined, majorHintText);
+    }
+
+    return summarizeHolisticUnits({}, "structured", "");
   }
 
   function normalizeProfile(raw) {
@@ -763,31 +1133,15 @@
       testBasis = "Test-Optional (no SAT or ACT submitted)";
     }
 
-    // Derive traits: when explicit Step 6 checkboxes are provided (boolean), honor them strictly without seeding or cross-contaminating from Step 5 Distinction.
-    const distinctionEval = assessDistinctionText(raw);
+    // Evaluate Step 5 Standout Distinctions (up to 3) strictly separately from Step 6 Unified Holistic Portfolio.
+    const distinctionsEval = assessDistinctionList(raw);
+    const distinctionEval = distinctionsEval.primaryEval;
+    const holisticEval = evaluateHolisticPortfolio(raw, raw.majorFreeText || raw.fieldCode || "");
     const acts = Array.isArray(raw.activities) ? raw.activities.filter((a) => a && (a.title || a.description)) : [];
 
-    const hasOwnership = raw.traitOwnership !== undefined
-      ? Boolean(raw.traitOwnership)
-      : (distinctionEval.inferredTraits.personal_ownership || acts.length >= 4);
-    const hasMultiYear = raw.traitMultiYear !== undefined
-      ? Boolean(raw.traitMultiYear)
-      : distinctionEval.inferredTraits.multi_year;
-    const hasResponsibility = raw.traitResponsibility !== undefined
-      ? Boolean(raw.traitResponsibility)
-      : distinctionEval.inferredTraits.recurring_responsibility;
-    const hasCoherence = raw.traitCoherence !== undefined
-      ? Boolean(raw.traitCoherence)
-      : (Boolean(distinctionEval.title || distinctionEval.description) || acts.filter((a) => a.relatedToMajor).length >= 2 || acts.length >= 5);
-    const hasResearch = raw.traitResearch !== undefined
-      ? Boolean(raw.traitResearch)
-      : distinctionEval.inferredTraits.research;
-    const hasInstitutionalAdoption = raw.traitAdoption !== undefined
-      ? Boolean(raw.traitAdoption)
-      : distinctionEval.inferredTraits.institutional_adoption;
-
-    const awardTier = distinctionEval.effectiveTier;
-    const hasExternalDistinction = Boolean(raw.traitDistinction) || distinctionEval.inferredTraits.external_distinction;
+    const awardTier = distinctionsEval.topTier;
+    const hasExternalDistinction = Boolean(raw.traitDistinction) ||
+      distinctionsEval.activeSlots.some((s) => s.inferredTraits.external_distinction);
 
     const rawMode = String(raw.fieldMode || (raw.fieldCode === "UNDECIDED" ? "undecided" : "single")).toLowerCase();
     const rawCandidates = Array.isArray(raw.candidateFieldCodes)
@@ -845,7 +1199,7 @@
       needsAid: Boolean(raw.needsAid),
       gender: (raw.gender || "unspecified").toLowerCase(),
       schoolType: raw.schoolType || "public",
-      round: raw.round || "RD", // ED | EA | RD
+      round: raw.round || "RD", // RD | EA | ED | ED0_SSEN
       legacy: Boolean(raw.hookLegacy),
       legacySchoolQuery: (raw.legacySchool || "").trim().toLowerCase(),
       athlete: Boolean(raw.hookAthlete),
@@ -858,15 +1212,17 @@
       distinctionTitle: distinctionEval.title,
       distinctionDesc: distinctionEval.description,
       distinctionEval,
-      activitiesCount: acts.length + (distinctionEval.title || distinctionEval.description ? 1 : 0),
+      distinctionsEval,
+      holisticEval,
+      activitiesCount: holisticEval.activeCount + distinctionsEval.count + acts.length,
       traits: {
-        personal_ownership: hasOwnership,
-        multi_year: hasMultiYear,
-        recurring_responsibility: hasResponsibility,
-        thematic_coherence: hasCoherence,
-        research: hasResearch,
+        personal_ownership: holisticEval.derivedTraits.personal_ownership,
+        multi_year: holisticEval.derivedTraits.multi_year,
+        recurring_responsibility: holisticEval.derivedTraits.recurring_responsibility,
+        thematic_coherence: holisticEval.derivedTraits.thematic_coherence,
+        research: holisticEval.derivedTraits.research,
         external_distinction: hasExternalDistinction,
-        institutional_adoption: hasInstitutionalAdoption
+        institutional_adoption: holisticEval.derivedTraits.institutional_adoption
       },
       majorKeywords: (raw.majorFreeText || "").toLowerCase()
     };
@@ -1520,25 +1876,71 @@
       });
     }
 
-    // 3. Application Round Adjustment (Judgment J3: discount athlete/legacy share in raw CDS ED rates)
-    if (profile.round === "ED" && school.early_type && school.early_type.includes("ED")) {
-      let edBoost = 0.46; // ~1.58x odds multiplier for unhooked ED
-      if (school.early_rate && school.rd_rate && school.rd_rate > 0) {
-        const rawLogRatio = logit(school.early_rate) - logit(school.rd_rate);
-        edBoost = clamp(rawLogRatio * 0.42, 0.28, 0.65);
+    // 3. Application Round Adjustment (Judgment J3 + Judgment J8 UChicago ED0/SSEN)
+    const isUChicago = uid === "144050";
+    let uchicagoSsenGuidance = isUChicago ? UCHICAGO_SSEN_GUIDANCE : null;
+
+    if (isUChicago) {
+      if (profile.round === "ED0_SSEN") {
+        logOdds += 0.88;
+        factors.push({
+          label: "UChicago ED0 / SSEN (Binding Summer Alumni Round)",
+          impact: "+141% odds (~3.6x vs RD)",
+          detail: "Binding Sept 1-Oct 15 round for UChicago Pre-College Summer Session alumni; 3-week rolling decision & written release before Nov 1 if deferred (Judgment J8, unscored confidence 68%-82%)."
+        });
+      } else if (profile.round === "ED") {
+        logOdds += 0.56;
+        factors.push({
+          label: "UChicago Binding Early Decision (ED I / ED II)",
+          impact: "+75% odds (~2.6x vs RD)",
+          detail: "UChicago fills a large majority of seats via binding rounds (ED0/SSEN, ED I, ED II); unhooked discount applied (Judgment J3 & J8)."
+        });
+      } else if (profile.round === "EA") {
+        logOdds -= 0.12;
+        factors.push({
+          label: "UChicago Non-Binding Early Action (EA)",
+          impact: "-0.12 vs campus avg (+32% vs RD)",
+          detail: "UChicago defers a high share of unhooked EA applicants while reserving strongest early lift for binding ED0/SSEN, ED I, and ED II."
+        });
+      } else {
+        logOdds -= 0.40;
+        factors.push({
+          label: "UChicago Regular Decision Compression",
+          impact: "-0.40 log-odds",
+          detail: "Verified ~2.2% RD admit rate (65.5% waitlisted and 25.9% rejected in surveyed RD cohorts) after binding SSEN, ED I, and ED II cohorts."
+        });
       }
-      logOdds += edBoost;
-      factors.push({
-        label: "Binding Early Decision Round",
-        impact: `+${Math.round((Math.exp(edBoost) - 1) * 100)}% odds`,
-        detail: "Applies hook-discounted CDS Early Decision lift (Judgment J3: raw ED rates include athletes and legacies)."
-      });
-    } else if (profile.round === "EA" && school.early_type && (school.early_type.includes("EA") || school.early_type.includes("CEA"))) {
-      logOdds += 0.12;
-      factors.push({ label: "Early Action Round", impact: "+13% odds", detail: "Modest non-binding early round lift." });
-    } else if (profile.round === "RD" && school.early_rate && school.rd_rate && school.early_type && school.early_type.includes("ED")) {
-      const rdTightening = clamp((logit(school.rd_rate) - logit(school.admit_rate)) * 0.55, -0.35, -0.05);
-      logOdds += rdTightening;
+    } else {
+      const earlyType = String(school.early_type || "");
+      const effRound = profile.round === "ED0_SSEN"
+        ? (earlyType.includes("ED") ? "ED" : ((earlyType.includes("EA") || earlyType.includes("CEA")) ? "EA" : "RD"))
+        : profile.round;
+
+      if (profile.round === "ED0_SSEN" && (earlyType === "SCEA" || earlyType === "REA") && !school.is_public) {
+        warnings.push(`Single-Choice / Restrictive Early Action Caution: Confirm directly with ${school.name} admissions whether an earlier October private UChicago SSEN filing restricts November 1 ${earlyType} eligibility.`);
+      }
+
+      if (effRound === "ED" && earlyType.includes("ED")) {
+        let edBoost = 0.46; // ~1.58x odds multiplier for unhooked ED
+        if (school.early_rate && school.rd_rate && school.rd_rate > 0) {
+          const rawLogRatio = logit(school.early_rate) - logit(school.rd_rate);
+          edBoost = clamp(rawLogRatio * 0.42, 0.28, 0.65);
+        }
+        logOdds += edBoost;
+        factors.push({
+          label: profile.round === "ED0_SSEN" ? "Binding Early Decision (If Released from Oct SSEN)" : "Binding Early Decision Round",
+          impact: `+${Math.round((Math.exp(edBoost) - 1) * 100)}% odds`,
+          detail: profile.round === "ED0_SSEN"
+            ? "Contingent on written October release from UChicago SSEN before Nov 1 ED I (or ED II); applies hook-discounted CDS ED lift."
+            : "Applies hook-discounted CDS Early Decision lift (Judgment J3: raw ED rates include athletes and legacies)."
+        });
+      } else if (effRound === "EA" && (earlyType.includes("EA") || earlyType.includes("CEA"))) {
+        logOdds += 0.12;
+        factors.push({ label: "Early Action Round", impact: "+13% odds", detail: "Modest non-binding early round lift." });
+      } else if (effRound === "RD" && school.early_rate && school.rd_rate && earlyType.includes("ED")) {
+        const rdTightening = clamp((logit(school.rd_rate) - logit(school.admit_rate)) * 0.55, -0.35, -0.05);
+        logOdds += rdTightening;
+      }
     }
 
     // 4. Academic Grades & Rigor Comparison
@@ -1656,48 +2058,39 @@
       });
     }
 
-    // 6. Holistic Extracurriculars & Awards (Confidence-Weighted Crowdsourced Calibration)
-    const cal = (crowdsourced && crowdsourced.trait_calibration) || {};
-    let holisticDelta = 0;
+    // 6. Standout Distinctions (up to 3) & Unified 6-Unit Holistic Portfolio (Strictly Monotonic)
     const selectiveWeight = effBaseRate < 0.20 ? 1.0 : (effBaseRate < 0.40 ? 0.55 : 0.25);
+    const distList = profile.distinctionsEval || assessDistinctionList({});
+    const holPort = profile.holisticEval || summarizeHolisticUnits({}, "structured", "");
 
-    ["external_distinction", "research", "personal_ownership", "recurring_responsibility", "multi_year", "thematic_coherence"].forEach((tk) => {
-      const rule = cal[tk];
-      if (!rule) return;
-      let dPresent = rule.delta_if_present;
-      let dAbsent = rule.delta_if_absent;
-      if (tk === "recurring_responsibility") {
-        dPresent = Math.max(0.06, dPresent);
-        dAbsent = Math.min(-0.015, dAbsent);
-      }
-      const d = profile.traits[tk] ? dPresent : dAbsent;
-      holisticDelta += d * selectiveWeight;
-    });
-
-    if (profile.awardTier === "international") {
-      holisticDelta += 0.95 * selectiveWeight;
-    } else if (profile.awardTier === "national") {
-      holisticDelta += 0.32 * selectiveWeight;
-    } else if (profile.awardTier === "state_regional") {
-      holisticDelta += 0.10 * selectiveWeight;
-    }
-
-    if (profile.traits.institutional_adoption) {
-      holisticDelta += 0.24 * selectiveWeight;
-    }
-    if (profile.distinctionEval && profile.distinctionEval.specificityBonus > 0) {
-      holisticDelta += profile.distinctionEval.specificityBonus * selectiveWeight;
-    }
+    // Centered unseeded baseline (-0.36 * selectiveWeight when 0 distinctions and 0 holistic portfolio units are entered)
+    const baselineHolisticOffset = -0.36 * selectiveWeight;
+    const distinctionLogDelta = distList.combinedLift * selectiveWeight;
+    const portfolioLogDelta = holPort.dampedLift * selectiveWeight;
+    const holisticDelta = baselineHolisticOffset + distinctionLogDelta + portfolioLogDelta;
 
     logOdds += holisticDelta;
-    if (Math.abs(holisticDelta) >= 0.03) {
-      const distNote = profile.distinctionEval && profile.distinctionEval.title
-        ? `${profile.distinctionEval.domainLabel} (${profile.distinctionEval.tierLabel})`
-        : "Outside honors, research output, and recurring duties";
+
+    if (distList.count > 0) {
+      const slotSummaries = distList.activeSlots.map((s, idx) => `#${idx + 1} ${s.title || s.domainLabel} (${s.tierLabel})`).join("; ");
       factors.push({
-        label: "Activities, Research & Distinctive Achievement",
-        impact: `${holisticDelta >= 0 ? "+" : ""}${holisticDelta.toFixed(2)} log-odds`,
-        detail: `${distNote}; calibrated from 3,901 confidence-weighted peer outcomes.`
+        label: `Standout Distinctions (${distList.count}/3)`,
+        impact: `+${distinctionLogDelta.toFixed(2)} log-odds`,
+        detail: `${slotSummaries}${distList.count > 1 ? " with diminishing marginal weights (1.0 / 0.50 / 0.28)" : ""}.`
+      });
+    }
+    if (holPort.activeCount > 0) {
+      const unitTxt = holPort.activeSummaries.map((u) => `${u.shortLabel} (${u.levelShort})`).join(", ");
+      factors.push({
+        label: `Holistic Portfolio (${holPort.activeCount}/6 units)`,
+        impact: `+${portfolioLogDelta.toFixed(2)} log-odds`,
+        detail: `${unitTxt}; offset from ${baselineHolisticOffset.toFixed(2)} unseeded baseline.`
+      });
+    } else if (distList.count === 0 && Math.abs(holisticDelta) >= 0.03) {
+      factors.push({
+        label: "Holistic Portfolio & Distinctions",
+        impact: `${holisticDelta.toFixed(2)} log-odds`,
+        detail: "0 distinctions and 0 holistic portfolio units entered yet (add distinctions or portfolio units to calibrate upward)."
       });
     }
 
@@ -1742,38 +2135,73 @@
       }
     }
 
-    // Yield protection warning for high-stat RD applicants at demonstrated-interest private colleges
-    if (school.yield_sensitive_rd && profile.round === "RD" && school.test_policy !== "test_blind" && (profile.satEq || 0) >= 1530 && profile.gpa4 >= 3.92 && school.admit_rate >= 0.08) {
-      logOdds -= 0.28;
-      warnings.push("Demonstrated Interest / Yield Sensitivity: High-scoring Regular Decision applicants face frequent waitlists without early commitment or campus engagement.");
+    // Yield protection / demonstrated-interest RD tightening (independent of SAT/GPA thresholds so higher stats never lower odds)
+    if (school.yield_sensitive_rd && profile.round === "RD" && school.admit_rate >= 0.08) {
+      logOdds -= 0.20;
+      warnings.push("Demonstrated Interest / Yield Sensitivity: Regular Decision applicants without early commitment or documented engagement face elevated waitlist rates.");
     }
 
-    // 8. Confidence-Weighted Nearest-Peer Blending & 80% Uncertainty Interval
-    const matchedPeers = findSimilarPeers(profile, fieldMeta, school.name, crowdsourced ? crowdsourced.peers : [], 5, school.test_policy === "test_blind");
-    let peerWeightSum = 0;
-    let peerAcceptWeight = 0;
-    matchedPeers.forEach((mp) => {
-      peerWeightSum += mp.effWeight;
-      if (mp.outcome === "accepted") peerAcceptWeight += mp.effWeight;
-    });
+    // 8. Trait-Invariant School-Pool Calibration & Closest-Peer Display (Eliminates top-5 activity-tag cliff drops)
+    const allPeers = (crowdsourced && Array.isArray(crowdsourced.peers)) ? crowdsourced.peers : [];
+    const matchedPeers = findSimilarPeers(profile, fieldMeta, school.name, allPeers, 5, school.test_policy === "test_blind");
 
-    if (peerWeightSum >= 0.75) {
-      const empRate = clamp((peerAcceptWeight + 0.5 * effBaseRate) / (peerWeightSum + 0.5), 0.01, 0.96);
-      const blendAlpha = clamp(peerWeightSum / (peerWeightSum + 6.0), 0.0, 0.25);
-      logOdds = (1 - blendAlpha) * logOdds + blendAlpha * logit(empRate);
+    // Pool anchor weights all graded outcomes at this university strictly by major cluster & citizenship/hook pool (never by traits, GPA, or SAT)
+    let poolWeightSum = 0;
+    let poolAcceptWeight = 0;
+    const uIntl = profile.citizenship === "international";
+    const userClusters = (fieldMeta && Array.isArray(fieldMeta.subFields) && fieldMeta.subFields.length)
+      ? Array.from(new Set(fieldMeta.subFields.map((sf) => classifyMajorCluster(sf.title, sf.cip2, sf.code))))
+      : [classifyMajorCluster(fieldMeta ? fieldMeta.title : profile.majorKeywords, fieldMeta ? fieldMeta.cip2 : "", profile.fieldCode)];
+
+    for (let pi = 0; pi < allPeers.length; pi++) {
+      const pr = allPeers[pi];
+      if (!pr || !Array.isArray(pr.decisions)) continue;
+      let sOut = null;
+      for (let di = 0; di < pr.decisions.length; di++) {
+        if (pr.decisions[di].school === school.name) {
+          sOut = pr.decisions[di].outcome;
+          break;
+        }
+      }
+      if (!sOut) continue;
+      const pst = pr.stats || {};
+      const pHooks = new Set((pst.hooks || []).map((h) => String(h).toLowerCase()));
+      const pAth = pHooks.has("athlete") || pHooks.has("recruited_athlete");
+      if (Boolean(profile.athlete) !== pAth) continue;
+      const citMatch = (uIntl === Boolean(pst.intl)) ? 1.0 : 0.25;
+      const pClust = classifyMajorCluster(pr.major, "", "");
+      const majMatch = userClusters.includes("undecided")
+        ? 0.85
+        : (userClusters.includes(pClust) ? 1.0 : (userClusters.some((uc) => ALLIED_DISCIPLINE_CLUSTERS[uc] && ALLIED_DISCIPLERS_SAFE(uc, pClust)) ? 0.65 : 0.30));
+      const w = (pr.conf || 0.5) * citMatch * majMatch;
+      poolWeightSum += w;
+      if (sOut === "accepted") poolAcceptWeight += w;
+    }
+
+    if (poolWeightSum >= 4.0) {
+      const priorStrength = 20.0;
+      const poolEmpRate = clamp((poolAcceptWeight + priorStrength * effBaseRate) / (poolWeightSum + priorStrength), 0.008, 0.96);
+      const poolShift = clamp(logit(poolEmpRate) - logit(effBaseRate), -0.18, 0.18);
+      const blendAlpha = clamp(poolWeightSum / (poolWeightSum + 40.0), 0.0, 0.12);
+      logOdds += blendAlpha * poolShift;
     }
 
     // Cap unhooked max probability at sub-10% hyper-selective schools
     let pointProb = invLogit(logOdds);
-    if (!profile.athlete && effBaseRate <= 0.065) {
-      pointProb = Math.min(pointProb, profile.round === "ED" ? 0.42 : 0.28);
+    if (!profile.athlete && isUChicago) {
+      const uchCap = profile.round === "ED0_SSEN" ? 0.46 : (profile.round === "ED" ? 0.40 : (profile.round === "EA" ? 0.26 : 0.22));
+      pointProb = Math.min(pointProb, uchCap);
+    } else if (!profile.athlete && effBaseRate <= 0.065) {
+      const isBinding = profile.round === "ED" || (profile.round === "ED0_SSEN" && String(school.early_type || "").includes("ED"));
+      pointProb = Math.min(pointProb, isBinding ? 0.42 : 0.28);
     } else if (!profile.athlete && effBaseRate <= 0.12) {
-      pointProb = Math.min(pointProb, profile.round === "ED" ? 0.54 : 0.40);
+      const isBinding = profile.round === "ED" || (profile.round === "ED0_SSEN" && String(school.early_type || "").includes("ED"));
+      pointProb = Math.min(pointProb, isBinding ? 0.54 : 0.40);
     }
 
-    // Calibrated 80% Uncertainty Half-Width in Log-Odds
-    // Wider when peer sample is sparse, when test-optional, or at yield-sensitive / holistic schools
-    let seLogit = 0.44 + (peerWeightSum < 0.5 ? 0.14 : 0.04) + (profile.testOptional ? 0.12 : 0.0) + (school.yield_sensitive_rd ? 0.12 : 0.0);
+    // Calibrated 80% Uncertainty Half-Width in Log-Odds (uses trait-invariant poolWeightSum so low80 is also strictly monotonic!)
+    const peerDensityWidth = poolWeightSum < 1.5 ? 0.14 : (poolWeightSum < 5.0 ? 0.08 : 0.04);
+    const seLogit = 0.44 + peerDensityWidth + (profile.testOptional ? 0.12 : 0.0) + (school.yield_sensitive_rd ? 0.12 : 0.0);
     const adjLogit = logit(pointProb);
     const low80 = invLogit(adjLogit - 1.2816 * seLogit);
     const high80 = invLogit(adjLogit + 1.2816 * seLogit);
@@ -1845,8 +2273,13 @@
       backupVerdict,
       factors,
       warnings,
-      matchedPeers
+      matchedPeers,
+      uchicagoSsenGuidance
     };
+  }
+
+  function ALLIED_DISCIPLERS_SAFE(uc, pClust) {
+    return Boolean(ALLIED_DISCIPLINE_CLUSTERS[uc] && ALLIED_DISCIPLINE_CLUSTERS[uc].has(pClust));
   }
 
   function combineMultiFieldPrereqReadiness(subFields, profile, catalog) {
@@ -1951,6 +2384,26 @@
     // Determine whether enough schools offer all N fields to require full N/N coverage for top backups
     const fullCoverageCount = compositeCandidates.filter((c) => c.offeredCount === nTotal && (catalog.schools[c.uid].admit_rate || 0) >= 0.25).length;
     const minBackupCoverage = fullCoverageCount >= 3 ? nTotal : Math.max(1, nTotal - 1);
+    const totalOfferingAll = compositeCandidates.filter((c) => c.offeredCount === nTotal).length;
+    const evalPoolSize = Math.min(78, compositeCandidates.length);
+    const evalOfferingAll = compositeCandidates.slice(0, evalPoolSize).filter((c) => c.offeredCount === nTotal).length;
+
+    synthFieldMeta.multiSelectionExplain = {
+      selectedCount: nTotal,
+      selectedTitles: shortTitles,
+      totalCollegesAny: compositeCandidates.length,
+      totalCollegesAll: totalOfferingAll,
+      evaluatedPoolSize: evalPoolSize,
+      evaluatedOfferingAll: evalOfferingAll,
+      missingFieldPenaltyMax: 4.5,
+      minBackupCoverage,
+      rulesSummary: [
+        `Candidate Pool: Ranks the top ${evalPoolSize} composite campuses out of ${compositeCandidates.length} U.S. universities offering at least 1 of your ${nTotal} majors (${evalOfferingAll} in this top pool offer all ${nTotal}/${nTotal}).`,
+        `Combined Field Score: Averages your weighted 0-100 pillars (Research, Caliber, Resources, 5-Yr Pay) across offered majors, subtracting 4.5 * (missing / ${nTotal}) points when a campus lacks one of your majors.`,
+        `Admission Chance & Range: Scores each offered major separately (enforcing direct-admit caps like CS or Business per major) and displays the mean chance alongside your per-major min-to-max range.`,
+        `Strictest-Major Backup Gate: A school qualifies as a Multi-Field Backup only if it offers ${minBackupCoverage}/${nTotal} majors AND every offered major clears >=52% probability and prerequisite gates. Mixed safe/capped campuses move to Targets & Trap Audit.`
+      ]
+    };
 
     const evaluated = compositeCandidates.slice(0, 78).map((cand, idx) => {
       const rank = idx + 1;
@@ -2214,16 +2667,56 @@
     const baseProb = baseEv.eligible ? baseEv.prob : 0;
     const levers = [];
 
-    // 1. Step 1A: Application Round
+    // 1. Step 1A: Application Round (including UChicago ED0 / SSEN Summer Alumni Round)
     const earlyType = String(school.early_type || "");
-    if (earlyType.includes("ED") && p.round !== "ED") {
+    const roundDisplayMap = {
+      RD: "Regular Decision (RD)",
+      EA: "Early Action (EA / REA / SCEA)",
+      ED: "Binding Early Decision (ED I / ED II)",
+      ED0_SSEN: uid === "144050" ? "UChicago ED0 / SSEN (Binding Sept 1-Oct 15)" : "UChicago ED0 / SSEN + ED Fallback"
+    };
+    if (uid === "144050") {
+      if (p.round !== "ED0_SSEN") {
+        const ssenPatch = { round: "ED0_SSEN" };
+        const ssenEv = evalPatch(ssenPatch);
+        const edEv = p.round !== "ED" ? evalPatch({ round: "ED" }) : baseEv;
+        const edComparison = p.round !== "ED" ? ` (standard Binding ED I/II reaches ${((edEv.eligible ? edEv.prob : 0) * 100).toFixed(1)}%)` : "";
+        levers.push({
+          id: "round",
+          stepNum: 1,
+          wizardQuestion: "Step 1 · Application Round & UChicago ED0 / SSEN",
+          currentValue: roundDisplayMap[p.round] || p.round,
+          proposedMove: `Apply UChicago ED0 / SSEN via Pre-College Summer Session${edComparison}`,
+          actionable: true,
+          patch: ssenPatch,
+          newProb: ssenEv.eligible ? ssenEv.prob : 0,
+          newEligible: ssenEv.eligible,
+          delta: (ssenEv.eligible ? ssenEv.prob : 0) - baseProb,
+          note: "Requires completing a residential or online UChicago Summer Session course; Sept 1-Oct 15 window with 3-week pre-Nov-1 decision & written release if deferred. Select EA on Common App + sign SSEN form in UChicago portal."
+        });
+      } else {
+        levers.push({
+          id: "round",
+          stepNum: 1,
+          wizardQuestion: "Step 1 · Application Round & UChicago ED0 / SSEN",
+          currentValue: "UChicago ED0 / SSEN (Binding Sept 1-Oct 15)",
+          proposedMove: "Already in highest-lift UChicago ED0 / SSEN binding round",
+          actionable: false,
+          patch: null,
+          newProb: baseProb,
+          newEligible: baseEv.eligible,
+          delta: 0,
+          note: "Select Early Action on Common App + submit SSEN Interest Form in UChicago Account; polish essays early (rushed essays still get rejected in 12 days)."
+        });
+      }
+    } else if (earlyType.includes("ED") && p.round !== "ED" && p.round !== "ED0_SSEN") {
       const edPatch = { round: "ED" };
       const edEv = evalPatch(edPatch);
       levers.push({
         id: "round",
         stepNum: 1,
         wizardQuestion: "Step 1 · Application Round",
-        currentValue: p.round === "EA" ? "Early Action (EA)" : "Regular Decision (RD)",
+        currentValue: roundDisplayMap[p.round] || p.round,
         proposedMove: "Apply Binding Early Decision (ED)",
         actionable: true,
         patch: edPatch,
@@ -2253,8 +2746,8 @@
         id: "round",
         stepNum: 1,
         wizardQuestion: "Step 1 · Application Round",
-        currentValue: p.round,
-        proposedMove: earlyType === "RD_ONLY" || !earlyType ? "Single Regular Decision pool only" : `Already in ${p.round} round`,
+        currentValue: roundDisplayMap[p.round] || p.round,
+        proposedMove: earlyType === "RD_ONLY" || !earlyType ? "Single Regular Decision pool only" : `Already using ${roundDisplayMap[p.round] || p.round}`,
         actionable: false,
         patch: null,
         newProb: baseProb,
@@ -2316,6 +2809,30 @@
         note: "Your citizenship, residency, and financial aid selection incur zero penalty here."
       });
     }
+
+    // 2b. Step 1C: Institutional Hooks Context (Relocated to Step 1 Residency & Round; never recommended as an actionable to-do)
+    const canLegacy = !school.is_public && !NO_LEGACY_UNITIDS.has(uid) && !p.legacy;
+    const legEv = canLegacy ? evalPatch({ hookLegacy: true, legacySchool: "" }) : null;
+    const athEv = !p.athlete ? evalPatch({ hookAthlete: true }) : null;
+    levers.push({
+      id: "hooks_context",
+      stepNum: 1,
+      wizardQuestion: "Step 1 · Institutional Hooks (Structural Context)",
+      currentValue: [p.athlete ? "Recruited Athlete" : "", p.legacy ? "Legacy" : "", p.firstGen ? "First-Gen" : "", p.questbridge ? "QuestBridge" : "", p.facultyChild ? "Faculty Child" : ""].filter(Boolean).join(", ") || "Unhooked",
+      proposedMove: [
+        legEv && legEv.eligible ? `Alumni Legacy: ${(legEv.prob * 100).toFixed(1)}%` : null,
+        athEv && athEv.eligible ? `Recruited Varsity Athlete: ${(athEv.prob * 100).toFixed(1)}%` : null
+      ].filter(Boolean).join(" · ") || "Active hooks already factored",
+      actionable: false,
+      isStructuralContext: true,
+      patch: null,
+      newProb: baseProb,
+      newEligible: baseEv.eligible,
+      delta: 0,
+      note: school.gender_only && !baseEv.eligible
+        ? (school.gender_note || `Single-gender charter (${school.gender_only} only).`)
+        : "Shown strictly to explain hooked peer outcomes in Step 1; excluded from your actionable winning path."
+    });
 
     // 3. Step 2: Intended Field / Restricted Direct-Admit Major Cap
     const shortFieldTitle = baseRun.fieldMeta.title.split("(")[0].trim();
@@ -2526,118 +3043,93 @@
       });
     }
 
-    // 7. Step 5: Standout Distinction
-    if (p.awardTier !== "international") {
+    // 7. Step 5: Standout Distinctions (Up to 3)
+    const distCount = p.distinctionsEval ? p.distinctionsEval.count : (p.awardTier !== "none" ? 1 : 0);
+    if (p.awardTier !== "international" || distCount < 2) {
       const nextDistTier = (p.awardTier === "none" || p.awardTier === "school_local" || p.awardTier === "state_regional") ? "national" : "international";
       const distPatch = {
         awardTier: nextDistTier,
         distinctionTitle: p.distinctionTitle || "Nationally Vetted Research, Creative, Policy, or Community Impact Project",
-        distinctionDesc: p.distinctionDesc || "Sustained 3-year initiative externally reviewed and adopted across 5,000+ community members or national panel."
+        distinctionDesc: p.distinctionDesc || "Sustained 3-year initiative externally reviewed and adopted across 5,000+ community members or national panel.",
+        distinctionTitle2: (rawProfile && rawProfile.distinctionTitle2) || "Corroborating State/National Leadership or Scholarly Distinction",
+        distinctionDesc2: (rawProfile && rawProfile.distinctionDesc2) || "Selected across 600+ applicants over 2 years with verifiable external review.",
+        awardTier2: "state_regional"
       };
       const distEv = evalPatch(distPatch);
       levers.push({
         id: "distinction",
         stepNum: 5,
-        wizardQuestion: "Step 5 · Standout Distinction",
-        currentValue: DISTINCTION_TIER_LABELS[p.awardTier] || "No External Distinction",
+        wizardQuestion: "Step 5 · Standout Distinctions (Up to 3)",
+        currentValue: distCount > 0 ? `${distCount}/3 entered · Top: ${DISTINCTION_TIER_LABELS[p.awardTier]}` : "0 of 3 distinctions entered",
         proposedMove: nextDistTier === "national"
-          ? "Build National Selective Recognition or Real-World Adopted Impact"
-          : "Achieve Global / Tier-1 International Selection",
+          ? "Add National / Adopted Primary Distinction + Corroborating 2nd Distinction"
+          : "Reach Global Tier-1 Primary Distinction + Corroborating 2nd Distinction",
         actionable: true,
         patch: distPatch,
         newProb: distEv.eligible ? distEv.prob : 0,
         newEligible: distEv.eligible,
         delta: (distEv.eligible ? distEv.prob : 0) - baseProb,
-        note: "Applies across any domain: journalism, civic policy adoption, arts/music, research, entrepreneurship, or competitions."
+        note: "Supports up to 3 distinctive qualifications across journalism, policy adoption, arts, research, entrepreneurship, work, or competitions."
       });
     } else {
       levers.push({
         id: "distinction",
         stepNum: 5,
-        wizardQuestion: "Step 5 · Standout Distinction",
-        currentValue: "Global / Tier-1 Selective Distinction",
-        proposedMove: "Standout distinction already at global Tier-1 ceiling",
+        wizardQuestion: "Step 5 · Standout Distinctions (Up to 3)",
+        currentValue: `${distCount}/3 entered · Global / Tier-1 Selective`,
+        proposedMove: "Standout distinctions already near ceiling",
         actionable: false,
         patch: null,
         newProb: baseProb,
         newEligible: baseEv.eligible,
         delta: 0,
-        note: "Highest external distinction tier already active."
+        note: "Highest external distinction tier and multi-distinction corroboration already active."
       });
     }
 
-    // 8. Step 6A: Holistic Portfolio Signals
-    const currentSignalCount = [
-      p.traits.personal_ownership,
-      p.traits.multi_year,
-      p.traits.recurring_responsibility,
-      p.traits.thematic_coherence,
-      p.traits.research,
-      p.traits.institutional_adoption
-    ].filter(Boolean).length;
-
-    if (currentSignalCount < 6) {
+    // 8. Step 6: Unified Holistic Portfolio (6 Coherent Units / Auto-Sense Paragraph)
+    const holEval = p.holisticEval || { activeCount: 0, dampedLift: 0 };
+    if (holEval.dampedLift < 0.72) {
       const holPatch = {
-        traitOwnership: true,
-        traitMultiYear: true,
-        traitResponsibility: true,
-        traitCoherence: true,
-        traitResearch: true,
-        traitAdoption: true
+        holisticMode: "structured",
+        holisticUnits: {
+          research: { enabled: true, level: "external_adoption" },
+          leadership: { enabled: true, level: "founder_scaled" },
+          project: { enabled: true, level: "multi_year_users" },
+          work_service: { enabled: true, level: "multi_year_mentor" },
+          team: { enabled: true, level: "captain_principal" },
+          coherence: { enabled: true, level: "deep_thread" }
+        }
       };
       const holEv = evalPatch(holPatch);
       levers.push({
         id: "holistic_signals",
         stepNum: 6,
-        wizardQuestion: "Step 6 · Holistic Application Signals",
-        currentValue: `${currentSignalCount} of 6 signals checked`,
-        proposedMove: "Demonstrate All 6 Signals (Ownership, 2+ Yrs, Duty, Coherence, Research, Adoption)",
+        wizardQuestion: "Step 6 · Holistic Portfolio (Paragraph or Units)",
+        currentValue: `${holEval.activeCount} of 6 portfolio units active`,
+        proposedMove: "Build Adopted Research/Project, Multi-Year Leadership, Responsibility & Major Coherence",
         actionable: true,
         patch: holPatch,
         newProb: holEv.eligible ? holEv.prob : 0,
         newEligible: holEv.eligible,
         delta: (holEv.eligible ? holEv.prob : 0) - baseProb,
-        note: "Calibrated from 3,901 graded peer dossiers comparing offers against denials."
+        note: "Unifies research adoption, multi-year club/org leadership, independent builds, coaching/work duty, and major coherence."
       });
     } else {
       levers.push({
         id: "holistic_signals",
         stepNum: 6,
-        wizardQuestion: "Step 6 · Holistic Application Signals",
-        currentValue: "6 of 6 signals checked",
-        proposedMove: "All 6 holistic portfolio signals active",
+        wizardQuestion: "Step 6 · Holistic Portfolio (Paragraph or Units)",
+        currentValue: `${holEval.activeCount} of 6 portfolio units at high depth`,
+        proposedMove: "Holistic portfolio depth already maximized",
         actionable: false,
         patch: null,
         newProb: baseProb,
         newEligible: baseEv.eligible,
         delta: 0,
-        note: "Full holistic signal set already active."
+        note: "Comprehensive holistic portfolio already active."
       });
     }
-
-    // 9. Step 6B: Non-Actionable Institutional Hooks Context (never recommended as a to-do, shown for transparency)
-    const canLegacy = !school.is_public && !NO_LEGACY_UNITIDS.has(uid) && !p.legacy;
-    const legEv = canLegacy ? evalPatch({ hookLegacy: true, legacySchool: "" }) : null;
-    const athEv = !p.athlete ? evalPatch({ hookAthlete: true }) : null;
-    levers.push({
-      id: "hooks_context",
-      stepNum: 6,
-      wizardQuestion: "Step 6 · Institutional Hooks (Structural Context)",
-      currentValue: [p.athlete ? "Recruited Athlete" : "", p.legacy ? "Legacy" : "", p.firstGen ? "First-Gen" : ""].filter(Boolean).join(", ") || "Unhooked",
-      proposedMove: [
-        legEv && legEv.eligible ? `Alumni Legacy: ${(legEv.prob * 100).toFixed(1)}%` : null,
-        athEv && athEv.eligible ? `Recruited Varsity Athlete: ${(athEv.prob * 100).toFixed(1)}%` : null
-      ].filter(Boolean).join(" · ") || "Active hooks already factored",
-      actionable: false,
-      isStructuralContext: true,
-      patch: null,
-      newProb: baseProb,
-      newEligible: baseEv.eligible,
-      delta: 0,
-      note: school.gender_only && !baseEv.eligible
-        ? (school.gender_note || `Single-gender charter (${school.gender_only} only).`)
-        : "Shown strictly to explain hooked peer outcomes; excluded from your actionable winning path."
-    });
 
     // Mark single levers that unlock targetProb on their own
     const singleWinningLevers = [];
@@ -2720,6 +3212,8 @@
     MATH_LEVEL_ORDER,
     MATH_LEVEL_LABELS,
     DISTINCTION_TIER_LABELS,
+    HOLISTIC_PORTFOLIO_UNITS,
+    UCHICAGO_SSEN_GUIDANCE,
     DEFAULT_RANKING_WEIGHTS,
     RANKING_WEIGHT_PRESETS,
     normalizeRankingWeights,
@@ -2729,6 +3223,9 @@
     parseAlevelString,
     concordTranscriptToGpa4,
     assessDistinctionText,
+    assessDistinctionList,
+    autoSenseHolisticParagraph,
+    evaluateHolisticPortfolio,
     computePeerSimilarity,
     findSimilarPeers,
     normalizeProfile,

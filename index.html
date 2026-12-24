@@ -54,6 +54,14 @@
               <strong>U.S. 4.0 GPA + AP</strong>
               <span>Computer Science · 3.96 UW · 1550 SAT</span>
             </button>
+            <button type="button" class="popover-item" role="menuitem" data-preset="uchicago_ssen_policy">
+              <strong>UChicago ED0 / SSEN</strong>
+              <span>Policy &amp; Econ · Summer Session · 1560 SAT</span>
+            </button>
+            <button type="button" class="popover-item" role="menuitem" data-preset="undecided_explore">
+              <strong>Exploring 3 Majors</strong>
+              <span>Econ, Policy or CS · 3.94 UW · 1530 SAT</span>
+            </button>
             <button type="button" class="popover-item" role="menuitem" data-preset="us_to_polisci">
               <strong>U.S. Test-Optional</strong>
               <span>Political Science · 3.92 UW · First-Gen</span>
@@ -73,10 +81,6 @@
             <button type="button" class="popover-item" role="menuitem" data-preset="ib_biomed">
               <strong>IB Diploma 43/45</strong>
               <span>Biological Sciences · California</span>
-            </button>
-            <button type="button" class="popover-item" role="menuitem" data-preset="undecided_explore">
-              <strong>Undecided / Exploring 3 Fields</strong>
-              <span>Econ, Policy or CS · 3.94 UW · 1530 SAT</span>
             </button>
           </div>
         </div>
@@ -125,13 +129,37 @@
               </div>
               <button type="button" class="btn btn-ghost btn-sm" id="btnSkipWizard">Skip to Results</button>
             </div>
+
+            <!-- SAMPLE PROFILES DIRECTLY ON WIZARD PAGE -->
+            <div class="wizard-samples-strip" id="wizardSamplesStrip">
+              <div class="wizard-samples-row">
+                <span class="wizard-samples-label">Try a sample:</span>
+                <div class="chip-toggle-group" id="wizardSampleChips">
+                  <button type="button" class="quick-pick-chip" data-wiz-preset="us_public_cs">U.S. 4.0 + AP (CS)</button>
+                  <button type="button" class="quick-pick-chip" data-wiz-preset="uchicago_ssen_policy">UChicago ED0 / SSEN</button>
+                  <button type="button" class="quick-pick-chip" data-wiz-preset="undecided_explore">Exploring 3 Majors</button>
+                  <button type="button" class="quick-pick-chip" data-wiz-preset="us_to_polisci">Test-Optional (First-Gen)</button>
+                  <button type="button" class="quick-pick-chip" data-wiz-preset="uk_alevel_econ">UK A-Levels (Econ)</button>
+                  <button type="button" class="quick-pick-chip" data-wiz-preset="india_cbse_eng">Indian CBSE (Eng)</button>
+                  <button type="button" class="quick-pick-chip" data-wiz-preset="ib_biomed">IB 43/45 (Bio)</button>
+                </div>
+              </div>
+              <div class="wizard-sample-status hidden" id="wizardSampleStatus">
+                <span id="wizardSampleStatusText">Sample loaded into wizard steps. Inspect or edit any step, or open results directly.</span>
+                <div class="inline-controls">
+                  <button type="button" class="btn btn-ghost btn-xs" id="btnWizardResetSeed">Clear Sample</button>
+                  <button type="button" class="btn btn-primary btn-xs" id="btnWizardSampleViewResults">Open Results</button>
+                </div>
+              </div>
+            </div>
+
             <div class="wizard-stepper" id="wizardStepper" role="tablist" aria-label="Profile wizard steps">
               <button type="button" class="wizard-step-pill is-active" role="tab" aria-selected="true" data-wiz-step="1">Residency &amp; Round</button>
               <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="2">Field</button>
               <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="3">Academics</button>
               <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="4">Prerequisites</button>
-              <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="5">Distinction</button>
-              <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="6">Holistic Signals</button>
+              <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="5">Distinctions</button>
+              <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="6">Holistic Portfolio</button>
               <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="7">Define Top 20</button>
             </div>
           </div>
@@ -142,26 +170,34 @@
             <button type="button" class="btn btn-ghost btn-xs" id="btnOpenWizard">Guided Wizard</button>
           </div>
 
-          <!-- STEP 1 (TOP): RESIDENCY, ROUND & FINANCIAL AID -->
+          <!-- STEP 1 (TOP): RESIDENCY, ROUND, FINANCIAL AID & INSTITUTIONAL HOOKS -->
           <div class="profile-step-block is-wiz-current" id="secDemographics" data-step="1">
             <button type="button" class="step-summary-row" data-edit-step="1" aria-expanded="false">
               <div class="step-summary-copy">
-                <span class="step-summary-label">Residency, Round &amp; Aid</span>
+                <span class="step-summary-label">Residency, Round, Aid &amp; Hooks</span>
                 <strong class="step-summary-val" id="badgeDemographics">US (NJ) · EA · No Aid</strong>
               </div>
               <span class="step-edit-tag">Edit</span>
             </button>
 
             <div class="step-editor-body">
-              <h3 class="wizard-question-title">Where are you applying from, in which round, and will you request need-based aid?</h3>
+              <h3 class="wizard-question-title">Where are you applying from, in which round, and do any financial-aid or institutional hooks apply?</h3>
 
               <div class="form-group">
                 <label for="roundSelect" class="field-label">Application Round</label>
                 <select id="roundSelect">
                   <option value="RD">Regular Decision (RD)</option>
                   <option value="EA">Early Action / Restrictive Early Action (EA / REA / SCEA)</option>
-                  <option value="ED">Binding Early Decision (ED I / ED II / SSEN)</option>
+                  <option value="ED">Binding Early Decision (ED I / ED II)</option>
+                  <option value="ED0_SSEN">UChicago ED0 / SSEN (Summer Session Binding Sept 1-Oct 15; ED elsewhere)</option>
                 </select>
+                <div id="roundSsenNote" class="prereq-callout prereq-ready hidden" style="margin-top:8px;margin-bottom:4px;">
+                  <div class="prereq-title">Verified UChicago ED0 / SSEN Rules &amp; Common App Trap</div>
+                  <div class="micro-note" style="color:var(--ink-2);">
+                    <strong>Eligibility &amp; Window:</strong> Rising seniors who completed any residential or online UChicago Pre-College Summer Session (or eligible 2026+ Partner Program / STARS Fly-In) apply Sept 1 to Oct 15 and receive binding decisions within ~3 weeks (before Nov 1), with a written release for Nov 1 ED I elsewhere if deferred or denied.<br />
+                    <strong>Critical Common App Rule:</strong> Select <strong>Early Action (EA)</strong> on Common App and sign the binding SSEN form inside your UChicago Account (picking ED on Common App locks your Nov 1 ED I dropdown if deferred). One reused Summer Session teacher letter satisfies the recommendation requirement, though rushed essays still face 12-day rejections.
+                  </div>
+                </div>
               </div>
 
               <div class="grid-2">
@@ -204,6 +240,21 @@
                     <option value="male">Male</option>
                     <option value="nonbinary">Non-binary</option>
                   </select>
+                </div>
+              </div>
+
+              <div class="form-group" style="padding-top:8px;border-top:1px dashed var(--border);">
+                <div class="field-label">Institutional Hooks (Optional; unchecked by default)</div>
+                <div class="chip-toggle-group">
+                  <label class="toggle-chip"><input type="checkbox" id="hookFirstGen" /><span>First-Gen</span></label>
+                  <label class="toggle-chip"><input type="checkbox" id="hookLegacy" /><span>Legacy</span></label>
+                  <label class="toggle-chip"><input type="checkbox" id="hookAthlete" /><span>Recruited Athlete</span></label>
+                  <label class="toggle-chip"><input type="checkbox" id="hookQuestbridge" /><span>QuestBridge</span></label>
+                  <label class="toggle-chip"><input type="checkbox" id="hookFaculty" /><span>Faculty Child</span></label>
+                </div>
+                <div id="legacySchoolWrap" class="hidden" style="margin-top:8px;">
+                  <label for="legacySchoolInput" class="field-label">Named Legacy University (opt.)</label>
+                  <input type="text" id="legacySchoolInput" placeholder="e.g., University of Pennsylvania" />
                 </div>
               </div>
 
@@ -285,7 +336,15 @@
                     <button type="button" class="btn btn-ghost btn-xs" id="btnClearMultiFields">Clear</button>
                   </div>
                   <div id="multiSelectedChips" class="chip-toggle-group" style="margin-bottom:8px;"></div>
-                  <div class="micro-note">Rankings, prerequisites, and backup checks combine all selected fields so capped majors never masquerade as safe backups.</div>
+                  <div class="multi-explain-card" id="multiSelectionRulesBox">
+                    <div class="prereq-title" style="margin-bottom:4px;">How Colleges Are Selected &amp; Scored Across Multiple Majors</div>
+                    <ul class="multi-rules-list" id="multiRulesList">
+                      <li><strong>Candidate Pool:</strong> Includes every college ranked in at least one of your selected majors, prioritizing campuses offering all N/N majors.</li>
+                      <li><strong>Combined Field Score:</strong> Averages your weighted 0-100 pillars across offered majors, minus up to 4.5 points proportional to any missing major.</li>
+                      <li><strong>Per-Major Chance &amp; Range:</strong> Scores each offered major separately (respecting direct-admit caps like CS or Business) and reports your mean chance plus min-to-max range.</li>
+                      <li><strong>Strictest-Major Backup Gate:</strong> A college qualifies as a Multi-Field Backup only when every offered major independently clears &gt;=52% and prerequisite gates.</li>
+                    </ul>
+                  </div>
                 </div>
 
                 <div class="form-group">
@@ -599,49 +658,123 @@
             </div>
           </div>
 
-          <!-- STEP 5: STANDOUT DISTINCTION (SEPARATED FROM HOLISTIC SIGNALS) -->
+          <!-- STEP 5: UP TO 3 STANDOUT DISTINCTIONS (SEPARATED FROM HOLISTIC PORTFOLIO) -->
           <div class="profile-step-block" id="secDistinction" data-step="5">
             <button type="button" class="step-summary-row" data-edit-step="5" aria-expanded="false">
               <div class="step-summary-copy">
-                <span class="step-summary-label">Standout Distinction</span>
-                <strong class="step-summary-val" id="badgeDistinction">Not entered yet</strong>
+                <span class="step-summary-label">Standout Distinctions (Up to 3)</span>
+                <strong class="step-summary-val" id="badgeDistinction">0 of 3 entered</strong>
               </div>
               <span class="step-edit-tag">Edit</span>
             </button>
 
             <div class="step-editor-body">
-              <h3 class="wizard-question-title">Describe your single most distinctive activity, project, creative work, honor, or responsibility.</h3>
+              <h3 class="wizard-question-title">Describe up to 3 distinctive qualifications, projects, creative works, honors, or responsibilities.</h3>
 
-              <div class="form-group">
-                <label for="distinctionTitleInput" class="field-label">Standout Activity, Project, Creative Work, Honor, or Responsibility</label>
-                <input type="text" id="distinctionTitleInput" placeholder="e.g., Investigative newspaper series, All-State cellist, 18 hr/wk family job, transit brief..." />
-              </div>
-
-              <div class="form-group">
-                <label for="distinctionDescInput" class="field-label">What You Did, Who It Reached, Vetting &amp; Duration</label>
-                <textarea id="distinctionDescInput" rows="3" placeholder="Describe your role, years or weekly hours, people/organizations reached, or any selective review, publication, or real-world adoption..."></textarea>
-              </div>
-
-              <!-- LIVE PRE-JUDGMENT ASSESSMENT PREVIEW (Shown BEFORE generating chances) -->
-              <div class="distinction-preview-card" id="distinctionPreviewBox">
-                <div class="distinction-preview-head">
-                  <span class="distinction-domain-txt" id="distDomainText">General Leadership &amp; Initiative</span>
-                  <span class="pill pill-neutral" id="distTierBadge">No External Distinction Yet</span>
+              <!-- DISTINCTION SLOT 1 -->
+              <div class="distinction-slot-card" id="distSlot1">
+                <div class="distinction-slot-head">
+                  <span class="field-label" style="margin:0;">Distinctive Qualification #1 (Primary Spike)</span>
                 </div>
-                <div class="distinction-signals-wrap" id="distSignalsWrap"></div>
-                <div class="micro-note" id="distCoachingNote"></div>
+                <div class="form-group">
+                  <label for="distinctionTitleInput" class="sr-only">Qualification #1 Title</label>
+                  <input type="text" id="distinctionTitleInput" placeholder="e.g., Investigative newspaper series, All-State cellist, 18 hr/wk job, adopted transit brief..." />
+                </div>
+                <div class="form-group">
+                  <label for="distinctionDescInput" class="sr-only">Qualification #1 Details</label>
+                  <textarea id="distinctionDescInput" rows="2" placeholder="Role, duration or weekly hours, people/orgs reached, and any selective review, publication, or adoption..."></textarea>
+                </div>
+                <div class="distinction-preview-card" id="distinctionPreviewBox">
+                  <div class="distinction-preview-head">
+                    <span class="distinction-domain-txt" id="distDomainText">General Leadership &amp; Initiative</span>
+                    <span class="pill pill-neutral" id="distTierBadge">No External Distinction Yet</span>
+                  </div>
+                  <div class="distinction-signals-wrap" id="distSignalsWrap"></div>
+                  <div class="micro-note" id="distCoachingNote"></div>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="awardTierSelect" class="field-label">Scope Calibration (#1)</label>
+                  <select id="awardTierSelect">
+                    <option value="auto" selected>Auto-assess scope from description above</option>
+                    <option value="international">Global or International Tier-1 Selection</option>
+                    <option value="national">National Selective Recognition or Adopted Impact</option>
+                    <option value="state_regional">State or Regional Selection &amp; Sustained Impact</option>
+                    <option value="school_local">School or Community Leadership &amp; Impact</option>
+                    <option value="none">No Separate External Distinction Yet</option>
+                  </select>
+                </div>
               </div>
 
-              <div class="form-group">
-                <label for="awardTierSelect" class="field-label">Scope &amp; Selectivity Calibration (Auto-assessed or adjust manually)</label>
-                <select id="awardTierSelect">
-                  <option value="auto" selected>Auto-assess scope from my description above</option>
-                  <option value="international">Global or International Tier-1 Selection</option>
-                  <option value="national">National Selective Recognition or Adopted Impact</option>
-                  <option value="state_regional">State or Regional Selection &amp; Sustained Impact</option>
-                  <option value="school_local">School or Community Leadership &amp; Impact</option>
-                  <option value="none">No Separate External Distinction Yet</option>
-                </select>
+              <!-- DISTINCTION SLOT 2 (Progressive disclosure up to 3) -->
+              <div class="distinction-slot-card hidden" id="distSlot2">
+                <div class="distinction-slot-head">
+                  <span class="field-label" style="margin:0;">Distinctive Qualification #2</span>
+                  <button type="button" class="btn btn-ghost btn-xs" id="btnRemoveDist2">Remove</button>
+                </div>
+                <div class="form-group">
+                  <label for="distinctionTitle2Input" class="sr-only">Qualification #2 Title</label>
+                  <input type="text" id="distinctionTitle2Input" placeholder="Second standout qualification, award, creative body, or sustained responsibility..." />
+                </div>
+                <div class="form-group">
+                  <label for="distinctionDesc2Input" class="sr-only">Qualification #2 Details</label>
+                  <textarea id="distinctionDesc2Input" rows="2" placeholder="What you accomplished, duration, scale, and selective vetting or community adoption..."></textarea>
+                </div>
+                <div class="distinction-preview-card" id="distinctionPreview2Box">
+                  <div class="distinction-preview-head">
+                    <span class="distinction-domain-txt" id="distDomain2Text">General Leadership &amp; Initiative</span>
+                    <span class="pill pill-neutral" id="distTier2Badge">Not Entered Yet</span>
+                  </div>
+                  <div class="distinction-signals-wrap" id="distSignals2Wrap"></div>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="awardTier2Select" class="field-label">Scope Calibration (#2)</label>
+                  <select id="awardTier2Select">
+                    <option value="auto" selected>Auto-assess scope from description above</option>
+                    <option value="international">Global or International Tier-1 Selection</option>
+                    <option value="national">National Selective Recognition or Adopted Impact</option>
+                    <option value="state_regional">State or Regional Selection &amp; Sustained Impact</option>
+                    <option value="school_local">School or Community Leadership &amp; Impact</option>
+                    <option value="none">None</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- DISTINCTION SLOT 3 (Progressive disclosure up to 3) -->
+              <div class="distinction-slot-card hidden" id="distSlot3">
+                <div class="distinction-slot-head">
+                  <span class="field-label" style="margin:0;">Distinctive Qualification #3</span>
+                  <button type="button" class="btn btn-ghost btn-xs" id="btnRemoveDist3">Remove</button>
+                </div>
+                <div class="form-group">
+                  <label for="distinctionTitle3Input" class="sr-only">Qualification #3 Title</label>
+                  <input type="text" id="distinctionTitle3Input" placeholder="Third standout qualification, honor, research output, or leadership impact..." />
+                </div>
+                <div class="form-group">
+                  <label for="distinctionDesc3Input" class="sr-only">Qualification #3 Details</label>
+                  <textarea id="distinctionDesc3Input" rows="2" placeholder="What you accomplished, duration, scale, and selective vetting or community adoption..."></textarea>
+                </div>
+                <div class="distinction-preview-card" id="distinctionPreview3Box">
+                  <div class="distinction-preview-head">
+                    <span class="distinction-domain-txt" id="distDomain3Text">General Leadership &amp; Initiative</span>
+                    <span class="pill pill-neutral" id="distTier3Badge">Not Entered Yet</span>
+                  </div>
+                  <div class="distinction-signals-wrap" id="distSignals3Wrap"></div>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="awardTier3Select" class="field-label">Scope Calibration (#3)</label>
+                  <select id="awardTier3Select">
+                    <option value="auto" selected>Auto-assess scope from description above</option>
+                    <option value="international">Global or International Tier-1 Selection</option>
+                    <option value="national">National Selective Recognition or Adopted Impact</option>
+                    <option value="state_regional">State or Regional Selection &amp; Sustained Impact</option>
+                    <option value="school_local">School or Community Leadership &amp; Impact</option>
+                    <option value="none">None</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="margin-top:8px;">
+                <button type="button" class="btn btn-secondary btn-xs" id="btnAddDistinction">+ Add Another Distinction (up to 3)</button>
               </div>
 
               <div class="inline-done-row">
@@ -650,52 +783,122 @@
             </div>
           </div>
 
-          <!-- STEP 6: HOLISTIC SIGNALS, ACTIVITY SLOTS & INSTITUTIONAL HOOKS (ZERO SEEDED BY DEFAULT) -->
+          <!-- STEP 6: UNIFIED HOLISTIC PORTFOLIO (PARAGRAPH AUTO-SENSE OR CHECKBOXES + DROPDOWNS; ZERO SEEDED; NO HOOKS) -->
           <div class="profile-step-block" id="secHolistic" data-step="6">
             <button type="button" class="step-summary-row" data-edit-step="6" aria-expanded="false">
               <div class="step-summary-copy">
-                <span class="step-summary-label">Holistic Signals &amp; Hooks</span>
-                <strong class="step-summary-val" id="badgeHolistic">0 signals · Unhooked</strong>
+                <span class="step-summary-label">Holistic Portfolio</span>
+                <strong class="step-summary-val" id="badgeHolistic">0 of 6 units</strong>
               </div>
               <span class="step-edit-tag">Edit</span>
             </button>
 
             <div class="step-editor-body">
-              <h3 class="wizard-question-title">Select any broader portfolio signals and institutional hooks that apply across your full application.</h3>
+              <h3 class="wizard-question-title">Summarize your broader activities in a paragraph (auto-sensed) or select portfolio units with checkboxes and dropdowns.</h3>
 
               <div class="form-group">
-                <div class="field-label">Holistic Application Signals (Unchecked by default; pick all that apply)</div>
-                <div class="chip-toggle-group">
-                  <label class="toggle-chip"><input type="checkbox" id="traitOwnership" /><span>Project Ownership</span></label>
-                  <label class="toggle-chip"><input type="checkbox" id="traitMultiYear" /><span>Multi-Year (2+ yrs)</span></label>
-                  <label class="toggle-chip"><input type="checkbox" id="traitResponsibility" /><span>Job / Coaching Duty</span></label>
-                  <label class="toggle-chip"><input type="checkbox" id="traitCoherence" /><span>Major Coherence</span></label>
-                  <label class="toggle-chip"><input type="checkbox" id="traitResearch" /><span>Research Output</span></label>
-                  <label class="toggle-chip"><input type="checkbox" id="traitAdoption" /><span>External Adoption</span></label>
-                </div>
-                <div class="micro-note">Calibrated from 3,901 graded applicant dossiers comparing admitted and denied portfolios.</div>
-              </div>
-
-              <div class="form-group">
-                <div class="field-label">Institutional Hooks</div>
-                <div class="chip-toggle-group">
-                  <label class="toggle-chip"><input type="checkbox" id="hookFirstGen" /><span>First-Gen</span></label>
-                  <label class="toggle-chip"><input type="checkbox" id="hookLegacy" /><span>Legacy</span></label>
-                  <label class="toggle-chip"><input type="checkbox" id="hookAthlete" /><span>Recruited Athlete</span></label>
-                  <label class="toggle-chip"><input type="checkbox" id="hookQuestbridge" /><span>QuestBridge</span></label>
-                  <label class="toggle-chip"><input type="checkbox" id="hookFaculty" /><span>Faculty Child</span></label>
-                </div>
-                <div id="legacySchoolWrap" class="hidden" style="margin-top:8px;">
-                  <label for="legacySchoolInput" class="field-label">Named Legacy University (opt.)</label>
-                  <input type="text" id="legacySchoolInput" placeholder="e.g., University of Pennsylvania" />
+                <div class="field-label">How Would You Like to Enter Your Holistic Portfolio?</div>
+                <div class="seg-control seg-full" id="holisticModeGroup" role="group" aria-label="Holistic portfolio input mode">
+                  <button type="button" class="seg-btn active" id="btnHolisticModeStructured" data-holistic-mode="structured">Checkboxes &amp; Dropdowns</button>
+                  <button type="button" class="seg-btn" id="btnHolisticModeParagraph" data-holistic-mode="paragraph">Write a Paragraph (Auto-Sense)</button>
                 </div>
               </div>
 
-              <details class="activities-subdrawer">
-                <summary>Optional Activity List Slots (<span id="actCountBadge">0</span>/10)</summary>
-                <div id="activitiesList" class="activities-list" style="margin-top:6px;"></div>
-                <button type="button" class="btn btn-secondary btn-xs" id="btnAddActivity">+ Add Activity</button>
-              </details>
+              <!-- MODE A: AUTO-SENSE PARAGRAPH -->
+              <div id="holisticPanelParagraph" class="hidden">
+                <div class="form-group">
+                  <label for="holisticParagraphInput" class="field-label">Paste or Write a Short Paragraph Covering Your Activities, Research, Clubs &amp; Duties</label>
+                  <textarea id="holisticParagraphInput" rows="4" placeholder="Example: Co-authored an urban transit research brief adopted by our city bus agency, served 3 years as Economics &amp; Debate Club president, and worked 10 hrs/wk tutoring middle-school math..."></textarea>
+                </div>
+                <div class="distinction-preview-card" id="holisticAutoPreviewBox">
+                  <div class="distinction-preview-head">
+                    <span class="distinction-domain-txt">Auto-Sensed Portfolio Units</span>
+                    <span class="pill pill-neutral tabular" id="holisticAutoCountBadge">0 units sensed</span>
+                  </div>
+                  <div class="distinction-signals-wrap" id="holisticAutoPillsWrap">
+                    <span class="micro-note">Write a sentence or two above and we will detect research adoption, multi-year club leadership, builds, work/coaching duties, and major coherence automatically.</span>
+                  </div>
+                  <div style="margin-top:6px;">
+                    <button type="button" class="btn btn-secondary btn-xs" id="btnCopySensedToUnits">Review &amp; Fine-Tune in Checkboxes &amp; Dropdowns</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- MODE B: UNIFIED COHERENT UNITS (CHECKBOX + DEPTH DROPDOWN PER UNIT; ZERO SEEDED BY DEFAULT) -->
+              <div id="holisticPanelStructured">
+                <div class="micro-note" style="margin-bottom:8px;">All units start unchecked (zero seeded). Check any unit that applies and choose its scope or duration level; every added unit strictly increases your holistic score.</div>
+                <div class="holistic-units-stack">
+                  <div class="holistic-unit-card">
+                    <label class="checkbox-row holistic-unit-head">
+                      <input type="checkbox" id="unitResearchCheck" />
+                      <strong>Research &amp; Independent Scholarship</strong>
+                    </label>
+                    <select id="unitResearchLevel" aria-label="Research depth and external adoption">
+                      <option value="working_paper">Independent study, lab assistance, or working paper</option>
+                      <option value="published_mentored" selected>Faculty-mentored manuscript, conference paper, or journal output</option>
+                      <option value="external_adoption">External adoption of research (used or cited by agency, lab, hospital, or org)</option>
+                    </select>
+                  </div>
+
+                  <div class="holistic-unit-card">
+                    <label class="checkbox-row holistic-unit-head">
+                      <input type="checkbox" id="unitLeadershipCheck" />
+                      <strong>Leadership, Student Club, Editorial, or Civic Org</strong>
+                    </label>
+                    <select id="unitLeadershipLevel" aria-label="Leadership and club duration">
+                      <option value="active_1yr">Single-year organizer, committee lead, or active member (1 yr)</option>
+                      <option value="multi_year_officer" selected>Multi-year club officer, editor, or captain (2+ yrs)</option>
+                      <option value="founder_scaled">Founder or president scaling measurable school/community impact (2+ yrs)</option>
+                    </select>
+                  </div>
+
+                  <div class="holistic-unit-card">
+                    <label class="checkbox-row holistic-unit-head">
+                      <input type="checkbox" id="unitProjectCheck" />
+                      <strong>Self-Directed Project, Startup, Technical Build, or Creative Series</strong>
+                    </label>
+                    <select id="unitProjectLevel" aria-label="Project or creative work adoption">
+                      <option value="prototype_portfolio">Self-initiated prototype, codebase, publication, or creative portfolio</option>
+                      <option value="multi_year_users" selected>Multi-year build or creative body with active users/audience (2+ yrs)</option>
+                      <option value="external_adoption">Externally adopted product, nonprofit, open-source tool, or commissioned work</option>
+                    </select>
+                  </div>
+
+                  <div class="holistic-unit-card">
+                    <label class="checkbox-row holistic-unit-head">
+                      <input type="checkbox" id="unitWorkCheck" />
+                      <strong>Paid Work, Family Caregiving, Coaching, or Regular Service</strong>
+                    </label>
+                    <select id="unitWorkLevel" aria-label="Paid job, caregiving, or coaching intensity">
+                      <option value="weekly_service">Weekly tutoring, youth coaching, or community volunteering (3-7 hrs/wk)</option>
+                      <option value="multi_year_mentor" selected>Multi-year coaching, clinic/shelter shift, or mentorship (2+ yrs)</option>
+                      <option value="heavy_work_family">Substantial paid job shifts or daily family caregiving (8+ hrs/wk)</option>
+                    </select>
+                  </div>
+
+                  <div class="holistic-unit-card">
+                    <label class="checkbox-row holistic-unit-head">
+                      <input type="checkbox" id="unitTeamCheck" />
+                      <strong>Varsity Athletics, Ensemble Arts, Debate, or Robotics Circuit</strong>
+                    </label>
+                    <select id="unitTeamLevel" aria-label="Varsity, ensemble, or competitive team role">
+                      <option value="multi_year_member" selected>Multi-year varsity, ensemble, debate, or robotics team commitment (2+ yrs)</option>
+                      <option value="captain_principal">Varsity captain, principal chair, or competitive squad lead (2+ yrs)</option>
+                    </select>
+                  </div>
+
+                  <div class="holistic-unit-card">
+                    <label class="checkbox-row holistic-unit-head">
+                      <input type="checkbox" id="unitCoherenceCheck" />
+                      <strong>Portfolio-Wide Major Coherence</strong>
+                    </label>
+                    <select id="unitCoherenceLevel" aria-label="Portfolio coherence with intended major">
+                      <option value="connected" selected>2+ activities above directly reinforce my intended major(s)</option>
+                      <option value="deep_thread">Sustained multi-year thread linking coursework, reading &amp; projects to major</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
 
               <div class="inline-done-row">
                 <button type="button" class="btn btn-secondary btn-xs btn-close-step">Done</button>
@@ -852,6 +1055,9 @@
                 </div>
               </div>
             </div>
+
+            <!-- Multi-Major College Selection & Backup Gate Banner (shown when Narrowed to N Fields is active) -->
+            <div id="multiFieldCanvasNotice" class="multi-canvas-notice hidden"></div>
 
             <!-- Standalone 4-Digit Federal CIP Granularity Notice (shown only when narrow CIP excludes broad-code flagships) -->
             <div id="narrowCipNotice" class="cip-scope-notice hidden"></div>

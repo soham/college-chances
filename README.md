@@ -1,17 +1,17 @@
 # Field-Specific College Chances & Verifiable Backups
 
-Static web application and unattended nightly data pipeline that evaluates an undergraduate applicant profile (in `r/collegeresults` format) across **all 330 federal undergraduate degree fields** and **1,232 U.S. four-year colleges and universities**.
+Static web application and unattended nightly data pipeline that evaluates an undergraduate applicant profile (in `r/collegeresults` format) across **all 331 selectable undergraduate degree fields** and **1,233 U.S. four-year colleges and universities**.
 
 ## Core Capabilities
 
 1. **All 330 Federal Undergraduate Fields, Undecided & Multi-Field Exploration + Editable Top-20 Weights**:
    - Ranks Top 20 programs and Top 21-90 Realistic Backups across Undecided / Exploratory campuses, 8 canonical merged disciplines, any of 322 4-digit federal CIP majors, or any user-selected bundle of N candidate fields.
    - Lets visitors customize the 4 Top-20 ranking pillar weights (Research & Peer Reputation, Student Caliber & Selectivity, Per-Student Resources, and 5-Year Graduate Pay) live inside the wizard and directly above the Field Landscape graph.
-   - Includes a per-college **What It Takes** counterfactual simulator auditing every wizard input to identify which single or combined move unlocks admission.
+   - Includes Wizard sample chips, relocated Step 1 Institutional Hooks, University of Chicago Summer Student Early Notification (`SSEN` / `ED0`) calibration, up to 3 Standout Distinctions, a unified 6-unit Holistic Portfolio (paragraph auto-sense or checkboxes + dropdowns), and a per-college **What It Takes** counterfactual simulator.
 2. **Primary Data Sources & Explicit Verification Tiers**:
    - **Tier 1 (Official Institutional & Federal)**: U.S. Department of Education College Scorecard Institution and Field-of-Study cohorts, university Common Data Sets (early vs regular rates, testing rules, residency caps), U.S. News 2027 verified rankings and peer reputation scores, and OpenAlex institutional and field citation metrics.
    - **Tier 2A / 2B (Proof-Backed Community Submissions)**: Profiles accompanied by decision screenshots or score report PDFs graded via SHA-256 deduplication, EXIF/PDF editing-tool checks, Error Level Analysis (ELA) pixel recompression uniformity, and Tesseract optical character recognition.
-   - **Tier 3A / 3B / 3C (Confidence-Graded Crowdsourced Feeds)**: 3,892+ posts across Reddit (`r/collegeresults` and `r/IntlToUSA`), College Confidential, and DC Urban Moms Forum 47, each scored `0%-95%` for internal consistency and counterfactual completeness.
+   - **Tier 3A / 3B / 3C (Confidence-Graded Crowdsourced Feeds)**: 3,911+ posts across Reddit (`r/collegeresults` and `r/IntlToUSA`), College Confidential (including UChicago `SSEN` / `ED0` cases), and DC Urban Moms Forum 47, each scored `0%-95%` for internal consistency and counterfactual completeness, using trait-invariant pool anchoring so adding positive activities is strictly monotonic.
 3. **Any High School Curriculum Worldwide (Zero Curriculum Lock-In)**:
    - Supports 14 grading systems natively with national-distribution concordances: U.S. 4.00 unweighted GPA, U.S. 100-point numeric transcripts, U.S. non-4.0 scales (4.33/5.0/6.0/12.0), British/Cambridge/Singapore GCE A-Levels and GCSEs, Indian CBSE/CISCE (ISC/ICSE)/State Boards (adjusting for internal Class 11 exam deflation), Canadian provincial percentages and Quebec CEGEP R-Score, International Baccalaureate (/45 and /42), French Baccalaureat (/20 Mention bands), German Abitur (1.0-4.0 inverted scale), Chinese High School and Gaokao (/750), Australian ATAR (0.00-99.95), 10-point national scales, Swiss Matura (1.0-6.0), and a Universal Custom Scale converter (normal or inverted).
 4. **All-Majors Subject-Prerequisite & Portfolio/Audition Checks (All 330 Fields)**:

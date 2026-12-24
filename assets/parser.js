@@ -174,6 +174,14 @@
       awardTier: "auto",
       distinctionTitle: "",
       distinctionDesc: "",
+      distinctionTitle2: "",
+      distinctionDesc2: "",
+      awardTier2: "auto",
+      distinctionTitle3: "",
+      distinctionDesc3: "",
+      awardTier3: "auto",
+      holisticMode: "paragraph",
+      holisticParagraph: "",
       awardsText: "",
       activities: [],
       decisionsText: ""
@@ -500,27 +508,49 @@
       }
     }
 
-    // Populate broad distinctive activity summary from top activity + awards
+    // Populate up to 3 standout distinctions + holistic portfolio paragraph from parsed awards & activities
+    const awLines = out.awardsText
+      ? out.awardsText.split(/\r?\n/).map((l) => l.replace(/^\s*(?:\d+[\.\)\-:]|[\*\-•])\s*/, "").trim()).filter(Boolean)
+      : [];
     if (out.activities.length > 0) {
       out.distinctionTitle = out.activities[0].title || out.activities[0].role || "";
-      const awFirst = (out.awardsText.split(/\r?\n/)[0] || "").replace(/^\s*(?:\d+[\.\)\-:]|[\*\-•])\s*/, "").trim();
-      out.distinctionDesc = [out.activities[0].description, awFirst ? `Honors: ${awFirst}` : ""].filter(Boolean).join(". ").slice(0, 320);
-    } else if (out.awardsText) {
-      const awLines = out.awardsText.split(/\r?\n/).map((l) => l.replace(/^\s*(?:\d+[\.\)\-:]|[\*\-•])\s*/, "").trim()).filter(Boolean);
+      out.distinctionDesc = [out.activities[0].description, awLines[0] ? `Honors: ${awLines[0]}` : ""].filter(Boolean).join(". ").slice(0, 320);
+      if (out.activities[1] || awLines[1]) {
+        out.distinctionTitle2 = (out.activities[1] ? (out.activities[1].title || out.activities[1].role) : awLines[1] || "").slice(0, 90);
+        out.distinctionDesc2 = (out.activities[1] ? [out.activities[1].description, awLines[1] ? `Honors: ${awLines[1]}` : ""].filter(Boolean).join(". ") : awLines[1] || "").slice(0, 280);
+      }
+      if (awLines[2] || out.activities[2]) {
+        out.distinctionTitle3 = (awLines[2] || (out.activities[2] && (out.activities[2].title || out.activities[2].role)) || "").slice(0, 90);
+        out.distinctionDesc3 = (out.activities[2] ? out.activities[2].description : awLines[2] || "").slice(0, 280);
+      }
+      out.holisticParagraph = out.activities
+        .map((a) => `${a.role || a.title}: ${a.description} (${a.years || 2} yrs)`)
+        .join(". ")
+        .slice(0, 900);
+    } else if (awLines.length > 0) {
       out.distinctionTitle = (awLines[0] || "").slice(0, 80);
-      out.distinctionDesc = awLines.slice(0, 3).join("; ").slice(0, 300);
+      out.distinctionDesc = awLines.slice(0, 2).join("; ").slice(0, 300);
+      if (awLines[2]) {
+        out.distinctionTitle2 = awLines[2].slice(0, 80);
+        out.distinctionDesc2 = awLines[2].slice(0, 260);
+      }
     }
 
-    // Decisions Section (for Submit Data tab!)
+    // Decisions Section (for Submit Data tab & SSEN/ED0 round detection!)
     const decSec = extractSection(
       text,
       /^(?:Decisions?(?:\s*\(indicate\s+ED\/EA[^)]*\))?|Acceptances?|Results?)\b/i,
       /^(?:Additional\s+Information|Reflection|Final\s+Thoughts|Note)\b/i
     );
-    if (decSec) {
+    if (/\b(?:SSEN|ED\s*0|Summer\s+Student\s+Early\s+Notification)\b/i.test(text)) {
+      out.round = "ED0_SSEN";
+    } else if (decSec) {
       out.decisionsText = decSec.slice(0, 1200);
-      if (/\bED[12I0]?\b/.test(decSec) || /\bSSEN\b/i.test(decSec)) out.round = "ED";
+      if (/\bED[12I]?\b/.test(decSec)) out.round = "ED";
       else if (/\b(?:REA|SCEA|EA)\b/.test(decSec)) out.round = "EA";
+    }
+    if (decSec && !out.decisionsText) {
+      out.decisionsText = decSec.slice(0, 1200);
     }
 
     return out;
