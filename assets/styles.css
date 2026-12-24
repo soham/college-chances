@@ -2170,6 +2170,27 @@ textarea:focus {
   font-size: 0.84375rem;
 }
 
+.data-load-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-load-banner.is-error {
+  background: var(--red-bg);
+  border-color: var(--red-border);
+  color: var(--red);
+}
+
 /* HOVER STATES GATED FOR POINTER DEVICES ONLY */
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover {

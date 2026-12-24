@@ -25,6 +25,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from .bundle_shards import write_sharded_bundles
 from .confidence_grader import grade_crowdsourced_post
 from .curricula import extract_any_curriculum_from_text
 from .config import (
@@ -399,6 +400,7 @@ def run_nightly_refresh(tmp_dir: Path) -> dict[str, Any]:
     meta["upstream_health"] = upstream_headers
 
     # Stamp catalog generated_at_utc too so UI reflects verified nightly check
+    cat: dict[str, Any] | None = None
     if cat_path.exists():
         cat = json.loads(cat_path.read_text(encoding="utf-8"))
         cat["generated_at_utc"] = now_iso
@@ -406,6 +408,8 @@ def run_nightly_refresh(tmp_dir: Path) -> dict[str, Any]:
 
     cs_path.write_text(json.dumps(crowdsourced, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    if cat is not None:
+        write_sharded_bundles(DATA_DIR, cat, crowdsourced, meta)
 
     return {
         "refreshed_at_utc": now_iso,

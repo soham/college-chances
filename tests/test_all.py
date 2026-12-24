@@ -873,6 +873,34 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
         finally:
             sub_file.write_text(orig_text, encoding="utf-8")
 
+    def test_sharded_bundles_lossless_and_edge_safe(self) -> None:
+        import gzip
+        from pipeline.bundle_shards import reassemble_sharded_bundles
+
+        shards_dir = DATA_DIR / "shards"
+        self.assertTrue((shards_dir / "manifest.json").exists(), "Missing data/shards/manifest.json")
+        for shard_file in shards_dir.glob("*.json"):
+            raw = shard_file.read_bytes()
+            gz = gzip.compress(raw)
+            self.assertLessEqual(
+                len(raw),
+                175_000,
+                f"Shard {shard_file.name} raw size {len(raw)} exceeds 175 KB edge ceiling",
+            )
+            self.assertLessEqual(
+                len(gz),
+                45_000,
+                f"Shard {shard_file.name} gzip size {len(gz)} exceeds 45 KB edge ceiling",
+            )
+
+        reassembled_cat, reassembled_cs, reassembled_meta = reassemble_sharded_bundles(shards_dir)
+        self.assertEqual(reassembled_cat["field_count"], self.catalog["field_count"])
+        self.assertEqual(reassembled_cat["school_count"], self.catalog["school_count"])
+        self.assertEqual(len(reassembled_cat["fields"]), len(self.catalog["fields"]))
+        self.assertEqual(set(reassembled_cat["schools"].keys()), set(self.catalog["schools"].keys()))
+        self.assertEqual(len(reassembled_cs["peers"]), len(self.crowdsourced["peers"]))
+        self.assertEqual(reassembled_meta["field_count"], self.meta["field_count"])
+
 
 if __name__ == "__main__":
     unittest.main()

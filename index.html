@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>College Chances · Field Rankings &amp; Verifiable Backups</title>
-  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='2.5' y='2.5' width='19' height='19' rx='5' fill='%23ffffff' stroke='%230f4c5c' stroke-width='2'/%3E%3Cpath d='M7 15.5L10.5 11.5L13.5 13.5L17 8.5' stroke='%230f4c5c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='17' cy='8.5' r='1.75' fill='%230f4c5c'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/styles.css?v=20261224b" />
 </head>
 <body>
   <header class="topbar">
@@ -17,11 +18,11 @@
         </svg>
         <h1 class="brand-title">College Chances</h1>
         <div class="meta-inline" id="datasetMetaBox" title="Refreshed nightly via GitHub Actions">
-          <span><strong id="metaFieldCount">330</strong> fields</span>
+          <span><strong id="metaFieldCount">331</strong> fields</span>
           <span class="dot-sep" aria-hidden="true">·</span>
-          <span><strong id="metaSchoolCount">1,237</strong> colleges</span>
+          <span><strong id="metaSchoolCount">1,233</strong> colleges</span>
           <span class="dot-sep" aria-hidden="true">·</span>
-          <span><strong id="metaPeerCount">3,901</strong> graded outcomes</span>
+          <span><strong id="metaPeerCount">3,911</strong> graded outcomes</span>
           <span class="sr-only" id="metaUpdatedText">Loading latest nightly snapshot...</span>
         </div>
       </div>
@@ -104,6 +105,10 @@
   </div>
 
   <main class="container app-shell">
+    <div id="dataLoadBanner" class="data-load-banner" role="status" aria-live="polite">
+      <span id="dataLoadStatusText">Loading field catalog and graded peer outcomes...</span>
+      <button type="button" class="btn btn-secondary btn-xs hidden" id="btnRetryDataLoad">Retry Load</button>
+    </div>
     <!-- TAB 1: GUIDED WIZARD -> CALM INTERACTIVE DASHBOARD -->
     <section id="tab-evaluator" class="tab-panel active is-wizard-mode">
       <!-- Mobile compact profile bar (visible <980px in Results Mode so chart & results lead on phone viewports) -->
@@ -312,7 +317,17 @@
                     </svg>
                     <input type="text" id="fieldSearchInput" placeholder="Search Undecided or 330 majors (e.g., Nursing, Architecture, History)..." aria-label="Filter undergraduate fields" />
                   </div>
-                  <select id="fieldSelect" aria-label="Select undergraduate field"></select>
+                  <select id="fieldSelect" aria-label="Select undergraduate field">
+                    <option value="GRP_CS" selected>Computer Science &amp; Computing</option>
+                    <option value="GRP_ENG_ALL">Engineering (All Core Disciplines)</option>
+                    <option value="GRP_BUS">Business, Finance &amp; Management</option>
+                    <option value="GRP_ECON">Economics &amp; Quantitative Econometrics</option>
+                    <option value="GRP_BIO">Biological &amp; Biomedical Sciences</option>
+                    <option value="GRP_POLICY">Public Policy &amp; Social Policy Analysis</option>
+                    <option value="GRP_POLISCI">Political Science, Government &amp; IR</option>
+                    <option value="GRP_MATH_STAT">Mathematics &amp; Statistics</option>
+                    <option value="UNDECIDED">Undecided / Exploratory</option>
+                  </select>
                   <div id="selectedFieldNote" class="micro-note"></div>
                 </div>
               </div>
@@ -1331,9 +1346,9 @@
     <div class="drawer-body" id="drawerBodyContent"></div>
   </aside>
 
-  <script src="assets/engine.js"></script>
-  <script src="assets/parser.js"></script>
-  <script src="assets/proof_grader.js"></script>
-  <script src="assets/app.js"></script>
+  <script src="assets/engine.js?v=20261224b"></script>
+  <script src="assets/parser.js?v=20261224b"></script>
+  <script src="assets/proof_grader.js?v=20261224b"></script>
+  <script src="assets/app.js?v=20261224b"></script>
 </body>
 </html>

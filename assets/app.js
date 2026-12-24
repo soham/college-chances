@@ -13,6 +13,9 @@
   let CROWDSOURCED = null;
   let META = null;
   let VERIFIED_SUBS = [];
+  let DATA_LOADING = false;
+  let DATA_LOAD_FAILED = false;
+  const ASSET_CACHE_TAG = "20261224b";
   let HOLISTIC_MODE = "structured"; // "structured" | "paragraph"
   let VISIBLE_DISTINCTIONS = 1; // 1..3
   let ACTIVE_WIZ_SAMPLE = null;
@@ -689,6 +692,7 @@
 
   function populateFieldSelector(filterText) {
     const sel = el("fieldSelect");
+    if (!sel || !CATALOG) return;
     const currentVal = sel.value || "GRP_CS";
     const q = (filterText || "").toLowerCase().trim();
     const fields = CATALOG.fields || [];
@@ -856,6 +860,7 @@
   }
 
   function updateSelectedFieldNote() {
+    if (!CATALOG) return;
     const code = el("fieldSelect").value;
     const f = (CATALOG.fields || []).find((x) => x.code === code);
     const noteEl = el("selectedFieldNote");
@@ -1472,7 +1477,7 @@
     const cipNotice = el("narrowCipNotice");
     if (cipNotice) {
       const mergedCode = !f.is_group ? resolveMergedGroupForCip2(f.cip2) : null;
-      const mergedField = mergedCode ? (CATALOG.fields || []).find((x) => x.code === mergedCode) : null;
+      const mergedField = (mergedCode && CATALOG) ? (CATALOG.fields || []).find((x) => x.code === mergedCode) : null;
       if (!f.is_group && (f.notable_non_offering || []).length >= 2 && mergedField) {
         const examples = f.notable_non_offering.slice(0, 3).join(", ");
         cipNotice.classList.remove("hidden");
@@ -2302,8 +2307,37 @@
     return scored.slice(0, limit);
   }
 
+  function recalculatePreloadPreview() {
+    if (!window.CollegeChancesEngine || typeof window.CollegeChancesEngine.normalizeProfile !== "function") return;
+    const rawProfile = readFormProfile();
+    const p = window.CollegeChancesEngine.normalizeProfile(rawProfile);
+    if (el("liveConcordanceText")) {
+      el("liveConcordanceText").textContent = `${p.gpa4.toFixed(2)} / 4.00`;
+      if (el("liveConcordanceBox")) el("liveConcordanceBox").title = p.gpaBasis || "";
+    }
+    const selOpt = el("fieldSelect") && el("fieldSelect").selectedOptions && el("fieldSelect").selectedOptions[0];
+    const fallbackTitle = selOpt ? selOpt.textContent : "Computer Science & Computing";
+    updateRailSummaryBadges({
+      profile: p,
+      fieldMeta: {
+        title: fallbackTitle,
+        subFields: CANDIDATE_FIELDS.map((c) => ({ code: c, title: c }))
+      },
+      top20ByRank: []
+    });
+    renderDistinctionPreview({ profile: p, fieldMeta: { title: fallbackTitle } });
+    if (!LAST_EVAL && el("top20Container")) {
+      el("top20Container").innerHTML = DATA_LOAD_FAILED
+        ? `<div class="empty-state-box">Dataset download was interrupted. Click <strong>Retry Load</strong> at the top of the page to load university rankings.</div>`
+        : `<div class="empty-state-box">Loading 1,233 colleges and 3,911 graded peer outcomes...</div>`;
+    }
+  }
+
   function recalculate() {
-    if (!CATALOG || !CROWDSOURCED) return;
+    if (!CATALOG || !CROWDSOURCED) {
+      recalculatePreloadPreview();
+      return;
+    }
     mergeAllPeers();
     const rawProfile = readFormProfile();
     const res = window.CollegeChancesEngine.rankFieldForProfile(CATALOG, CROWDSOURCED, rawProfile);
@@ -2714,8 +2748,217 @@
     });
   }
 
-  async function init() {
-    // Primary topbar tabs
+  async function fetchJsonWithRetry(url, timeoutMs = 8000, retries = 2) {
+    let lastErr = null;
+    for (let attempt = 0; attempt <= retries; attempt += 1) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs + attempt * 3000);
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const reqUrl = attempt === 0 ? url : `${url}${sep}retry=${attempt}_${Date.now()}`;
+        const resp = await fetch(reqUrl, {
+          signal: controller.signal,
+          cache: attempt === 0 ? "default" : "reload"
+        });
+        clearTimeout(timer);
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status} for ${url}`);
+        }
+        return await resp.json();
+      } catch (err) {
+        clearTimeout(timer);
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error(`Failed to fetch ${url}`);
+  }
+
+  async function mapWithConcurrency(items, concurrency, worker) {
+    const results = new Array(items.length);
+    let cursor = 0;
+    async function next() {
+      while (cursor < items.length) {
+        const idx = cursor;
+        cursor += 1;
+        results[idx] = await worker(items[idx], idx);
+      }
+    }
+    const runners = [];
+    const width = Math.max(1, Math.min(concurrency, items.length));
+    for (let i = 0; i < width; i += 1) {
+      runners.push(next());
+    }
+    await Promise.all(runners);
+    return results;
+  }
+
+  function applyLoadedMeta(metaObj) {
+    if (!metaObj) return;
+    META = metaObj;
+    if (el("metaFieldCount") && metaObj.field_count) {
+      el("metaFieldCount").textContent = Number(metaObj.field_count).toLocaleString();
+    }
+    if (el("metaSchoolCount") && metaObj.school_count) {
+      el("metaSchoolCount").textContent = Number(metaObj.school_count).toLocaleString();
+    }
+    if (el("metaPeerCount") && metaObj.total_graded_crowdsourced_records) {
+      el("metaPeerCount").textContent = Number(metaObj.total_graded_crowdsourced_records).toLocaleString();
+    }
+    if (metaObj.generated_at_utc) {
+      const snapTxt = `Nightly refresh active · Snapshot ${String(metaObj.generated_at_utc).replace("T", " ").replace("Z", " UTC")}`;
+      if (el("metaUpdatedText")) el("metaUpdatedText").textContent = snapTxt;
+      if (el("datasetMetaBox")) el("datasetMetaBox").title = snapTxt;
+    }
+  }
+
+  async function loadDatasetBundles() {
+    if (DATA_LOADING) return;
+    DATA_LOADING = true;
+    DATA_LOAD_FAILED = false;
+
+    const banner = el("dataLoadBanner");
+    const statusTxt = el("dataLoadStatusText");
+    const retryBtn = el("btnRetryDataLoad");
+    if (banner) {
+      banner.classList.remove("hidden", "is-error");
+    }
+    if (retryBtn) retryBtn.classList.add("hidden");
+    if (statusTxt) statusTxt.textContent = "Loading field catalog and graded peer outcomes...";
+
+    try {
+      const subPromise = fetchJsonWithRetry(`data/verified_submissions.json?v=${ASSET_CACHE_TAG}`, 6000, 1).catch(() => null);
+      let loadedViaShards = false;
+
+      try {
+        const manifest = await fetchJsonWithRetry(`data/shards/manifest.json?v=${ASSET_CACHE_TAG}`, 7000, 2);
+        if (manifest && Array.isArray(manifest.school_shards) && Array.isArray(manifest.field_shards)) {
+          applyLoadedMeta(manifest.meta);
+          const vTag = encodeURIComponent(manifest.version || ASSET_CACHE_TAG);
+          const shardJobs = [
+            { kind: "cat_head", file: manifest.catalog_head },
+            { kind: "crowd_head", file: manifest.crowd_head },
+            ...manifest.school_shards.map((f, idx) => ({ kind: "school", idx, file: f })),
+            ...manifest.field_shards.map((f, idx) => ({ kind: "field", idx, file: f })),
+            ...manifest.peer_shards.map((f, idx) => ({ kind: "peer", idx, file: f }))
+          ];
+          let completed = 0;
+          const total = shardJobs.length;
+          const updateProgress = () => {
+            if (statusTxt) {
+              statusTxt.textContent = `Loading field catalog and peer outcomes (${completed} of ${total} chunks)...`;
+            }
+          };
+          updateProgress();
+
+          const payloads = await mapWithConcurrency(shardJobs, 6, async (job) => {
+            const data = await fetchJsonWithRetry(`data/shards/${job.file}?v=${vTag}`, 8000, 2);
+            completed += 1;
+            updateProgress();
+            return { job, data };
+          });
+
+          let catHead = {};
+          let crowdHead = {};
+          const schoolParts = new Array(manifest.school_shards.length);
+          const fieldParts = new Array(manifest.field_shards.length);
+          const peerParts = new Array(manifest.peer_shards.length);
+
+          payloads.forEach(({ job, data }) => {
+            if (job.kind === "cat_head") catHead = data;
+            else if (job.kind === "crowd_head") crowdHead = data;
+            else if (job.kind === "school") schoolParts[job.idx] = data;
+            else if (job.kind === "field") fieldParts[job.idx] = data;
+            else if (job.kind === "peer") peerParts[job.idx] = data;
+          });
+
+          const schools = {};
+          schoolParts.forEach((part) => Object.assign(schools, part || {}));
+          const fields = [];
+          fieldParts.forEach((part) => {
+            if (Array.isArray(part)) fields.push(...part);
+          });
+          const peers = [];
+          peerParts.forEach((part) => {
+            if (Array.isArray(part)) peers.push(...part);
+          });
+
+          CATALOG = { ...catHead, schools, fields };
+          CROWDSOURCED = { ...crowdHead, peers };
+          loadedViaShards = true;
+        }
+      } catch (_shardErr) {
+        loadedViaShards = false;
+      }
+
+      if (!loadedViaShards) {
+        if (statusTxt) statusTxt.textContent = "Loading full field catalog and peer dataset...";
+        const [catData, csData, metaData] = await Promise.all([
+          fetchJsonWithRetry(`data/catalog.json?v=${ASSET_CACHE_TAG}`, 15000, 1),
+          fetchJsonWithRetry(`data/crowdsourced.json?v=${ASSET_CACHE_TAG}`, 15000, 1),
+          fetchJsonWithRetry(`data/meta.json?v=${ASSET_CACHE_TAG}`, 8000, 1)
+        ]);
+        CATALOG = catData;
+        CROWDSOURCED = csData;
+        applyLoadedMeta(metaData);
+      }
+
+      const subData = await subPromise;
+      if (Array.isArray(subData)) {
+        VERIFIED_SUBS = subData;
+      }
+
+      const savedFieldVal = el("fieldSelect") ? el("fieldSelect").value : "GRP_CS";
+      const savedFilter = el("fieldSearchInput") ? el("fieldSearchInput").value : "";
+      populateFieldSelector(savedFilter);
+      if (el("fieldSelect") && Array.from(el("fieldSelect").options).some((o) => o.value === savedFieldVal)) {
+        el("fieldSelect").value = savedFieldVal;
+        updateSelectedFieldNote();
+      }
+      populateMultiFieldSelector(el("multiFieldSearchInput") ? el("multiFieldSearchInput").value : "");
+      renderMultiFieldChips();
+      renderMethodologyTab();
+      renderCommunitySubmissions();
+      recalculate();
+
+      // Complete any drawer deep-links (?wit=<unitid> or ?audit=<unitid>) once data is ready
+      try {
+        const qs = new URLSearchParams(window.location.search || "");
+        if (qs.get("wit") && EVAL_BY_UID[qs.get("wit")]) {
+          setWorkbenchMode("results");
+          openSchoolDrawer(qs.get("wit"), "what_it_takes");
+        } else if (qs.get("audit") && EVAL_BY_UID[qs.get("audit")]) {
+          setWorkbenchMode("results");
+          openSchoolDrawer(qs.get("audit"), "audit");
+        }
+      } catch (_e) {
+        // ignore malformed query string
+      }
+
+      if (banner) banner.classList.add("hidden");
+    } catch (_err) {
+      DATA_LOAD_FAILED = true;
+      if (banner) {
+        banner.classList.remove("hidden");
+        banner.classList.add("is-error");
+      }
+      if (statusTxt) {
+        statusTxt.textContent = "Dataset download was interrupted. Check your connection and click Retry Load.";
+      }
+      if (retryBtn) retryBtn.classList.remove("hidden");
+      recalculatePreloadPreview();
+    } finally {
+      DATA_LOADING = false;
+    }
+  }
+
+  function init() {
+    if (el("btnRetryDataLoad")) {
+      el("btnRetryDataLoad").addEventListener("click", () => {
+        loadDatasetBundles();
+      });
+    }
+
+    // Primary topbar tabs (bound synchronously before network fetches so UI is immediately responsive)
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -2729,32 +2972,7 @@
       });
     });
 
-    // Fetch static JSON bundles
-    const [catResp, csResp, metaResp, subResp] = await Promise.all([
-      fetch("data/catalog.json"),
-      fetch("data/crowdsourced.json"),
-      fetch("data/meta.json"),
-      fetch("data/verified_submissions.json").catch(() => null)
-    ]);
-    CATALOG = await catResp.json();
-    CROWDSOURCED = await csResp.json();
-    META = await metaResp.json();
-    if (subResp && subResp.ok) {
-      VERIFIED_SUBS = await subResp.json();
-    }
-
-    el("metaFieldCount").textContent = Number(META.field_count).toLocaleString();
-    el("metaSchoolCount").textContent = Number(META.school_count).toLocaleString();
-    el("metaPeerCount").textContent = Number(META.total_graded_crowdsourced_records).toLocaleString();
-    const snapTxt = `Nightly refresh active · Snapshot ${META.generated_at_utc.replace("T", " ").replace("Z", " UTC")}`;
-    el("metaUpdatedText").textContent = snapTxt;
-    el("datasetMetaBox").title = snapTxt;
-
-    populateFieldSelector("");
-    populateMultiFieldSelector("");
-    renderMultiFieldChips();
     syncWeightControlsUI();
-    renderMethodologyTab();
     setupRedactorCanvas();
     setupSubmissionHandlers();
     renderCommunitySubmissions();
@@ -2974,7 +3192,7 @@
 
     el("btnRunParse").addEventListener("click", () => {
       const raw = el("rawRedditInput").value;
-      const parsed = window.CollegeChancesParser.parseRedditProfile(raw, CATALOG.fields);
+      const parsed = window.CollegeChancesParser.parseRedditProfile(raw, CATALOG ? CATALOG.fields : []);
       const sensed = window.CollegeChancesEngine.autoSenseHolisticParagraph(parsed.holisticParagraph || "", parsed.majorFreeText || parsed.fieldCode);
       applyPresetObject({
         ...parsed,
@@ -3172,16 +3390,12 @@
         setWorkbenchMode("results");
         switchExplorerView(qs.get("view"));
       }
-      if (qs.get("wit") && EVAL_BY_UID[qs.get("wit")]) {
-        setWorkbenchMode("results");
-        openSchoolDrawer(qs.get("wit"), "what_it_takes");
-      } else if (qs.get("audit") && EVAL_BY_UID[qs.get("audit")]) {
-        setWorkbenchMode("results");
-        openSchoolDrawer(qs.get("audit"), "audit");
-      }
     } catch (_e) {
       // ignore malformed query string
     }
+
+    // Stream edge-safe dataset shards asynchronously without blocking UI interactions
+    loadDatasetBundles();
   }
 
   document.addEventListener("DOMContentLoaded", init);

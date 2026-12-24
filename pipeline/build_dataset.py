@@ -32,6 +32,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from .bundle_shards import write_sharded_bundles
 from .confidence_grader import grade_crowdsourced_post
 from .curricula import SUPPORTED_CURRICULA, extract_any_curriculum_from_text
 from .prerequisites import INSTITUTION_PREREQ_RULES, PREREQ_ARCHETYPES, resolve_prereq_archetype_for_field
@@ -1459,6 +1460,7 @@ def build_all(refresh_remote: bool = False) -> dict[str, Any]:
     (DATA_DIR / "catalog.json").write_text(json.dumps(catalog_payload, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     (DATA_DIR / "crowdsourced.json").write_text(json.dumps(crowdsourced_payload, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     (DATA_DIR / "meta.json").write_text(json.dumps(meta_payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    write_sharded_bundles(DATA_DIR, catalog_payload, crowdsourced_payload, meta_payload)
     if not (DATA_DIR / "verified_submissions.json").exists():
         (DATA_DIR / "verified_submissions.json").write_text("[]\n", encoding="utf-8")
 
