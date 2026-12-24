@@ -73,15 +73,16 @@ VERIFICATION_TIERS: dict[str, dict[str, Any]] = {
 DOCUMENTED_JUDGMENTS: list[dict[str, str]] = [
     {
         "id": "J1_FIELD_RANKING_WEIGHTS",
-        "title": "Composite Field Ranking Formula (Research Reputation + Academic Selectivity)",
-        "confidence": "unscored judgment confidence: 76%-86%; reason: balances scholarly citation output, doctoral training scale, peer reputation, and undergraduate selectivity across research universities and undergraduate-only liberal arts colleges",
+        "title": "Composite Field Ranking Formula (Size-Normalized Research, Peer Reputation, Student Caliber & Field Earnings)",
+        "confidence": "unscored judgment confidence: 78%-88%; reason: removes raw campus enrollment and degree-volume inflation while balancing discipline peer reputation, per-capita citation impact, student academic caliber, instructional resources, and graduate earnings",
         "detail": (
-            "Each program's field score combines four verified primary signals: "
-            "35% Field Research Reputation (OpenAlex field citation volume, 2-year citation impact, institutional h-index, IPEDS doctoral completions in that exact 4-digit CIP, and U.S. News peer reputation where published), "
-            "35% Academic Selectivity (inverse admit rate, SAT/ACT 25th-75th midpoint, high school GPA, and freshman retention), "
-            "15% Academic Resources & Completion (instructional spending per student, faculty compensation, and 6-year graduation rate), and "
-            "15% Field Establishment & Graduate Outcomes (bachelor's cohort scale and federal 5-to-7-year field earnings). "
-            "Reversing the 35/35 research-to-selectivity balance shifts undergraduate-only liberal arts colleges (such as Williams or Pomona) up or down by 4 to 9 spots against large public R1 universities (such as UIUC or Wisconsin)."
+            "Each program's 0-100 Field Composite Score combines four verified primary pillars without rewarding raw bachelor's headcount above 160 two-year graduates: "
+            "48% Field Research & Peer Reputation (54% U.S. News discipline faculty peer score where published or overall academic reputation otherwise, 30% OpenAlex field citation output blended with size-normalized citation intensity and 2-year citedness, and 16% size-damped doctoral training or undergraduate research spending at liberal arts colleges), "
+            "30% Student Caliber & Academic Selectivity (52% SAT/ACT midpoint adjusted for single-digit direct-admit major caps, 28% capped inverse admit rate so application-volume gaming cannot outrank student caliber, and 20% freshman retention and 6-year graduation rate), "
+            "10% Per-Student Academic Resources (instructional expenditure per full-time student, faculty compensation, and completion rate), and "
+            "12% Field Graduate Earnings (85% federal College Scorecard 5-year median earnings in that exact major and 15% capped program establishment up to 160 two-year graduates). "
+            "Note on federal 4-digit CIP granularity: merged discipline groups (such as Computer Science or Business, Finance & Management) include all flagship programs, whereas narrow 4-digit federal CIP views (such as standalone CIP 52.08 Finance) include only universities that report a separate bachelor's degree under that exact federal code. "
+            "Reversing the size-normalization and graduate-headcount cap inflates 30,000-student public campuses by 8 to 18 spots over smaller, higher-caliber departments."
         ),
     },
     {

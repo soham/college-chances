@@ -1,11 +1,11 @@
 {
-  "generated_at_utc": "2026-12-24T08:49:02Z",
+  "generated_at_utc": "2026-12-24T09:36:08Z",
   "field_count": 330,
   "canonical_group_count": 8,
   "cip4_field_count": 322,
-  "school_count": 1232,
-  "total_graded_crowdsourced_records": 3958,
-  "exported_peer_records": 1193,
+  "school_count": 1233,
+  "total_graded_crowdsourced_records": 3901,
+  "exported_peer_records": 1136,
   "source_counts": {
     "reddit_close_read": 3263,
     "collegeresults": 116,
@@ -24,16 +24,5 @@
     "usnews_verified": "2027 Edition Best National Universities & Liberal Arts Colleges",
     "openalex_bibliometrics": "OpenAlex Live U.S. Higher-Education Citation Graph",
     "crowdsourced_feeds": "Arctic Shift (r/collegeresults, r/IntlToUSA), College Confidential Discourse JSON, DC Urban Moms Forum 47, Proof-Graded Community Submissions"
-  },
-  "last_nightly_refresh_utc": "2026-12-24T08:49:02Z",
-  "last_refresh_added": {
-    "reddit": 0,
-    "collegeconfidential": 0,
-    "dcurbanmom": 5
-  },
-  "upstream_health": {
-    "scorecard_inst": "unreachable (HTTP Error 403: Forbidden)",
-    "scorecard_fos": "unreachable (HTTP Error 403: Forbidden)",
-    "openalex_us_count": "4499"
   }
 }

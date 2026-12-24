@@ -262,9 +262,9 @@ def compute_openalex_field_works(oa_row: dict[str, Any] | None, keywords: list[s
         ]).lower()
         if any(k in hay for k in kw_low):
             matched_count += float(t.get("count") or 0.0)
-    # Blend exact top-25 topic hits with total research base so broad universities with diverse medicine/STEM topics keep nonzero share
+    # Blend exact top-25 topic hits with a minimal baseline so campuses lacking topic matches in that discipline do not inherit mega-campus volume
     topic_share = matched_count / top25_sum
-    return total_works * (0.04 + 0.96 * topic_share)
+    return total_works * (0.003 + 0.997 * topic_share)
 
 
 def load_institutions(usnews_lookup: dict[str, Any], oa_idx: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -602,49 +602,60 @@ def build_all_field_rankings(schools: dict[str, dict[str, Any]]) -> tuple[list[d
             phd_cnt = phd_merged.get(uid, 0)
             ms_cnt = ms_merged.get(uid, 0)
 
-            # Pillar 1: Field Research Reputation
-            oa_component = math.log1p(oa_fworks * max(0.5, cited2)) + 0.45 * math.log1p(h_idx)
+            # Pillar 1: Field Research & Peer Reputation (40% of composite)
+            scale_denom = max(1400.0, float(sch["ugds"] or 4000)) ** 0.55
+            oa_abs = math.log1p(oa_fworks * max(0.5, cited2))
+            oa_intensity = math.log1p((oa_fworks * 400.0 / scale_denom) * max(0.5, cited2))
+            oa_component = 0.45 * oa_abs + 0.55 * oa_intensity + 0.48 * math.log1p(h_idx) + 0.55 * cited2
             if sch["is_lac"] and phd_cnt == 0:
                 # Undergraduate-only liberal arts colleges do not award PhDs by charter; credit high per-student research spending & citation impact
-                phd_component = 0.62 * math.log1p(max(0.0, (sch["inexp_fte"] - 25000.0) / 2500.0)) + 0.4 * cited2
+                phd_component = 0.72 * math.log1p(max(0.0, (sch["inexp_fte"] - 22000.0) / 2200.0)) + 0.55 * cited2
             else:
-                phd_component = 1.35 * math.log1p(phd_cnt) + 0.35 * math.log1p(ms_cnt) + (1.2 if sch["is_r1"] else (0.5 if sch["is_r2"] else 0.0))
+                phd_capped = math.log1p(min(phd_cnt, 140)) + 0.55 * math.log1p(phd_cnt * 35.0 / (scale_denom ** 0.6))
+                phd_component = 0.95 * phd_capped + 0.25 * math.log1p(min(ms_cnt, 220)) + (1.05 if sch["is_r1"] else (0.45 if sch["is_r2"] else 0.0))
 
             rep_val = sch["rep_scores"].get(rep_key) if rep_key else None
             if rep_val:
-                rep_component = float(rep_val) * 2.2
+                # Direct discipline peer assessment (1.0-5.0) measures this exact department rather than generalist campus rank
+                rep_component = (max(0.1, float(rep_val) - 1.4) ** 1.55) * 3.6
             elif sch["usnews_score"]:
-                rep_component = float(sch["usnews_score"]) / 11.5
+                rep_component = float(sch["usnews_score"]) / 6.2
             else:
-                rep_component = 2.0
-            res_raw[uid] = 0.45 * oa_component + 0.25 * phd_component + 0.30 * rep_component
+                rep_component = 3.0
+            res_raw[uid] = 0.30 * oa_component + 0.16 * phd_component + 0.54 * rep_component
 
-            # Pillar 2: Academic Selectivity (handle Test-Blind UCs and restricted direct-admit majors fairly)
+            # Pillar 2: Student Caliber & Academic Selectivity (30% of composite; handles Test-Blind UCs and restricted direct-admit majors fairly)
             eff_adm = sch["admit_rate"]
             cip2 = cip_list[0][:2]
             major_cap_ratio = 1.0
+            cap_r = eff_adm
             if cip2 in sch["restricted_majors"]:
                 cap_r = float(sch["restricted_majors"][cip2].get("oos_rate") or sch["restricted_majors"][cip2]["rate"])
                 major_cap_ratio = min(1.0, cap_r / max(0.02, eff_adm))
                 eff_adm = min(eff_adm, cap_r)
-            inv_adm = -math.log(max(0.015, eff_adm))
+            inv_adm = -math.log(max(0.030, eff_adm))
+            major_sat_lift = (
+                min(80.0, max(0.0, -48.0 * math.log(max(0.12, major_cap_ratio))))
+                if cap_r <= 0.15
+                else 0.0
+            )
             if sch["sat_50"]:
                 # Restricted direct-admit majors (such as UIUC CS at 7.2% vs 42% campus) draw higher-scoring pools than campus median
-                major_sat_lift = min(75.0, max(0.0, -45.0 * math.log(max(0.15, major_cap_ratio))))
-                sat_eff = min(1560.0, float(sch["sat_50"]) + major_sat_lift)
+                sat_eff = min(1565.0, float(sch["sat_50"]) + major_sat_lift)
                 sat_norm = (sat_eff - 950.0) / 100.0
-            elif sch["usnews_rank"] and sch["usnews_rank"] <= 45:
-                sat_norm = (1535.0 - sch["usnews_rank"] * 2.8 - 950.0) / 100.0
+            elif sch["usnews_rank"] and sch["usnews_rank"] <= 65:
+                sat_eff = min(1555.0, 1535.0 - sch["usnews_rank"] * 2.5 + 0.70 * major_sat_lift)
+                sat_norm = (sat_eff - 950.0) / 100.0
             else:
-                sat_norm = 2.4 + 0.9 * inv_adm
-            sel_raw[uid] = 0.50 * inv_adm + 0.38 * sat_norm + 1.2 * sch["retention_rate"]
+                sat_norm = 2.4 + 0.85 * inv_adm
+            sel_raw[uid] = 0.28 * inv_adm + 0.52 * sat_norm + 1.65 * sch["retention_rate"] + 1.15 * sch["grad_rate_6yr"]
 
-            # Pillar 3: Academic Resources & Completion
-            qual_raw[uid] = 0.45 * math.log1p(sch["inexp_fte"]) + 0.25 * (sch["avg_fac_sal"] / 5000.0) + 2.5 * sch["grad_rate_6yr"]
+            # Pillar 3: Per-Student Academic Resources & Completion (10% of composite)
+            qual_raw[uid] = 0.48 * math.log1p(sch["inexp_fte"]) + 0.24 * (sch["avg_fac_sal"] / 5000.0) + 2.4 * sch["grad_rate_6yr"]
 
-            # Pillar 4: Field Establishment & Graduate Outcomes
+            # Pillar 4: Graduate Field Earnings & Program Establishment (12% of composite; cohort size capped at 160 to eliminate volume bias)
             earn_val = merged[uid]["earn"] or (med_earn * (0.88 + 0.25 * sch["grad_rate_6yr"]))
-            out_raw[uid] = 0.65 * (earn_val / max(25000.0, med_earn)) + 0.35 * math.log1p(merged[uid]["grads"])
+            out_raw[uid] = 0.85 * (earn_val / max(25000.0, med_earn)) + 0.15 * math.log1p(min(merged[uid]["grads"], 160))
 
         p_res = _hybrid_scores(res_raw)
         p_sel = _hybrid_scores(sel_raw)
@@ -653,7 +664,7 @@ def build_all_field_rankings(schools: dict[str, dict[str, Any]]) -> tuple[list[d
 
         scored: list[tuple[float, str]] = []
         for uid in eligible_uids:
-            comp = 100.0 * (0.35 * p_res[uid] + 0.35 * p_sel[uid] + 0.15 * p_qual[uid] + 0.15 * p_out[uid])
+            comp = 100.0 * (0.48 * p_res[uid] + 0.30 * p_sel[uid] + 0.10 * p_qual[uid] + 0.12 * p_out[uid])
             scored.append((comp, uid))
         scored.sort(key=lambda x: (-x[0], schools[x[1]]["admit_rate"]))
 
@@ -680,6 +691,8 @@ def build_all_field_rankings(schools: dict[str, dict[str, Any]]) -> tuple[list[d
                     phd_merged.get(uid, 0),
                     round(merged[uid]["earn"]) if merged[uid]["earn"] else None,
                     ",".join(merged[uid]["cips"]),
+                    round(100.0 * p_qual[uid], 1),
+                    round(100.0 * p_out[uid], 1),
                 ])
                 used_uids.add(uid)
             elif idx <= 110 and accessible_in_top60 < 14 and eff_adm >= 0.32:
@@ -694,6 +707,8 @@ def build_all_field_rankings(schools: dict[str, dict[str, Any]]) -> tuple[list[d
                     phd_merged.get(uid, 0),
                     round(merged[uid]["earn"]) if merged[uid]["earn"] else None,
                     ",".join(merged[uid]["cips"]),
+                    round(100.0 * p_qual[uid], 1),
+                    round(100.0 * p_out[uid], 1),
                 ])
                 used_uids.add(uid)
 
