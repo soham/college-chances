@@ -140,10 +140,26 @@ def write_sharded_bundles(
 
     core_field_shard_count = len(_chunk_list_by_bytes(core_fields, max_raw_bytes, max_gzip_bytes)) if core_fields else 0
     field_shards: list[str] = []
+    field_index: list[list[Any]] = []
     for idx, chunk in enumerate(field_chunks):
         fname = f"fields_{idx:02d}.json"
         (shards_dir / fname).write_text(_dumps_compact(chunk), encoding="utf-8")
         field_shards.append(fname)
+        for f_obj in chunk:
+            field_index.append([
+                f_obj.get("code"),
+                f_obj.get("title"),
+                f_obj.get("family"),
+                1 if f_obj.get("is_group") else 0,
+                int(f_obj.get("total_us_colleges_offering") or 0),
+                idx,
+            ])
+
+    school_shard_by_uid: dict[str, int] = {}
+    for s_idx, s_chunk in enumerate(school_chunks):
+        if s_idx >= core_school_shard_count:
+            for uid_key in s_chunk.keys():
+                school_shard_by_uid[str(uid_key)] = s_idx
 
     crowd_head = {
         k: v for k, v in crowdsourced_payload.items() if k != "peers"
@@ -165,6 +181,8 @@ def write_sharded_bundles(
         "core_school_shard_count": core_school_shard_count,
         "field_shards": field_shards,
         "core_field_shard_count": core_field_shard_count,
+        "field_index": field_index,
+        "school_shard_by_uid": school_shard_by_uid,
         "crowd_head": "crowd_head.json",
         "peer_shards": peer_shards,
         "shard_count": 2 + len(school_shards) + len(field_shards) + len(peer_shards),

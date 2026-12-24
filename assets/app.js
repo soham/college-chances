@@ -15,7 +15,12 @@
   let VERIFIED_SUBS = [];
   let DATA_LOADING = false;
   let DATA_LOAD_FAILED = false;
-  const ASSET_CACHE_TAG = "20261224d";
+  let SHARD_MANIFEST = null;
+  const LOADED_FIELD_SHARDS = new Set();
+  const LOADED_SCHOOL_SHARDS = new Set();
+  const LOADED_PEER_SHARDS = new Set();
+  let HYDRATING_SPECIALIZED = false;
+  const ASSET_CACHE_TAG = "20261224e";
   let HOLISTIC_MODE = "structured"; // "structured" | "paragraph"
   let VISIBLE_DISTINCTIONS = 1; // 1..3
   let ACTIVE_WIZ_SAMPLE = null;
@@ -1310,9 +1315,105 @@
     }
   }
 
+  async function ensureFieldsHydrated(fieldCodes) {
+    if (!SHARD_MANIFEST || !CATALOG || HYDRATING_SPECIALIZED) return false;
+    const codes = (fieldCodes || []).filter(Boolean);
+    if (!codes.length) return false;
+
+    const neededFieldShardIdxs = new Set();
+    codes.forEach((code) => {
+      const existing = (CATALOG.fields || []).find((f) => f.code === code);
+      if (existing && existing._stub && typeof existing._shardIdx === "number" && !LOADED_FIELD_SHARDS.has(existing._shardIdx)) {
+        neededFieldShardIdxs.add(existing._shardIdx);
+      }
+    });
+    if (!neededFieldShardIdxs.size) return false;
+
+    HYDRATING_SPECIALIZED = true;
+    const banner = el("dataLoadBanner");
+    const statusTxt = el("dataLoadStatusText");
+    if (banner) {
+      banner.classList.remove("hidden", "is-error");
+    }
+    if (statusTxt) {
+      statusTxt.textContent = "Loading specialized federal CIP program rankings...";
+    }
+
+    try {
+      const vTag = encodeURIComponent(SHARD_MANIFEST.version || ASSET_CACHE_TAG);
+      const fIdxs = Array.from(neededFieldShardIdxs);
+      const fPayloads = await mapWithConcurrency(fIdxs, 4, async (fIdx) => {
+        const fname = SHARD_MANIFEST.field_shards[fIdx];
+        const data = await fetchJsonWithRetry(`data/shards/${fname}?v=${vTag}`, 9000, 2);
+        return { fIdx, data };
+      });
+
+      const fullFieldByCode = new Map();
+      const referencedUids = new Set();
+      fPayloads.forEach(({ fIdx, data }) => {
+        LOADED_FIELD_SHARDS.add(fIdx);
+        (data || []).forEach((fObj) => {
+          fullFieldByCode.set(fObj.code, fObj);
+          (fObj.programs || []).forEach((prog) => {
+            if (prog && prog[0]) referencedUids.add(String(prog[0]));
+          });
+        });
+      });
+
+      // Replace stub entries in CATALOG.fields with full program rankings in place
+      CATALOG.fields = (CATALOG.fields || []).map((f) => fullFieldByCode.get(f.code) || f);
+
+      // Fetch only the missing school shards referenced by the chosen specialized CIP(s)
+      const uidMap = SHARD_MANIFEST.school_shard_by_uid || {};
+      const neededSchoolIdxs = new Set();
+      referencedUids.forEach((uid) => {
+        if (!CATALOG.schools[uid] && uidMap[uid] !== undefined && !LOADED_SCHOOL_SHARDS.has(uidMap[uid])) {
+          neededSchoolIdxs.add(uidMap[uid]);
+        }
+      });
+
+      if (neededSchoolIdxs.size > 0) {
+        const sPayloads = await mapWithConcurrency(Array.from(neededSchoolIdxs), 4, async (sIdx) => {
+          const fname = SHARD_MANIFEST.school_shards[sIdx];
+          const data = await fetchJsonWithRetry(`data/shards/${fname}?v=${vTag}`, 9000, 2);
+          return { sIdx, data };
+        });
+        sPayloads.forEach(({ sIdx, data }) => {
+          LOADED_SCHOOL_SHARDS.add(sIdx);
+          Object.assign(CATALOG.schools, data || {});
+        });
+      }
+
+      if (banner) banner.classList.add("hidden");
+      return true;
+    } catch (_e) {
+      if (banner) banner.classList.add("hidden");
+      return false;
+    } finally {
+      HYDRATING_SPECIALIZED = false;
+    }
+  }
+
   function recalculate() {
     if (!CATALOG || !CROWDSOURCED) {
       recalculatePreloadPreview();
+      return;
+    }
+    const rawProfileCheck = readFormProfile();
+    const activeCodes = rawProfileCheck.fieldMode === "multi"
+      ? rawProfileCheck.candidateFieldCodes
+      : [rawProfileCheck.fieldCode];
+    const hasUnloadedStub = activeCodes.some((c) => {
+      const f = (CATALOG.fields || []).find((x) => x.code === c);
+      return Boolean(f && f._stub);
+    });
+    if (hasUnloadedStub) {
+      ensureFieldsHydrated(activeCodes).then((didLoad) => {
+        if (didLoad) {
+          updateSelectedFieldNote();
+          recalculate();
+        }
+      });
       return;
     }
     mergeAllPeers();
@@ -1525,7 +1626,7 @@
           const vTag = encodeURIComponent(manifest.version || ASSET_CACHE_TAG);
           const coreSchoolCount = Math.max(1, Number(manifest.core_school_shard_count || manifest.school_shards.length));
           const coreFieldCount = Math.max(1, Number(manifest.core_field_shard_count || 1));
-          const initPeerCount = Math.min(2, manifest.peer_shards.length);
+          const initPeerCount = Math.min(3, manifest.peer_shards.length);
           const stage1Jobs = [
             { kind: "cat_head", file: manifest.catalog_head },
             { kind: "crowd_head", file: manifest.crowd_head },
@@ -1533,87 +1634,77 @@
             ...manifest.field_shards.slice(0, coreFieldCount).map((f, idx) => ({ kind: "field", idx, file: f })),
             ...manifest.peer_shards.slice(0, initPeerCount).map((f, idx) => ({ kind: "peer", idx, file: f }))
           ];
-          const stage2Jobs = [
-            ...manifest.school_shards.slice(coreSchoolCount).map((f, idx) => ({ kind: "school", idx: coreSchoolCount + idx, file: f })),
-            ...manifest.field_shards.slice(coreFieldCount).map((f, idx) => ({ kind: "field", idx: coreFieldCount + idx, file: f })),
-            ...manifest.peer_shards.slice(initPeerCount).map((f, idx) => ({ kind: "peer", idx: initPeerCount + idx, file: f }))
-          ];
 
           let completed = 0;
-          const total = stage1Jobs.length + stage2Jobs.length;
-          const updateProgress = (prefix) => {
+          const total = stage1Jobs.length;
+          const updateProgress = () => {
             if (statusTxt) {
-              statusTxt.textContent = `${prefix} (${completed} of ${total} chunks)...`;
+              statusTxt.textContent = `Loading field rankings and peer outcomes (${completed} of ${total} chunks)...`;
             }
           };
-          updateProgress("Loading core rankings");
+          updateProgress();
 
           let catHead = {};
           let crowdHead = {};
-          const schoolParts = new Array(manifest.school_shards.length);
-          const fieldParts = new Array(manifest.field_shards.length);
-          const peerParts = new Array(manifest.peer_shards.length);
-
-          const ingestPayload = ({ job, data }) => {
-            if (job.kind === "cat_head") catHead = data;
-            else if (job.kind === "crowd_head") crowdHead = data;
-            else if (job.kind === "school") schoolParts[job.idx] = data;
-            else if (job.kind === "field") fieldParts[job.idx] = data;
-            else if (job.kind === "peer") peerParts[job.idx] = data;
-          };
+          const schoolParts = new Array(coreSchoolCount);
+          const fieldParts = new Array(coreFieldCount);
+          const peerParts = new Array(initPeerCount);
 
           const stage1Payloads = await mapWithConcurrency(stage1Jobs, 8, async (job) => {
             const data = await fetchJsonWithRetry(`data/shards/${job.file}?v=${vTag}`, 9000, 2);
             completed += 1;
-            updateProgress("Loading core rankings");
+            updateProgress();
             return { job, data };
           });
-          stage1Payloads.forEach(ingestPayload);
+          stage1Payloads.forEach(({ job, data }) => {
+            if (job.kind === "cat_head") catHead = data;
+            else if (job.kind === "crowd_head") crowdHead = data;
+            else if (job.kind === "school") {
+              schoolParts[job.idx] = data;
+              LOADED_SCHOOL_SHARDS.add(job.idx);
+            } else if (job.kind === "field") {
+              fieldParts[job.idx] = data;
+              LOADED_FIELD_SHARDS.add(job.idx);
+            } else if (job.kind === "peer") {
+              peerParts[job.idx] = data;
+              LOADED_PEER_SHARDS.add(job.idx);
+            }
+          });
 
           const schools = {};
-          schoolParts.slice(0, coreSchoolCount).forEach((part) => Object.assign(schools, part || {}));
-          const coreFields = [];
-          fieldParts.slice(0, coreFieldCount).forEach((part) => {
-            if (Array.isArray(part)) coreFields.push(...part);
+          schoolParts.forEach((part) => Object.assign(schools, part || {}));
+          const coreFieldsByCode = new Map();
+          fieldParts.forEach((part) => {
+            (part || []).forEach((fObj) => coreFieldsByCode.set(fObj.code, fObj));
           });
+
+          // Build full 331-field list immediately using lightweight manifest.field_index stubs for specialized 4-digit CIPs
+          const allFields = Array.isArray(manifest.field_index) && manifest.field_index.length
+            ? manifest.field_index.map((entry) => {
+                const [code, title, family, isGrp, totalOff, shardIdx] = entry;
+                if (coreFieldsByCode.has(code)) return coreFieldsByCode.get(code);
+                return {
+                  code,
+                  title,
+                  family,
+                  is_group: Boolean(isGrp),
+                  total_us_colleges_offering: totalOff,
+                  total_2yr_bachelors: 0,
+                  programs: [],
+                  _stub: true,
+                  _shardIdx: shardIdx
+                };
+              })
+            : Array.from(coreFieldsByCode.values());
+
           const initPeers = [];
-          peerParts.slice(0, initPeerCount).forEach((part) => {
+          peerParts.forEach((part) => {
             if (Array.isArray(part)) initPeers.push(...part);
           });
 
-          // Render Stage-1 interactive dashboard immediately for core disciplines & presets!
-          CATALOG = { ...catHead, schools, fields: coreFields };
+          SHARD_MANIFEST = manifest;
+          CATALOG = { ...catHead, schools, fields: allFields };
           CROWDSOURCED = { ...crowdHead, peers: initPeers };
-          populateFieldSelector(el("fieldSearchInput") ? el("fieldSearchInput").value : "");
-          populateMultiFieldSelector(el("multiFieldSearchInput") ? el("multiFieldSearchInput").value : "");
-          renderMultiFieldChips();
-          renderMethodologyTab();
-          recalculate();
-
-          if (stage2Jobs.length > 0) {
-            updateProgress("Core rankings ready · hydrating all 331 specialized majors");
-            const stage2Payloads = await mapWithConcurrency(stage2Jobs, 8, async (job) => {
-              const data = await fetchJsonWithRetry(`data/shards/${job.file}?v=${vTag}`, 9000, 2);
-              completed += 1;
-              updateProgress("Core rankings ready · hydrating all 331 specialized majors");
-              return { job, data };
-            });
-            stage2Payloads.forEach(ingestPayload);
-          }
-
-          const allSchools = {};
-          schoolParts.forEach((part) => Object.assign(allSchools, part || {}));
-          const allFields = [];
-          fieldParts.forEach((part) => {
-            if (Array.isArray(part)) allFields.push(...part);
-          });
-          const allPeers = [];
-          peerParts.forEach((part) => {
-            if (Array.isArray(part)) allPeers.push(...part);
-          });
-
-          CATALOG = { ...catHead, schools: allSchools, fields: allFields };
-          CROWDSOURCED = { ...crowdHead, peers: allPeers };
           loadedViaShards = true;
         }
       } catch (_shardErr) {
