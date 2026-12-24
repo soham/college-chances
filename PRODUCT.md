@@ -38,7 +38,7 @@ Used during active school-list construction alongside Common Application drafts,
 
 ## Product Principles
 
-1. **Progressive clarity over form sprawl.** Surface core academic controls and the visual field landscape immediately while tucking secondary demographics, hooks, and factor math into clean progressive disclosures.
+1. **Guided intake, minimal rail.** Walk new visitors through five focused questions (`Residency, Round & Aid`, `Undergraduate Field`, `Academics & Testing`, `Subject Prerequisites`, `Distinctive Activity & Hooks`), then collapse inputs into a calm five-row summary rail beside the visual field landscape.
 2. **Major-level honesty.** Never allow high campus-wide acceptance rates to disguise restricted direct-admit caps or missing subject prerequisites.
 3. **Visible uncertainty.** Pair every point estimate with its 80% interval, primary data anchor, and nearest graded peer evidence.
 4. **Curriculum neutrality.** Treat every global secondary school transcript in its own native scale without defaulting to any single diploma.

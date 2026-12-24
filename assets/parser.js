@@ -166,7 +166,9 @@
       hasHumanitiesCore: true,
       foreignLanguageYears: 3,
       artSupplement: "none",
-      awardTier: "none",
+      awardTier: "auto",
+      distinctionTitle: "",
+      distinctionDesc: "",
       awardsText: "",
       activities: [],
       decisionsText: ""
@@ -488,6 +490,17 @@
       } else {
         out.awardTier = "school_local";
       }
+    }
+
+    // Populate broad distinctive activity summary from top activity + awards
+    if (out.activities.length > 0) {
+      out.distinctionTitle = out.activities[0].title || out.activities[0].role || "";
+      const awFirst = (out.awardsText.split(/\r?\n/)[0] || "").replace(/^\s*(?:\d+[\.\)\-:]|[\*\-•])\s*/, "").trim();
+      out.distinctionDesc = [out.activities[0].description, awFirst ? `Honors: ${awFirst}` : ""].filter(Boolean).join(". ").slice(0, 320);
+    } else if (out.awardsText) {
+      const awLines = out.awardsText.split(/\r?\n/).map((l) => l.replace(/^\s*(?:\d+[\.\)\-:]|[\*\-•])\s*/, "").trim()).filter(Boolean);
+      out.distinctionTitle = (awLines[0] || "").slice(0, 80);
+      out.distinctionDesc = awLines.slice(0, 3).join("; ").slice(0, 300);
     }
 
     // Decisions Section (for Submit Data tab!)

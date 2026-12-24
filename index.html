@@ -19,7 +19,7 @@
         <div class="meta-inline" id="datasetMetaBox" title="Refreshed nightly via GitHub Actions">
           <span><strong id="metaFieldCount">330</strong> fields</span>
           <span class="dot-sep" aria-hidden="true">·</span>
-          <span><strong id="metaSchoolCount">1,232</strong> colleges</span>
+          <span><strong id="metaSchoolCount">1,237</strong> colleges</span>
           <span class="dot-sep" aria-hidden="true">·</span>
           <span><strong id="metaPeerCount">3,901</strong> graded outcomes</span>
           <span class="sr-only" id="metaUpdatedText">Loading latest nightly snapshot...</span>
@@ -49,7 +49,7 @@
             </svg>
           </button>
           <div id="sampleMenuPopover" class="popover-menu hidden" role="menu" aria-label="Load sample applicant profile">
-            <div class="popover-section-label">Load Sample Curriculum Profile</div>
+            <div class="popover-section-label">Load Sample &amp; Jump to Results</div>
             <button type="button" class="popover-item" role="menuitem" data-preset="us_public_cs">
               <strong>U.S. 4.0 GPA + AP</strong>
               <span>Computer Science · 3.96 UW · 1550 SAT</span>
@@ -84,62 +84,188 @@
   <div id="pasteBoxWrap" class="paste-drawer hidden">
     <div class="container paste-drawer-inner">
       <div class="paste-drawer-head">
-        <label for="rawRedditInput" class="field-label">Paste a raw <code>r/collegeresults</code> or <code>r/IntlToUSA</code> profile to populate all fields automatically</label>
+        <label for="rawRedditInput" class="field-label">Paste a raw <code>r/collegeresults</code> or <code>r/IntlToUSA</code> profile to populate all fields and open results</label>
         <button type="button" class="btn btn-ghost btn-xs" id="btnClosePaste" aria-label="Close importer">Close</button>
       </div>
       <textarea id="rawRedditInput" rows="5" placeholder="**Demographics**&#10;* Residence: Texas&#10;* Hooks: None&#10;**Intended Major(s)**: Computer Science&#10;**Academics**&#10;* GPA (UW/W): 3.96 UW / 4.52 W (11 APs, Calc BC, Physics C)&#10;* SAT: 1550&#10;**Extracurriculars**&#10;1. ..."></textarea>
       <div class="paste-actions">
-        <button type="button" class="btn btn-primary btn-sm" id="btnRunParse">Parse Profile &amp; Update Dashboard</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnRunParse">Parse Profile &amp; View Results</button>
         <span id="parseStatusMsg" class="micro-note"></span>
       </div>
     </div>
   </div>
 
   <main class="container app-shell">
-    <!-- TAB 1: INTERACTIVE DASHBOARD -->
-    <section id="tab-evaluator" class="tab-panel active">
-      <!-- Mobile compact profile bar (visible <980px so chart & results lead on phone viewports) -->
+    <!-- TAB 1: GUIDED WIZARD -> CALM INTERACTIVE DASHBOARD -->
+    <section id="tab-evaluator" class="tab-panel active is-wizard-mode">
+      <!-- Mobile compact profile bar (visible <980px in Results Mode so chart & results lead on phone viewports) -->
       <div class="mobile-profile-bar" id="mobileProfileBar">
         <div class="mobile-profile-summary">
           <strong id="mobileMajorLabel">Computer Science</strong>
-          <span id="mobileStatsLabel">3.96 Index · 1550 SAT · EA</span>
+          <span id="mobileStatsLabel">US (NJ) · EA · 3.96 Index · 1550 SAT</span>
         </div>
         <button type="button" class="btn btn-secondary btn-sm" id="btnToggleMobileRail" aria-expanded="false" aria-controls="profileFormCard">
           Edit Profile
         </button>
       </div>
 
-      <div class="workbench-grid">
-        <!-- LEFT STICKY CONTROL RAIL -->
+      <div class="workbench-grid" id="workbenchGrid">
+        <!-- GUIDED 5-STEP WIZARD / MINIMAL 5-ROW SUMMARY RAIL -->
         <aside class="control-rail" id="profileFormCard" aria-label="Applicant profile controls">
-          <div class="rail-core-block">
-            <label for="fieldSelect" class="field-label">Intended Undergraduate Field</label>
-            <div class="search-input-wrap">
-              <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <input type="text" id="fieldSearchInput" placeholder="Search 330 majors (e.g., Economics, Nursing)..." aria-label="Filter undergraduate fields" />
+          <!-- WIZARD HEADER (Visible in Guided Wizard Mode) -->
+          <div class="wizard-header" id="wizardHeader">
+            <div class="wizard-header-top">
+              <div>
+                <h2 class="wizard-main-title">Build Your Applicant Profile</h2>
+                <p class="wizard-main-sub">Five quick steps calibrate your Top-20 field chances, verified backups, and closest graded peers.</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnSkipWizard">Skip to Results</button>
             </div>
-            <select id="fieldSelect" aria-label="Select undergraduate field"></select>
-            <div id="selectedFieldNote" class="micro-note clamp-2"></div>
-
-            <div id="liveConcordanceBox" class="snapshot-strip">
-              <span class="snapshot-label">4.0-Index</span>
-              <strong id="liveConcordanceText" class="tabular">3.96 / 4.00</strong>
+            <div class="wizard-stepper" id="wizardStepper" role="tablist" aria-label="Profile wizard steps">
+              <button type="button" class="wizard-step-pill is-active" role="tab" aria-selected="true" data-wiz-step="1">Residency &amp; Round</button>
+              <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="2">Field</button>
+              <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="3">Academics</button>
+              <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="4">Prerequisites</button>
+              <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="5">Distinction</button>
             </div>
           </div>
 
-          <!-- PROGRESSIVE SECTION 1: ACADEMICS & TESTING (Open by default) -->
-          <details class="rail-accordion" id="secAcademics" open>
-            <summary class="rail-summary">
-              <span>Academics &amp; Testing</span>
-              <span class="rail-summary-meta">
-                <span id="badgeAcademics" class="summary-chip tabular">3.96 · 1550</span>
-                <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
-              </span>
-            </summary>
-            <div class="rail-body">
+          <!-- RESULTS-MODE COMPACT RAIL HEADER (Visible once results are shown) -->
+          <div class="rail-compact-head" id="railCompactHeader">
+            <span class="rail-compact-title">Applicant Profile</span>
+            <button type="button" class="btn btn-ghost btn-xs" id="btnOpenWizard">Guided Wizard</button>
+          </div>
+
+          <!-- STEP 1 (TOP): RESIDENCY, ROUND & FINANCIAL AID -->
+          <div class="profile-step-block is-wiz-current" id="secDemographics" data-step="1">
+            <button type="button" class="step-summary-row" data-edit-step="1" aria-expanded="false">
+              <div class="step-summary-copy">
+                <span class="step-summary-label">Residency, Round &amp; Aid</span>
+                <strong class="step-summary-val" id="badgeDemographics">US (NJ) · EA · No Aid</strong>
+              </div>
+              <span class="step-edit-tag">Edit</span>
+            </button>
+
+            <div class="step-editor-body">
+              <h3 class="wizard-question-title">Where are you applying from, in which round, and will you request need-based aid?</h3>
+
+              <div class="form-group">
+                <label for="roundSelect" class="field-label">Application Round</label>
+                <select id="roundSelect">
+                  <option value="RD">Regular Decision (RD)</option>
+                  <option value="EA">Early Action / Restrictive Early Action (EA / REA / SCEA)</option>
+                  <option value="ED">Binding Early Decision (ED I / ED II / SSEN)</option>
+                </select>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label for="citizenshipSelect" class="field-label">Citizenship &amp; Pool</label>
+                  <select id="citizenshipSelect">
+                    <option value="us_domestic">U.S. Domestic</option>
+                    <option value="us_abroad">U.S. Citizen Abroad</option>
+                    <option value="international">International Non-U.S.</option>
+                  </select>
+                </div>
+                <div id="homeStateWrap">
+                  <label for="homeStateInput" class="field-label">U.S. Home State</label>
+                  <input type="text" id="homeStateInput" maxlength="2" placeholder="NJ, TX, CA" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="toggle-chip">
+                  <input type="checkbox" id="needsAidCheck" />
+                  <span>Applying for Need-Based Financial Aid</span>
+                </label>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label for="schoolTypeSelect" class="field-label">High School Type</label>
+                  <select id="schoolTypeSelect">
+                    <option value="public">Public</option>
+                    <option value="private">Private / Independent</option>
+                    <option value="magnet">Magnet / Charter</option>
+                    <option value="international">International School</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="genderSelect" class="field-label">Gender Eligibility</label>
+                  <select id="genderSelect">
+                    <option value="unspecified">Unspecified</option>
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                    <option value="nonbinary">Non-binary</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="inline-done-row">
+                <button type="button" class="btn btn-secondary btn-xs btn-close-step">Done</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2 (SECOND): INTENDED UNDERGRADUATE FIELD -->
+          <div class="profile-step-block" id="secField" data-step="2">
+            <button type="button" class="step-summary-row" data-edit-step="2" aria-expanded="false">
+              <div class="step-summary-copy">
+                <span class="step-summary-label">Undergraduate Field</span>
+                <strong class="step-summary-val" id="badgeField">Computer Science &amp; Computing</strong>
+              </div>
+              <span class="step-edit-tag">Edit</span>
+            </button>
+
+            <div class="step-editor-body">
+              <h3 class="wizard-question-title">Which undergraduate field or major do you plan to study?</h3>
+
+              <div class="form-group">
+                <div class="field-label">Popular Core Disciplines</div>
+                <div class="chip-toggle-group" id="quickMajorChips">
+                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_CS">Computer Science</button>
+                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_ENG_ALL">Engineering</button>
+                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_BUS">Business &amp; Finance</button>
+                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_ECON">Economics</button>
+                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_BIO">Biology &amp; Pre-Med</button>
+                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_POLICY">Public Policy</button>
+                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_POLISCI">Political Science</button>
+                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_MATH_STAT">Math &amp; Statistics</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="fieldSelect" class="field-label">Search or Select Any of 330 Federal Majors</label>
+                <div class="search-input-wrap">
+                  <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input type="text" id="fieldSearchInput" placeholder="Search 330 majors (e.g., Nursing, Architecture, History)..." aria-label="Filter undergraduate fields" />
+                </div>
+                <select id="fieldSelect" aria-label="Select undergraduate field"></select>
+                <div id="selectedFieldNote" class="micro-note"></div>
+              </div>
+
+              <div class="inline-done-row">
+                <button type="button" class="btn btn-secondary btn-xs btn-close-step">Done</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: ACADEMICS, GRADING SYSTEM & TESTING -->
+          <div class="profile-step-block" id="secAcademics" data-step="3">
+            <button type="button" class="step-summary-row" data-edit-step="3" aria-expanded="false">
+              <div class="step-summary-copy">
+                <span class="step-summary-label">Academics &amp; Testing</span>
+                <strong class="step-summary-val tabular" id="badgeAcademics">3.96 Index · 1550 SAT</strong>
+              </div>
+              <span class="step-edit-tag">Edit</span>
+            </button>
+
+            <div class="step-editor-body">
+              <h3 class="wizard-question-title">Enter your high school transcript grades and standardized testing.</h3>
+
               <div class="form-group">
                 <label for="curriculumSelect" class="field-label">High School Grading System</label>
                 <select id="curriculumSelect">
@@ -287,6 +413,11 @@
                 </div>
               </div>
 
+              <div id="liveConcordanceBox" class="snapshot-strip" style="margin-bottom:10px;">
+                <span class="snapshot-label">Unified 4.0-Index</span>
+                <strong id="liveConcordanceText" class="tabular">3.96 / 4.00</strong>
+              </div>
+
               <div class="grid-2">
                 <div>
                   <label for="apIbCountInput" id="rigorCountLabel" class="field-label">Advanced Courses</label>
@@ -320,32 +451,42 @@
                   <span>Apply Test-Optional (withhold SAT &amp; ACT)</span>
                 </label>
               </div>
-            </div>
-          </details>
 
-          <!-- PROGRESSIVE SECTION 2: SUBJECT PREREQUISITES -->
-          <details class="rail-accordion" id="secPrereqs">
-            <summary class="rail-summary">
-              <span>Subject Prerequisites</span>
-              <span class="rail-summary-meta">
-                <span id="prereqStatusBadge" class="pill pill-green">Ready</span>
-                <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
-              </span>
-            </summary>
-            <div class="rail-body">
+              <div class="inline-done-row">
+                <button type="button" class="btn btn-secondary btn-xs btn-close-step">Done</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 4: SUBJECT PREREQUISITES -->
+          <div class="profile-step-block" id="secPrereqs" data-step="4">
+            <button type="button" class="step-summary-row" data-edit-step="4" aria-expanded="false">
+              <div class="step-summary-copy">
+                <span class="step-summary-label">Subject Prerequisites</span>
+                <strong class="step-summary-val" id="badgePrereqsRow">Ready (+Edge)</strong>
+              </div>
+              <span class="step-edit-tag">Edit</span>
+            </button>
+
+            <div class="step-editor-body">
+              <h3 class="wizard-question-title">Confirm the high school coursework and supplements you will complete for this major.</h3>
+
               <div id="prereqReadinessBox" class="prereq-callout prereq-ready">
-                <div id="prereqArchetypeTitle" class="prereq-title">Major Subject Readiness</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <div id="prereqArchetypeTitle" class="prereq-title">Major Subject Readiness</div>
+                  <span id="prereqStatusBadge" class="pill pill-green">Ready</span>
+                </div>
                 <div id="prereqSummaryText" class="micro-note"></div>
                 <div id="prereqMissingList" class="prereq-missing hidden"></div>
                 <div id="prereqTrapNote" class="micro-note"></div>
               </div>
 
               <div class="form-group">
-                <label for="mathLevelSelect" class="field-label">Highest Mathematics</label>
+                <label for="mathLevelSelect" class="field-label">Highest Mathematics Completed</label>
                 <select id="mathLevelSelect">
                   <option value="advanced_calc">Advanced Calculus / Calc BC / Further Math / Math HL</option>
                   <option value="calc_1" selected>Calculus I / Calc AB / A-Level Math / Math SL</option>
-                  <option value="precalc_trig">Pre-Calculus / Trigonometry / Stats Only</option>
+                  <option value="precalc_trig">Pre-Calculus / Trigonometry / Statistics Only</option>
                   <option value="alg2_or_lower">Algebra II or Lower</option>
                 </select>
               </div>
@@ -380,99 +521,56 @@
                   </select>
                 </div>
               </div>
-            </div>
-          </details>
 
-          <!-- PROGRESSIVE SECTION 3: RESIDENCY, ROUND & AID -->
-          <details class="rail-accordion" id="secDemographics">
-            <summary class="rail-summary">
-              <span>Residency, Round &amp; Aid</span>
-              <span class="rail-summary-meta">
-                <span id="badgeDemographics" class="summary-chip">US (NJ) · EA</span>
-                <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
-              </span>
-            </summary>
-            <div class="rail-body">
-              <div class="form-group">
-                <label for="roundSelect" class="field-label">Application Round</label>
-                <select id="roundSelect">
-                  <option value="RD">Regular Decision (RD)</option>
-                  <option value="EA">Early Action / REA / SCEA</option>
-                  <option value="ED">Binding Early Decision (ED / SSEN)</option>
-                </select>
+              <div class="inline-done-row">
+                <button type="button" class="btn btn-secondary btn-xs btn-close-step">Done</button>
               </div>
-              <div class="grid-2">
-                <div>
-                  <label for="citizenshipSelect" class="field-label">Citizenship</label>
-                  <select id="citizenshipSelect">
-                    <option value="us_domestic">U.S. Domestic</option>
-                    <option value="us_abroad">U.S. Citizen Abroad</option>
-                    <option value="international">International</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="homeStateInput" class="field-label">U.S. State</label>
-                  <input type="text" id="homeStateInput" maxlength="2" placeholder="NJ, TX, CA" />
-                </div>
-              </div>
-              <div class="grid-2">
-                <div>
-                  <label for="schoolTypeSelect" class="field-label">School Type</label>
-                  <select id="schoolTypeSelect">
-                    <option value="public">Public</option>
-                    <option value="private">Private / Indep.</option>
-                    <option value="magnet">Magnet / Charter</option>
-                    <option value="international">International</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="genderSelect" class="field-label">Gender</label>
-                  <select id="genderSelect">
-                    <option value="unspecified">Unspecified</option>
-                    <option value="female">Female</option>
-                    <option value="male">Male</option>
-                    <option value="nonbinary">Non-binary</option>
-                  </select>
-                </div>
-              </div>
-              <label class="toggle-chip">
-                <input type="checkbox" id="needsAidCheck" />
-                <span>Applying for Need-Based Financial Aid</span>
-              </label>
             </div>
-          </details>
+          </div>
 
-          <!-- PROGRESSIVE SECTION 4: ACTIVITIES, AWARDS & HOOKS -->
-          <details class="rail-accordion" id="secHolistic">
-            <summary class="rail-summary">
-              <span>Activities, Awards &amp; Hooks</span>
-              <span class="rail-summary-meta">
-                <span id="badgeHolistic" class="summary-chip">Regional · 3 ECs</span>
-                <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
-              </span>
-            </summary>
-            <div class="rail-body">
+          <!-- STEP 5: DISTINCTIVE ACTIVITY, DESCRIPTION & HOOKS -->
+          <div class="profile-step-block" id="secHolistic" data-step="5">
+            <button type="button" class="step-summary-row" data-edit-step="5" aria-expanded="false">
+              <div class="step-summary-copy">
+                <span class="step-summary-label">Distinctive Activity &amp; Hooks</span>
+                <strong class="step-summary-val" id="badgeHolistic">Regional · 5 signals</strong>
+              </div>
+              <span class="step-edit-tag">Edit</span>
+            </button>
+
+            <div class="step-editor-body">
+              <h3 class="wizard-question-title">Describe your standout activity, project, creative work, honor, or responsibility so we evaluate it before scoring.</h3>
+
               <div class="form-group">
-                <label for="awardTierSelect" class="field-label">Highest Selective Distinction</label>
+                <label for="distinctionTitleInput" class="field-label">Standout Activity, Project, Creative Work, Honor, or Responsibility</label>
+                <input type="text" id="distinctionTitleInput" placeholder="e.g., Investigative newspaper series, All-State cellist, 18 hr/wk family job, transit brief..." />
+              </div>
+
+              <div class="form-group">
+                <label for="distinctionDescInput" class="field-label">What You Did, Who It Reached, Vetting &amp; Duration</label>
+                <textarea id="distinctionDescInput" rows="3" placeholder="Describe your role, years or weekly hours, people/organizations reached, or any selective review, publication, or real-world adoption..."></textarea>
+              </div>
+
+              <!-- LIVE PRE-JUDGMENT ASSESSMENT PREVIEW (Shown BEFORE generating chances) -->
+              <div class="distinction-preview-card" id="distinctionPreviewBox">
+                <div class="distinction-preview-head">
+                  <span class="distinction-domain-txt" id="distDomainText">General Leadership &amp; Initiative</span>
+                  <span class="pill pill-blue" id="distTierBadge">Regional Selection</span>
+                </div>
+                <div class="distinction-signals-wrap" id="distSignalsWrap"></div>
+                <div class="micro-note" id="distCoachingNote"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="awardTierSelect" class="field-label">Scope &amp; Selectivity Calibration (Auto-assessed or adjust manually)</label>
                 <select id="awardTierSelect">
-                  <option value="none">None / School Honor Roll</option>
-                  <option value="school_local">School or Local Award</option>
-                  <option value="state_regional">State / Regional / AIME Qualifier</option>
-                  <option value="national">National (USAMO, USACO Gold+, Nat'l Merit)</option>
-                  <option value="international">International Olympiad / ISEF / STS Finalist</option>
+                  <option value="auto" selected>Auto-assess scope from my description above</option>
+                  <option value="international">Global or International Tier-1 Selection</option>
+                  <option value="national">National Selective Recognition or Adopted Impact</option>
+                  <option value="state_regional">State or Regional Selection &amp; Sustained Impact</option>
+                  <option value="school_local">School or Community Leadership &amp; Impact</option>
+                  <option value="none">No Separate External Distinction Yet</option>
                 </select>
-              </div>
-
-              <div class="form-group">
-                <div class="field-label">Holistic Profile Signals</div>
-                <div class="chip-toggle-group">
-                  <label class="toggle-chip"><input type="checkbox" id="traitOwnership" checked /><span>Project Ownership</span></label>
-                  <label class="toggle-chip"><input type="checkbox" id="traitMultiYear" checked /><span>Multi-Year (2+ yrs)</span></label>
-                  <label class="toggle-chip"><input type="checkbox" id="traitResponsibility" /><span>Job / Coaching Duty</span></label>
-                  <label class="toggle-chip"><input type="checkbox" id="traitCoherence" checked /><span>Major Coherence</span></label>
-                  <label class="toggle-chip"><input type="checkbox" id="traitResearch" /><span>Research Output</span></label>
-                  <label class="toggle-chip"><input type="checkbox" id="traitAdoption" /><span>External Adoption</span></label>
-                </div>
               </div>
 
               <div class="form-group">
@@ -491,52 +589,48 @@
               </div>
 
               <details class="activities-subdrawer">
-                <summary>Individual Activity Slots (<span id="actCountBadge">0</span>/10)</summary>
+                <summary>Additional Holistic Signals &amp; Activity Slots (<span id="actCountBadge">0</span>/10)</summary>
+                <div class="form-group" style="margin-top:6px;">
+                  <div class="chip-toggle-group">
+                    <label class="toggle-chip"><input type="checkbox" id="traitOwnership" checked /><span>Project Ownership</span></label>
+                    <label class="toggle-chip"><input type="checkbox" id="traitMultiYear" checked /><span>Multi-Year (2+ yrs)</span></label>
+                    <label class="toggle-chip"><input type="checkbox" id="traitResponsibility" /><span>Job / Coaching Duty</span></label>
+                    <label class="toggle-chip"><input type="checkbox" id="traitCoherence" checked /><span>Major Coherence</span></label>
+                    <label class="toggle-chip"><input type="checkbox" id="traitResearch" /><span>Research Output</span></label>
+                    <label class="toggle-chip"><input type="checkbox" id="traitAdoption" /><span>External Adoption</span></label>
+                  </div>
+                </div>
                 <div id="activitiesList" class="activities-list"></div>
                 <button type="button" class="btn btn-secondary btn-xs" id="btnAddActivity">+ Add Activity</button>
               </details>
+
+              <div class="inline-done-row">
+                <button type="button" class="btn btn-secondary btn-xs btn-close-step">Done</button>
+              </div>
             </div>
-          </details>
+          </div>
+
+          <!-- WIZARD FOOTER NAVIGATION (Visible in Guided Wizard Mode) -->
+          <div class="wizard-footer" id="wizardFooter">
+            <button type="button" class="btn btn-secondary" id="btnWizardBack">Back</button>
+            <span class="wizard-step-counter tabular" id="wizardStepCounter">Step 1 of 5</span>
+            <button type="button" class="btn btn-primary" id="btnWizardNext">Next: Undergraduate Field</button>
+          </div>
         </aside>
 
-        <!-- RIGHT INTERACTIVE ANALYTICAL CANVAS -->
-        <div class="dashboard-canvas">
-          <!-- KPI METRIC STRIP -->
-          <section class="surface-panel kpi-panel" id="summaryBanner" aria-label="Key admissions summary">
-            <div class="kpi-grid">
-              <button type="button" class="kpi-cell kpi-clickable" id="kpiBestShotBtn">
-                <span class="kpi-label">Best Top-20 Opportunity</span>
-                <strong class="kpi-metric tabular" id="kpiLeadProb">0%</strong>
-                <span class="kpi-sub" id="kpiLeadSchool">Loading...</span>
-              </button>
-              <button type="button" class="kpi-cell kpi-clickable" id="kpiBackupsBtn">
-                <span class="kpi-label">Qualified Field Backups</span>
-                <strong class="kpi-metric tabular" id="kpiBackupCount">0</strong>
-                <span class="kpi-sub" id="kpiTopBackup">Checking &gt;=52% threshold...</span>
-              </button>
-              <button type="button" class="kpi-cell kpi-clickable" id="kpiPrereqBtn">
-                <span class="kpi-label">Major Prerequisites</span>
-                <strong class="kpi-metric" id="kpiPrereqStatus">Ready</strong>
-                <span class="kpi-sub" id="kpiPrereqSub">Checking coursework...</span>
-              </button>
-              <button type="button" class="kpi-cell kpi-clickable" id="kpiPeersBtn">
-                <span class="kpi-label">Closest Graded Peers</span>
-                <strong class="kpi-metric tabular" id="kpiPeerCount">12</strong>
-                <span class="kpi-sub" id="kpiPeerSub">Weighted empirical matches</span>
-              </button>
-            </div>
-            <div class="synthesis-bar">
-              <p id="summaryHeadline" class="synthesis-lead">Calculating calibrated field rankings and backup thresholds...</p>
-              <p id="summaryBody" class="synthesis-sub"></p>
-            </div>
-          </section>
-
+        <!-- RIGHT INTERACTIVE ANALYTICAL CANVAS (Top summary tile removed per user request) -->
+        <div class="dashboard-canvas" id="dashboardCanvas">
           <!-- SIGNATURE INTERACTIVE VISUAL: FIELD CHANCE VS RESEARCH-SELECTIVITY PLOT -->
           <section class="surface-panel chart-panel" aria-label="Field chance and uncertainty landscape">
             <div class="panel-bar">
               <div>
-                <h2 id="top20Title" class="panel-title">Field Landscape</h2>
-                <p class="panel-subtitle">Each point plots your personalized point chance and 80% uncertainty whisker against verified field composite score. Click any university point to inspect its audit math.</p>
+                <div class="title-with-pill">
+                  <h2 id="top20Title" class="panel-title">Field Landscape</h2>
+                  <button type="button" class="formula-pill" id="btnToggleTop20Def" aria-expanded="false" aria-controls="top20DefinitionBox">
+                    How Top 20 Is Defined
+                  </button>
+                </div>
+                <p class="panel-subtitle">Each point plots your personalized point chance and 80% uncertainty whisker against verified 0-100 Field Score. Click any university point to inspect its audit math.</p>
               </div>
               <div class="chart-controls">
                 <div class="chart-legend" aria-hidden="true">
@@ -551,6 +645,32 @@
                 </div>
               </div>
             </div>
+
+            <!-- Transparent Top-20 Field Ranking Formula Breakdown -->
+            <div id="top20DefinitionBox" class="formula-explainer hidden">
+              <div class="formula-grid">
+                <div>
+                  <strong class="tabular">48% Field Research &amp; Peer Rep</strong>
+                  <span>U.S. News faculty discipline score (where published), size-normalized OpenAlex field citations, and doctoral training.</span>
+                </div>
+                <div>
+                  <strong class="tabular">30% Student Caliber &amp; Selectivity</strong>
+                  <span>Middle-50% SAT/ACT (adjusted for single-digit capped majors), freshman retention, graduation rate, and capped admit rate.</span>
+                </div>
+                <div>
+                  <strong class="tabular">10% Academic Resources</strong>
+                  <span>Instructional expenditure per full-time student and faculty compensation.</span>
+                </div>
+                <div>
+                  <strong class="tabular">12% Field Graduate Pay</strong>
+                  <span>Federal 5-year median pay in this exact major. Graduate headcount is capped at 160 so large state campuses get zero volume boost.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Standalone 4-Digit Federal CIP Granularity Notice (shown only when narrow CIP excludes broad-code flagships) -->
+            <div id="narrowCipNotice" class="cip-scope-notice hidden"></div>
+
             <div class="chart-stage" id="landscapeChartStage">
               <svg id="landscapeSvg" class="landscape-svg" viewBox="0 0 820 250" role="img" aria-label="Interactive scatter plot of admission probability versus field composite score"></svg>
               <div id="chartTooltip" class="chart-tooltip hidden" role="tooltip"></div>

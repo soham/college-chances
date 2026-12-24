@@ -59,10 +59,13 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
         for rel in (
             "index.html",
             "README.md",
+            "PRODUCT.md",
+            "DESIGN.md",
             "assets/app.js",
             "assets/engine.js",
             "assets/parser.js",
             "assets/proof_grader.js",
+            "assets/styles.css",
             ".github/ISSUE_TEMPLATE/submit_profile.yml",
             "pipeline/curricula.py",
             "pipeline/prerequisites.py",
@@ -71,12 +74,26 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
             content = (ROOT_DIR / rel).read_text(encoding="utf-8")
             self.assertNotIn("—", content, f"Em-dash found in {rel}")
 
-        # Verify UI defaults to curriculum-neutral us_4_0 and hides IB inputs initially
+        # Verify UI defaults to curriculum-neutral us_4_0, hides IB inputs initially, removes #summaryBanner,
+        # orders Residency/Round/Aid (#1) before Field (#2), and removes parenthetical contest limits from awardTierSelect
         html = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
         app_js = (ROOT_DIR / "assets/app.js").read_text(encoding="utf-8")
         self.assertIn('id="curFields_ib_diploma" class="cur-field-group grid-2 hidden"', html)
         self.assertIn("applyPresetObject(PRESETS.us_public_cs);", app_js)
         self.assertNotIn("applyPresetObject(PRESETS.ib_econ_policy);", app_js)
+        self.assertNotIn('id="summaryBanner"', html)
+        self.assertNotIn("kpiLeadProb", app_js)
+
+        idx_s1 = html.index('id="secDemographics" data-step="1"')
+        idx_s2 = html.index('id="secField" data-step="2"')
+        idx_s3 = html.index('id="secAcademics" data-step="3"')
+        idx_s4 = html.index('id="secPrereqs" data-step="4"')
+        idx_s5 = html.index('id="secHolistic" data-step="5"')
+        self.assertTrue(idx_s1 < idx_s2 < idx_s3 < idx_s4 < idx_s5, "Wizard step order mismatch")
+
+        award_block = html.split('id="awardTierSelect"')[1].split("</select>")[0]
+        for stem_contest in ("USAMO", "USACO", "AIME", "ISEF"):
+            self.assertNotIn(stem_contest, award_block)
 
     def test_python_multi_curriculum_concordances(self) -> None:
         self.assertEqual(len(SUPPORTED_CURRICULA), 14)
@@ -136,8 +153,15 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
             self.assertIn(must_have, econ_top20)
 
         bus_top20 = {schools[r[0]]["name"] for r in fields["GRP_BUS"]["programs"][:20]}
-        for must_have in ("University of Pennsylvania", "New York University", "University of California, Berkeley", "Cornell University", "Massachusetts Institute of Technology"):
+        for must_have in ("University of Pennsylvania", "New York University", "University of California, Berkeley", "Cornell University", "Massachusetts Institute of Technology", "University of Michigan, Ann Arbor", "University of Virginia", "Georgetown University"):
             self.assertIn(must_have, bus_top20)
+        self.assertNotIn("University of Maryland, College Park", bus_top20)
+
+        eng_top20 = {schools[r[0]]["name"] for r in fields["GRP_ENG_ALL"]["programs"][:20]}
+        for must_have in ("Massachusetts Institute of Technology", "Stanford University", "California Institute of Technology", "Georgia Institute of Technology", "University of Illinois Urbana-Champaign", "University of Michigan, Ann Arbor"):
+            self.assertIn(must_have, eng_top20)
+        self.assertNotIn("University of Maryland, College Park", eng_top20)
+        self.assertNotIn("Northeastern University", eng_top20)
 
         pol = fields["GRP_POLICY"]
         pol_top20 = {schools[r[0]]["name"] for r in pol["programs"][:20]}
@@ -342,6 +366,85 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
         const pcbEngEval = Engine.rankFieldForProfile(catalog, cs, pPcbEng);
         if (pcbEngEval.fieldPrereqReadiness.status !== 'deficit' || pcbEngEval.qualifiedBackups.length !== 0) {
           throw new Error('Indian PCB without Class 12 Maths must flag deficit and 0 Engineering backups');
+        }
+
+        // 8. Heuristic Peer Percentage Match & 0/1-Data-Point Lifecycle Tests
+        const csProfile = Engine.normalizeProfile({ fieldCode: 'GRP_CS', gpaUw: 3.96, sat: 1550, citizenship: 'us_domestic' });
+        const csField = catalog.fields.find(f => f.code === 'GRP_CS');
+        const closePeer = {
+          major: 'Computer Science',
+          conf: 0.78,
+          stats: { sat: 1550, gpa: 3.97, intl: false, hooks: [] },
+          traits: ['personal_ownership', 'multi_year'],
+          decisions: [{ school: 'Cornell University', outcome: 'accepted' }]
+        };
+        const distantIncompletePeer = {
+          major: 'English Literature',
+          conf: 0.90,
+          stats: { sat: null, gpa: null, intl: true, hooks: ['athlete'] },
+          traits: [],
+          decisions: [{ school: 'Cornell University', outcome: 'accepted' }]
+        };
+        const simClose = Engine.computePeerSimilarity(csProfile, csField, closePeer, false);
+        const simDistant = Engine.computePeerSimilarity(csProfile, csField, distantIncompletePeer, false);
+        if (!(simClose.matchPct >= 90 && simDistant.matchPct <= 35)) {
+          throw new Error('Peer heuristic match calibration failed: ' + simClose.matchPct + ' vs ' + simDistant.matchPct);
+        }
+        if (Engine.findSimilarPeers(csProfile, csField, null, [], 5, false).length !== 0) {
+          throw new Error('Zero-peer pool should return empty array');
+        }
+        const onePool = Engine.findSimilarPeers(csProfile, csField, 'Cornell University', [closePeer], 5, false);
+        if (onePool.length !== 1 || onePool[0].matchPct !== simClose.matchPct) {
+          throw new Error('Single-peer pool failed');
+        }
+
+        // 9. Broad Free-Text Distinctive Activity Assessment & Sentence Truth Tests
+        const richCivic = Engine.assessDistinctionText({
+          distinctionTitle: 'Investigative Journalism Series on County Transit Contracts',
+          distinctionDesc: 'Reported 6-part public-records investigation read by 18,000 residents over 3 years; cited by county board to revise bus contract.',
+          awardTier: 'auto'
+        });
+        const vagueClub = Engine.assessDistinctionText({
+          distinctionTitle: 'School History Club Member',
+          distinctionDesc: 'Attended meetings.',
+          awardTier: 'auto'
+        });
+        if (richCivic.effectiveTier !== 'national' || !richCivic.domainLabel.includes('Journalism')) {
+          throw new Error('Non-STEM civic distinction assessment failed: ' + JSON.stringify(richCivic));
+        }
+        if (vagueClub.effectiveTier !== 'school_local' || richCivic.coachingHint === vagueClub.coachingHint) {
+          throw new Error('Sentence truth test failed for distinction coaching hint');
+        }
+        const manualOverride = Engine.assessDistinctionText({
+          distinctionTitle: richCivic.title,
+          distinctionDesc: richCivic.description,
+          awardTier: 'school_local'
+        });
+        if (!manualOverride.isManualOverride || manualOverride.effectiveTier !== 'school_local') {
+          throw new Error('Manual distinction scope override failed');
+        }
+
+        const evalWithCivic = Engine.rankFieldForProfile(catalog, cs, {
+          fieldCode: 'GRP_POLICY',
+          gpaUw: 3.95,
+          sat: 1550,
+          distinctionTitle: richCivic.title,
+          distinctionDesc: richCivic.description,
+          awardTier: 'auto'
+        });
+        const evalBlankAct = Engine.rankFieldForProfile(catalog, cs, {
+          fieldCode: 'GRP_POLICY',
+          gpaUw: 3.95,
+          sat: 1550,
+          awardTier: 'none',
+          traitOwnership: false,
+          traitMultiYear: false,
+          traitCoherence: false
+        });
+        const uchCivic = evalWithCivic.top20ByRank.find(x => x.unitid === '144050').prob;
+        const uchBlank = evalBlankAct.top20ByRank.find(x => x.unitid === '144050').prob;
+        if (!(uchCivic > uchBlank * 1.25)) {
+          throw new Error('Free-text civic distinction did not lift selective policy odds: ' + uchCivic + ' vs ' + uchBlank);
         }
 
         console.log('NODE_INVARIANTS_OK');

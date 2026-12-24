@@ -491,6 +491,177 @@
     };
   }
 
+  const DISTINCTION_TIER_LABELS = {
+    none: "No Separate External Distinction",
+    school_local: "School or Community Leadership & Impact",
+    state_regional: "State or Regional Selection & Sustained Impact",
+    national: "National Selective Recognition or Adopted Impact",
+    international: "Global / Tier-1 Selective Distinction"
+  };
+
+  function parseLargestNumberInText(text, pattern) {
+    let best = 0;
+    const matches = String(text || "").matchAll(pattern);
+    for (const m of matches) {
+      const rawNum = String(m[1] || "").replace(/,/g, "");
+      let val = parseFloat(rawNum);
+      if (!Number.isFinite(val)) continue;
+      const suffix = String(m[2] || "").toLowerCase();
+      if (suffix === "k" || suffix === "thousand") val *= 1000;
+      else if (suffix === "m" || suffix === "million") val *= 1000000;
+      if (val > best) best = val;
+    }
+    return best;
+  }
+
+  function assessDistinctionText(rawInput) {
+    const raw = rawInput || {};
+    const title = String(raw.distinctionTitle || "").trim();
+    const desc = String(raw.distinctionDesc || "").trim();
+    const awardsText = String(raw.awardsText || "").trim();
+    const acts = Array.isArray(raw.activities) ? raw.activities.filter((a) => a && (a.title || a.description || a.role)) : [];
+    const actText = acts.map((a) => `${a.role || ""} ${a.title || ""} ${a.description || ""}`).join(" \n ");
+
+    const primaryText = `${title} ${desc}`.trim();
+    const fullBlob = `${primaryText} \n ${awardsText} \n ${actText}`.trim();
+
+    // Detect broad domain without biasing toward STEM contests
+    let domainLabel = "General Leadership & Personal Initiative";
+    if (/\b(orchestra|symphony|conservatory|cello|violin|piano|flute|clarinet|trumpet|choir|jazz|music|recital|poetry|poet|literary|novel|short\s+story|creative\s+writing|film|documentary|theatre|drama|acting|dance|ballet|painting|sculpture|gallery|exhibition|visual\s+art|design|architecture|portfolio|youngarts|scholastic\s+art)\b/i.test(fullBlob)) {
+      domainLabel = "Creative Arts, Music, Design & Literature";
+    } else if (/\b(newspaper|journalis|investigative|op-ed|editorial|reporter|editor-in-chief|policy|city\s+council|school\s+board|legislat|bill|ordinance|municipal|transit|civic|advocacy|voter|campaign|debate|mock\s+trial|model\s+un|speech|forensics)\b/i.test(fullBlob)) {
+      domainLabel = "Journalism, Public Policy, Debate & Civic Impact";
+    } else if (/\b(research|manuscript|preprint|peer[\s-]?reviewed|journal|lab|archive|ethnograph|econometric|dataset|professor|principal\s+investigator|symposium|poster|thesis|technical\s+note|arxiv)\b/i.test(primaryText || fullBlob)) {
+      domainLabel = "Academic Research & Independent Scholarship";
+    } else if (/\b(startup|founded|business|revenue|customers|clients|users|downloads|app\s+store|open[\s-]?source|github|patent|prototype|hardware|pcb|robotics|frc|ftc|nonprofit|501\s*\(?c\)?\s*3|grant)\b/i.test(fullBlob)) {
+      domainLabel = "Entrepreneurship, Engineering & Applied Building";
+    } else if (/\b(olympiad|isef|sts|usamo|usaco|aime|varsity|all[\s-]?state|all[\s-]?american|state\s+champion|national\s+champion|tournament|junior\s+olympics|fbla|deca|hosa)\b/i.test(fullBlob)) {
+      domainLabel = "Competitive Selection, Scholarship & Athletics";
+    } else if (/\b(job|shift|cashier|barista|waiter|server|retail|warehouse|farm|family\s+business|caregiv|babysat|sibling|household|elder|hours\/week|hrs\/wk|hours\s+per\s+week|eagle\s+scout|gold\s+award|shelter|clinic|food\s+bank|tutor|coach|mentored)\b/i.test(primaryText || fullBlob)) {
+      domainLabel = "Family Responsibility, Employment & Community Service";
+    }
+
+    // Quantified scale extraction (audience/people reached, dollars raised/earned, weekly hours, multi-year span)
+    const maxPeople = parseLargestNumberInText(
+      fullBlob,
+      /\b(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k|m|thousand|million)?\+?\s*(?:users|readers|students|residents|patients|downloads|subscribers|listeners|viewers|attendees|participants|families|members|children|youth|customers|clients)\b/gi
+    );
+    const maxDollars = parseLargestNumberInText(
+      fullBlob,
+      /\$\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k|m|thousand|million)?\b/gi
+    );
+    const maxWeeklyHours = parseLargestNumberInText(
+      fullBlob,
+      /\b(\d{1,2}(?:\.\d+)?)\s*()\+?\s*(?:hrs?\/wk|hours?\/week|hrs?\s+per\s+week|hours?\s+per\s+week|hours?\s+a\s+week)\b/gi
+    );
+
+    const hasOwnershipSignal = /\b(founded|co-founded|created|built|designed|developed|organized|launched|authored|co-authored|published|reported|edited|produced|performed|curated|managed|implemented|led|directed|engineered|programmed|spearheaded|initiated|choreographed|composed|investigated|commissioned)\b/i.test(fullBlob);
+    const hasMultiYearSignal = /\b([2-6]\+?\s*(?:yrs?|years?|seasons?)|9-1[12]|10-12|three\s+years|four\s+years|two\s+years|since\s+202[0-4])\b/i.test(fullBlob) ||
+      acts.some((a) => Number(a.years || 0) >= 2);
+    const hasResponsibilitySignal = maxWeeklyHours >= 8 ||
+      /\b(job|paid\s+work|work\s+shift|cashier|barista|waiter|family|caregiv|sibling|household|coach|coached|tutor|tutored|mentor|mentored|taught|instruct|captain|volunteer|shift)\b/i.test(fullBlob) ||
+      acts.some((a) => a.category === "work_family" || a.category === "service_coaching");
+    const hasResearchSignal = /\b(research|paper|preprint|peer[\s-]?reviewed|journal|dataset|lab|archive|ethnograph|econometric|professor|manuscript|policy\s+brief|technical\s+note|arxiv|ieee|symposium|thesis)\b/i.test(fullBlob) ||
+      acts.some((a) => a.category === "research");
+    const hasAdoptionSignal = /\b(adopted\s+by|piloted\s+(?:by|with|at)|deployed\s+(?:by|at|across)|implemented\s+by|cited\s+by|commissioned\s+by|acquired\s+by|contracted\s+by|city\s+council|transit\s+agency|municipal|school\s+board\s+adopted|school\s+district\s+adopted|hospital\s+adopted|ordinance|legislation)\b/i.test(fullBlob);
+    const hasGatekeptReview = /\b(peer[\s-]?reviewed|juried|auditioned|selected\s+from|shortlisted|finalist|semifinalist|medalist|1st\s+place|first\s+place|grand\s+prize|winner|champion|published\s+in|fellow|scholar|all[\s-]?state|all[\s-]?american|national\s+team)\b/i.test(fullBlob);
+
+    // Broad multi-domain tier inference
+    let autoTier = "none";
+    if (
+      /\b(imo|ioi|ipho|icho|ibo|international\s+[a-z]+\s+olympiad|isef\s+(?:grand|1st|2nd|3rd|finalist|award)|regeneron\s+sts\s+finalist|world\s+(?:champion|championship\s+finalist|medalist)|venice\s+biennale|carnegie\s+hall\s+soloist|junior\s+national\s+team|olympic\s+trials|international\s+(?:finalist|medalist|champion|grand\s+prize)|rsi\b|telluride\s+tasp|tass\s+scholar)\b/i.test(fullBlob) ||
+      (maxPeople >= 50000 && (hasGatekeptReview || hasAdoptionSignal)) ||
+      maxDollars >= 100000
+    ) {
+      autoTier = "international";
+    } else if (
+      /\b(national\s+(?:finalist|winner|champion|medalist|award|fellow|scholar|panel|press|team|merit)|youngarts|scholastic\s+(?:national|gold\s+medal|silver\s+medal|american\s+voices)|adroit|new\s+york\s+times|npr\b|pbs\b|washington\s+post|citizen\s+matters|ideas\s+for\s+india|peer[\s-]?reviewed\s+journal|published\s+in\s+[a-z\s]+(?:journal|review|quarterly)|usamo|usajmo|usaco\s+(?:platinum|gold)|usapho|usnco|usabo|regeneron\s+sts\s+scholar|coca[\s-]?cola\s+scholar|coolidge\s+scholar|ussyp|boys\s+nation|girls\s+nation|all[\s-]?american|tournament\s+of\s+champions|\btoc\b|deca\s+icdc\s+(?:finalist|winner|[1-5]th)|fbla\s+nlc\s+(?:finalist|winner)|eagle\s+scout|girl\s+scout\s+gold\s+award)\b/i.test(fullBlob) ||
+      hasAdoptionSignal ||
+      maxPeople >= 5000 ||
+      maxDollars >= 10000
+    ) {
+      autoTier = "national";
+    } else if (
+      /\b(state\s+(?:finalist|winner|champion|medalist|qualifier|conference|symposium|orchestra|band|choir|debate)|all[\s-]?state|regional\s+(?:1st|first|winner|champion|finalist|award|symposium)|county\s+(?:board|advisory|winner|champion)|city[\s-]?wide|district[\s-]?wide|aime|usaco\s+silver|first[\s-]?author|co[\s-]?authored|editor[\s-]?in[\s-]?chief|principal\s+(?:cellist|violinist|flutist|chair|oboist|clarinetist)|varsity\s+captain|student\s+body\s+president)\b/i.test(fullBlob) ||
+      maxWeeklyHours >= 12 ||
+      maxPeople >= 400 ||
+      maxDollars >= 1500
+    ) {
+      autoTier = "state_regional";
+    } else if (primaryText.length >= 12 || acts.length > 0 || awardsText.length >= 6) {
+      autoTier = "school_local";
+    }
+
+    const requestedScope = raw.awardTier || "auto";
+    let effectiveTier = autoTier;
+    let isManualOverride = false;
+    if (requestedScope && requestedScope !== "auto") {
+      // If user left legacy default "none" yet typed a rich activity description, honor the description!
+      if (requestedScope === "none" && primaryText.length >= 15 && autoTier !== "none") {
+        effectiveTier = autoTier;
+      } else {
+        effectiveTier = requestedScope;
+        isManualOverride = requestedScope !== autoTier && primaryText.length > 0;
+      }
+    }
+
+    const detectedSignals = [];
+    if (hasAdoptionSignal) detectedSignals.push("Real-world institutional or community adoption");
+    if (hasGatekeptReview) detectedSignals.push("Selective external review or competitive vetting");
+    if (maxPeople >= 50) detectedSignals.push(`Quantified reach (${Math.round(maxPeople).toLocaleString()}+ people)`);
+    if (maxDollars >= 500) detectedSignals.push(`Measured financial scale ($${Math.round(maxDollars).toLocaleString()}+)`);
+    if (maxWeeklyHours >= 8) detectedSignals.push(`Sustained weekly duty (${maxWeeklyHours}+ hrs/wk)`);
+    if (hasResearchSignal) detectedSignals.push("Original research or scholarly output");
+    if (hasResponsibilitySignal && maxWeeklyHours < 8) detectedSignals.push("Ongoing responsibility to others");
+    if (hasMultiYearSignal) detectedSignals.push("Multi-year duration (2+ years)");
+    if (hasOwnershipSignal) detectedSignals.push("Personal initiative & ownership");
+
+    // Specificity bonus rewards well-evidenced concrete achievements in ANY field (up to +0.16 log-odds at selective colleges)
+    let specificityBonus = 0;
+    if (primaryText.length >= 25) {
+      if (maxPeople >= 100 || maxDollars >= 1000 || maxWeeklyHours >= 10) specificityBonus += 0.06;
+      if (hasGatekeptReview || hasAdoptionSignal) specificityBonus += 0.06;
+      if (hasMultiYearSignal && hasOwnershipSignal) specificityBonus += 0.04;
+    }
+    specificityBonus = clamp(specificityBonus, 0, 0.16);
+
+    const missingTips = [];
+    if (!primaryText) {
+      missingTips.push("Describe your standout project, creative work, leadership, research, or family/work duty in plain words so we evaluate its real scope before scoring.");
+    } else {
+      if (!hasMultiYearSignal) missingTips.push("mention how many years or hours/week you sustained it");
+      if (maxPeople === 0 && maxDollars === 0 && !hasGatekeptReview && !hasAdoptionSignal) {
+        missingTips.push("name who used/reviewed it or how many people it reached");
+      }
+    }
+    const coachingHint = !primaryText
+      ? missingTips[0]
+      : (missingTips.length
+          ? `To sharpen this assessment before trusting the numbers, ${missingTips.join(" and ")}.`
+          : "Concrete scope, duration, and external validation detected and factored into your holistic estimate.");
+
+    return {
+      title,
+      description: desc,
+      domainLabel,
+      autoTier,
+      effectiveTier,
+      tierLabel: DISTINCTION_TIER_LABELS[effectiveTier] || DISTINCTION_TIER_LABELS.none,
+      isManualOverride,
+      detectedSignals,
+      specificityBonus,
+      coachingHint,
+      inferredTraits: {
+        personal_ownership: hasOwnershipSignal,
+        multi_year: hasMultiYearSignal,
+        recurring_responsibility: hasResponsibilitySignal,
+        research: hasResearchSignal,
+        institutional_adoption: hasAdoptionSignal,
+        external_distinction: ["international", "national", "state_regional"].includes(effectiveTier) || hasGatekeptReview
+      }
+    };
+  }
+
   function normalizeProfile(raw) {
     const concorded = concordTranscriptToGpa4(raw);
     const gpa4 = concorded.gpa4;
@@ -511,27 +682,19 @@
       testBasis = "Test-Optional (no SAT or ACT submitted)";
     }
 
-    // Derive traits from entered activities + explicit trait checkboxes
+    // Derive traits from free-text distinctive activity + entered activities + explicit trait checkboxes
+    const distinctionEval = assessDistinctionText(raw);
     const acts = Array.isArray(raw.activities) ? raw.activities.filter((a) => a && (a.title || a.description)) : [];
-    const actBlob = acts.map((a) => `${a.role || ""} ${a.title || ""} ${a.description || ""}`).join(" \n ");
 
-    const hasOwnership = Boolean(raw.traitOwnership) ||
-      acts.some((a) => /\b(founded|created|built|designed|developed|organized|launched|authored|published|implemented|led|directed|engineered|programmed)\b/i.test(`${a.role} ${a.description}`)) ||
-      acts.length >= 4;
-    const hasMultiYear = Boolean(raw.traitMultiYear) ||
-      acts.some((a) => Number(a.years || 0) >= 2 || /\b([2-5]\s*(?:yrs?|years?)|9-1[12]|10-12|since\s+202[0-5])\b/i.test(`${a.years || ""} ${a.description || ""}`));
-    const hasResponsibility = Boolean(raw.traitResponsibility) ||
-      acts.some((a) => a.category === "work_family" || a.category === "service_coaching" || /\b(job|work|cashier|barista|waiter|family|caregiv|babysat|sibling|coach|tutor|mentor|taught|instruct|shift|volunteer)\b/i.test(`${a.role} ${a.title} ${a.description}`));
-    const hasCoherence = Boolean(raw.traitCoherence) || acts.filter((a) => a.relatedToMajor).length >= 2 || acts.length >= 5;
-    const hasResearch = Boolean(raw.traitResearch) ||
-      acts.some((a) => a.category === "research" || /\b(research|paper|preprint|journal|dataset|lab|professor|manuscript|policy\s+brief|technical\s+note|arxiv|ieee)\b/i.test(`${a.title} ${a.description}`));
-    const hasInstitutionalAdoption = Boolean(raw.traitAdoption) ||
-      /\b(adopted|piloted|deployed\s+by|implemented\s+by|city\s+council|agency|municipal|hospital|school\s+district\s+adopted)\b/i.test(actBlob);
+    const hasOwnership = Boolean(raw.traitOwnership) || distinctionEval.inferredTraits.personal_ownership || acts.length >= 4;
+    const hasMultiYear = Boolean(raw.traitMultiYear) || distinctionEval.inferredTraits.multi_year;
+    const hasResponsibility = Boolean(raw.traitResponsibility) || distinctionEval.inferredTraits.recurring_responsibility;
+    const hasCoherence = Boolean(raw.traitCoherence) || Boolean(distinctionEval.title || distinctionEval.description) || acts.filter((a) => a.relatedToMajor).length >= 2 || acts.length >= 5;
+    const hasResearch = Boolean(raw.traitResearch) || distinctionEval.inferredTraits.research;
+    const hasInstitutionalAdoption = Boolean(raw.traitAdoption) || distinctionEval.inferredTraits.institutional_adoption;
 
-    const awardTier = raw.awardTier || "none";
-    const hasExternalDistinction = Boolean(raw.traitDistinction) ||
-      ["international", "national", "state_regional"].includes(awardTier) ||
-      /\b(olympiad|isef|usamo|usaco\s+platinum|usaco\s+gold|regeneron|toc|national\s+champion|national\s+team|all-state|state\s+champion|national\s+merit)\b/i.test(`${raw.awardsText || ""} ${actBlob}`);
+    const awardTier = distinctionEval.effectiveTier;
+    const hasExternalDistinction = Boolean(raw.traitDistinction) || distinctionEval.inferredTraits.external_distinction;
 
     return {
       fieldCode: raw.fieldCode || "GRP_CS",
@@ -569,7 +732,11 @@
       questbridge: Boolean(raw.hookQuestbridge),
       facultyChild: Boolean(raw.hookFaculty),
       awardTier,
-      activitiesCount: acts.length,
+      awardScopeInput: raw.awardTier || "auto",
+      distinctionTitle: distinctionEval.title,
+      distinctionDesc: distinctionEval.description,
+      distinctionEval,
+      activitiesCount: acts.length + (distinctionEval.title || distinctionEval.description ? 1 : 0),
       traits: {
         personal_ownership: hasOwnership,
         multi_year: hasMultiYear,
@@ -583,7 +750,191 @@
     };
   }
 
-  function findSimilarPeers(profile, schoolName, peers, maxPeers, ignoreTesting) {
+  const ALLIED_DISCIPLINE_CLUSTERS = {
+    cs_comp: new Set(["engineering", "math_phys"]),
+    engineering: new Set(["cs_comp", "math_phys"]),
+    math_phys: new Set(["cs_comp", "engineering", "econ"]),
+    econ: new Set(["business", "policy", "math_phys", "polisci_ir"]),
+    business: new Set(["econ", "policy"]),
+    policy: new Set(["econ", "polisci_ir", "humanities", "business"]),
+    polisci_ir: new Set(["policy", "humanities", "econ"]),
+    bio_chem: new Set(["health_nursing", "math_phys", "psych_social"]),
+    health_nursing: new Set(["bio_chem", "psych_social"]),
+    psych_social: new Set(["bio_chem", "humanities", "policy", "health_nursing"]),
+    humanities: new Set(["polisci_ir", "policy", "psych_social", "arts_arch"]),
+    arts_arch: new Set(["humanities", "engineering"])
+  };
+
+  function classifyMajorCluster(textOrTitle, cip2Hint, fieldCodeHint) {
+    const code = String(fieldCodeHint || "");
+    if (code === "GRP_CS" || cip2Hint === "11") return "cs_comp";
+    if (code === "GRP_ENG_ALL" || cip2Hint === "14" || cip2Hint === "15") return "engineering";
+    if (code === "GRP_ECON") return "econ";
+    if (code === "GRP_BUS" || cip2Hint === "52") return "business";
+    if (code === "GRP_POLICY" || cip2Hint === "44") return "policy";
+    if (code === "GRP_POLISCI") return "polisci_ir";
+    if (code === "GRP_BIO" || cip2Hint === "26") return "bio_chem";
+    if (code === "GRP_MATH_STAT" || cip2Hint === "27") return "math_phys";
+
+    const m = String(textOrTitle || "").toLowerCase().trim();
+    if (!m || /\b(undecided|undeclared|unknown|liberal\s+arts|exploratory)\b/.test(m)) return "undecided";
+    if (/\b(cs|comp\s*sci|computer\s+science|eecs|data\s+science|artificial\s+intelligence|machine\s+learning|cyber|informatics|computing|software)\b/.test(m)) return "cs_comp";
+    if (/\b(engineering|mech\s*e|ece|electrical|aerospace|biomedical\s+eng|bioengineering|chemical\s+eng|civil\s+eng|computer\s+eng|industrial\s+eng|materials\s+science|robotics)\b/.test(m)) return "engineering";
+    if (/\b(econ|economics|econometrics|political\s+economy)\b/.test(m)) return "econ";
+    if (/\b(business|finance|wharton|management|marketing|accounting|commerce|entrepreneur)\b/.test(m)) return "business";
+    if (/\b(public\s+policy|social\s+policy|urban\s+policy|urban\s+studies|public\s+affairs|spia)\b/.test(m)) return "policy";
+    if (/\b(poli\s*sci|political\s+science|government|international\s+relations|international\s+affairs|global\s+affairs|law|legal)\b/.test(m)) return "polisci_ir";
+    if (/\b(nursing|public\s+health|global\s+health|kinesiology|nutrition|pharmacy|allied\s+health|clinical)\b/.test(m)) return "health_nursing";
+    if (/\b(bio|biology|biochem|neuro|neuroscience|molecular|genetics|pre[\s-]?med|chemistry|ecology|environmental\s+science)\b/.test(m)) return "bio_chem";
+    if (/\b(math|mathematics|statistics|applied\s+math|physics|astrophysics|astronomy|geology)\b/.test(m)) return "math_phys";
+    if (/\b(psych|psychology|cognitive\s+science|sociology|anthropology|criminology|human\s+development|education)\b/.test(m)) return "psych_social";
+    if (/\b(architecture|fine\s+arts|visual\s+art|design|music|theatre|drama|film|cinema|dance|media\s+arts)\b/.test(m)) return "arts_arch";
+    if (/\b(history|english|literature|philosophy|classics|linguistics|comparative|religion|french|spanish|german|east\s+asian|journalism|communications)\b/.test(m)) return "humanities";
+
+    if (cip2Hint === "40") return "math_phys";
+    if (cip2Hint === "51") return "health_nursing";
+    if (cip2Hint === "42") return "psych_social";
+    if (cip2Hint === "04" || cip2Hint === "50") return "arts_arch";
+    if (["09", "16", "23", "24", "38", "54"].includes(cip2Hint)) return "humanities";
+    if (cip2Hint === "45") return "polisci_ir";
+    return "other";
+  }
+
+  function computePeerSimilarity(profile, fieldMeta, peer, ignoreTesting) {
+    const ps = (peer && peer.stats) || {};
+    const reasons = [];
+
+    // 1. Major / Discipline Alignment (26% normal, 28% test-blind)
+    const userCluster = classifyMajorCluster(
+      fieldMeta ? fieldMeta.title : profile.majorKeywords,
+      fieldMeta ? fieldMeta.cip2 : "",
+      profile.fieldCode
+    );
+    const peerCluster = classifyMajorCluster(peer && peer.major, "", "");
+    let majorSim = 0.08;
+    if (userCluster !== "other" && peerCluster === userCluster) {
+      majorSim = 1.0;
+      reasons.push("Same field");
+    } else if (peerCluster === "undecided") {
+      majorSim = 0.28;
+    } else if (ALLIED_DISCIPLINE_CLUSTERS[userCluster] && ALLIED_DISCIPLINE_CLUSTERS[userCluster].has(peerCluster)) {
+      majorSim = 0.68;
+      reasons.push("Allied field");
+    }
+
+    // 2. Standardized Testing Proximity (26% normal, 0% test-blind)
+    const peerActVal = ps.act ? Math.round(Number(ps.act)) : null;
+    const peerSatEq = ps.sat ? Number(ps.sat) : (peerActVal && ACT_TO_SAT[peerActVal] ? ACT_TO_SAT[peerActVal] : null);
+    let testSim = 0.22;
+    if (!ignoreTesting) {
+      if (profile.testOptional) {
+        if (Boolean(ps.to)) {
+          testSim = 0.94;
+          reasons.push("Both Test-Optional");
+        } else if (!peerSatEq) {
+          testSim = 0.55;
+        } else {
+          testSim = 0.26;
+        }
+      } else if (profile.satEq) {
+        if (peerSatEq) {
+          const diff = Math.abs(profile.satEq - peerSatEq);
+          if (diff <= 10) testSim = 1.0;
+          else if (diff <= 30) testSim = 0.93;
+          else if (diff <= 60) testSim = 0.80;
+          else testSim = Math.max(0.04, Math.exp(-(diff - 30) / 85.0));
+          if (diff <= 40) reasons.push(`Tests within ${Math.round(diff)} pts`);
+        } else if (Boolean(ps.to)) {
+          testSim = 0.16;
+        } else {
+          // Penalize missing test score so complete peer profiles rank ahead of partial posts
+          testSim = 0.22;
+        }
+      }
+    }
+
+    // 3. Transcript 4.0-Index Proximity (24% normal, 36% test-blind)
+    const peerGpa4 = ps.gpa ? Number(ps.gpa) : (ps.ib ? convertIbToGpa4(ps.ib, 45) : null);
+    let gpaSim = 0.24;
+    if (peerGpa4) {
+      const gDiff = Math.abs(profile.gpa4 - peerGpa4);
+      if (gDiff <= 0.03) gpaSim = 1.0;
+      else if (gDiff <= 0.08) gpaSim = 0.91;
+      else if (gDiff <= 0.15) gpaSim = 0.75;
+      else gpaSim = Math.max(0.05, Math.exp(-(gDiff - 0.08) / 0.22));
+      if (gDiff <= 0.08) reasons.push("Close GPA/Index");
+    }
+
+    // 4. Citizenship Pool & Hook Parity (14% normal, 20% test-blind)
+    const uIntl = profile.citizenship === "international";
+    const pIntl = Boolean(ps.intl);
+    const citSim = uIntl === pIntl ? 1.0 : 0.18;
+
+    const pHooks = new Set((ps.hooks || []).map((h) => String(h).toLowerCase()));
+    const pAthlete = pHooks.has("athlete") || pHooks.has("recruited_athlete");
+    const pLegacy = pHooks.has("legacy");
+    const pFirstGen = pHooks.has("first_gen") || pHooks.has("fgli");
+    let hookSim = 1.0;
+    if (Boolean(profile.athlete) !== pAthlete) {
+      hookSim = 0.08;
+    } else {
+      if (Boolean(profile.legacy) !== pLegacy) hookSim -= 0.35;
+      if (Boolean(profile.firstGen) !== pFirstGen) hookSim -= 0.25;
+      hookSim = Math.max(0.25, hookSim);
+    }
+    const poolSim = 0.55 * citSim + 0.45 * hookSim;
+    if (citSim === 1.0 && hookSim >= 0.9) {
+      reasons.push(uIntl ? "Intl pool match" : "Domestic pool match");
+    }
+
+    // 5. Extracurricular & Distinction Trait Alignment (10% normal, 16% test-blind)
+    const pTraitArr = Array.isArray(peer && peer.traits) ? peer.traits : [];
+    let traitSim = 0.42;
+    if (pTraitArr.length > 0) {
+      const pTraits = new Set(pTraitArr);
+      let overlap = 0;
+      ["external_distinction", "research", "recurring_responsibility", "personal_ownership"].forEach((tk) => {
+        if (Boolean(profile.traits[tk]) === pTraits.has(tk)) overlap += 1;
+      });
+      traitSim = 0.25 + 0.75 * (overlap / 4.0);
+      if (overlap >= 3) reasons.push("Similar activities");
+    }
+
+    const rawSim = ignoreTesting
+      ? (0.28 * majorSim + 0.36 * gpaSim + 0.20 * poolSim + 0.16 * traitSim)
+      : (0.26 * majorSim + 0.26 * testSim + 0.24 * gpaSim + 0.14 * poolSim + 0.10 * traitSim);
+
+    const sim = clamp(rawSim, 0.05, 0.98);
+    const matchPct = Math.round(sim * 100);
+    return {
+      sim,
+      matchPct,
+      reasons
+    };
+  }
+
+  function findSimilarPeers(profile, fieldMetaOrSchool, schoolOrPeers, peersOrMax, maxOrIgnore, maybeIgnoreTesting) {
+    // Support both 6-arg (profile, fieldMeta, schoolName, peers, maxPeers, ignoreTesting)
+    // and legacy 5-arg (profile, schoolName, peers, maxPeers, ignoreTesting) signatures
+    let fieldMeta = null;
+    let schoolName = null;
+    let peers = [];
+    let maxPeers = 6;
+    let ignoreTesting = false;
+
+    if (Array.isArray(schoolOrPeers)) {
+      schoolName = fieldMetaOrSchool;
+      peers = schoolOrPeers;
+      maxPeers = peersOrMax || 6;
+      ignoreTesting = Boolean(maxOrIgnore);
+    } else {
+      fieldMeta = fieldMetaOrSchool;
+      schoolName = schoolOrPeers;
+      peers = peersOrMax || [];
+      maxPeers = maxOrIgnore || 6;
+      ignoreTesting = Boolean(maybeIgnoreTesting);
+    }
+
     if (!Array.isArray(peers) || peers.length === 0) return [];
     const scored = [];
     for (let i = 0; i < peers.length; i++) {
@@ -599,46 +950,26 @@
         if (!schoolDecision) continue;
       }
 
-      let dist = 0;
-      const ps = p.stats || {};
-      if (!ignoreTesting) {
-        if (profile.satEq && ps.sat) {
-          dist += Math.abs(profile.satEq - ps.sat) / 90.0;
-        } else if (profile.rawAct && ps.act) {
-          dist += Math.abs(profile.rawAct - ps.act) / 2.5;
-        } else if (profile.testOptional !== Boolean(ps.to)) {
-          dist += 0.9;
-        } else {
-          dist += 0.45;
-        }
-      }
+      const simInfo = computePeerSimilarity(profile, fieldMeta, p, ignoreTesting);
+      const sim = simInfo.sim;
+      // Rank primarily by profile closeness (82%) with source verification confidence (18%) breaking ties
+      const rankScore = sim * (0.82 + 0.18 * (p.conf || 0.5));
+      // For empirical log-odds blending, require both high closeness and high verification confidence
+      const effWeight = (p.conf || 0.5) * Math.pow(sim, 1.6);
 
-      const peerGpa4 = ps.gpa ? Number(ps.gpa) : (ps.ib ? convertIbToGpa4(ps.ib, 45) : null);
-      if (peerGpa4) {
-        dist += Math.abs(profile.gpa4 - peerGpa4) / 0.12;
-      } else {
-        dist += 0.55;
-      }
-
-      const pIntl = Boolean(ps.intl);
-      if ((profile.citizenship === "international") !== pIntl) {
-        dist += 0.7;
-      }
-
-      const pTraits = new Set(p.traits || []);
-      let traitOverlap = 0;
-      ["external_distinction", "research", "recurring_responsibility", "personal_ownership"].forEach((tk) => {
-        if (Boolean(profile.traits[tk]) === pTraits.has(tk)) traitOverlap += 1;
-      });
-      dist += (4 - traitOverlap) * 0.22;
-
-      const sim = Math.exp(-0.55 * dist);
-      const effWeight = p.conf * sim;
-      if (effWeight > 0.04) {
-        scored.push({ peer: p, sim, effWeight, outcome: schoolDecision });
+      if (simInfo.matchPct >= (schoolName ? 48 : 55)) {
+        scored.push({
+          peer: p,
+          sim,
+          matchPct: simInfo.matchPct,
+          matchReasons: simInfo.reasons,
+          rankScore,
+          effWeight,
+          outcome: schoolDecision
+        });
       }
     }
-    scored.sort((a, b) => b.effWeight - a.effWeight);
+    scored.sort((a, b) => (b.rankScore - a.rankScore) || (b.effWeight - a.effWeight));
     return scored.slice(0, maxPeers || 6);
   }
 
@@ -925,7 +1256,9 @@
   }
 
   function evaluateSchoolForProfile(school, fieldRow, fieldMeta, profile, crowdsourced, catalog) {
-    const [uid, fieldRank, fieldScore, resScore, selScore, grads2yr, phd2yr, fieldEarn, reportedCips] = fieldRow;
+    const [uid, fieldRank, fieldScore, resScore, selScore, grads2yr, phd2yr, fieldEarn, reportedCips, rawResrcScore, rawEarnScore] = fieldRow;
+    const resrcScore = rawResrcScore !== undefined ? rawResrcScore : null;
+    const earnScore = rawEarnScore !== undefined ? rawEarnScore : null;
     const cip2 = fieldMeta.cip2;
     const factors = [];
     const warnings = [];
@@ -1205,13 +1538,19 @@
     if (profile.traits.institutional_adoption) {
       holisticDelta += 0.24 * selectiveWeight;
     }
+    if (profile.distinctionEval && profile.distinctionEval.specificityBonus > 0) {
+      holisticDelta += profile.distinctionEval.specificityBonus * selectiveWeight;
+    }
 
     logOdds += holisticDelta;
     if (Math.abs(holisticDelta) >= 0.03) {
+      const distNote = profile.distinctionEval && profile.distinctionEval.title
+        ? `${profile.distinctionEval.domainLabel} (${profile.distinctionEval.tierLabel})`
+        : "Outside honors, research output, and recurring duties";
       factors.push({
-        label: "Activities, Research & Outside Distinction",
+        label: "Activities, Research & Distinctive Achievement",
         impact: `${holisticDelta >= 0 ? "+" : ""}${holisticDelta.toFixed(2)} log-odds`,
-        detail: "Calibrated from 3,892 confidence-weighted peer outcomes (outside honors, research output, and recurring duties)."
+        detail: `${distNote}; calibrated from 3,901 confidence-weighted peer outcomes.`
       });
     }
 
@@ -1263,7 +1602,7 @@
     }
 
     // 8. Confidence-Weighted Nearest-Peer Blending & 80% Uncertainty Interval
-    const matchedPeers = findSimilarPeers(profile, school.name, crowdsourced ? crowdsourced.peers : [], 5, school.test_policy === "test_blind");
+    const matchedPeers = findSimilarPeers(profile, fieldMeta, school.name, crowdsourced ? crowdsourced.peers : [], 5, school.test_policy === "test_blind");
     let peerWeightSum = 0;
     let peerAcceptWeight = 0;
     matchedPeers.forEach((mp) => {
@@ -1339,6 +1678,8 @@
       fieldScore,
       resScore,
       selScore,
+      resrcScore,
+      earnScore,
       grads2yr,
       phd2yr,
       fieldEarn,
@@ -1381,9 +1722,13 @@
       .filter((e) => e.eligible && e.isBackup)
       .sort((a, b) => (b.fieldScore - a.fieldScore) || (b.prob - a.prob));
 
-    // Also surface "Targets / Next-Closest Options (#21-#60)" and "Disqualified Trap Backups" (including missing subject prerequisite disqualifications!)
+    // Also surface "Targets / Next-Closest Options (#21-#60)" and "Disqualified Trap Backups"
+    // Include Top-20 public flagships with >=22% campus admit rates that enforce restricted direct-admit major caps (such as UIUC, UW Seattle, and UT Austin CS) so families never mistake them for backups!
     const trapDisqualified = evaluated
-      .filter((e) => e.fieldRank > 20 && e.fieldRank <= 60 && !e.isBackup && (e.hasRestrictedMajorGate || e.hasPrereqDisqualification || e.school.admit_rate >= 0.22 || !e.eligible))
+      .filter((e) => e.fieldRank <= 60 && !e.isBackup && (
+        (e.hasRestrictedMajorGate && e.school.admit_rate >= 0.22) ||
+        (e.fieldRank > 20 && (e.hasRestrictedMajorGate || e.hasPrereqDisqualification || e.school.admit_rate >= 0.22 || !e.eligible))
+      ))
       .sort((a, b) => a.fieldRank - b.fieldRank);
 
     const targetsOutsideTop20 = evaluated
@@ -1392,7 +1737,7 @@
       .slice(0, 8);
 
     // Top overall peer matches across all schools for this applicant
-    const globalPeers = findSimilarPeers(profile, null, crowdsourced ? crowdsourced.peers : [], 12);
+    const globalPeers = findSimilarPeers(profile, fieldMeta, null, crowdsourced ? crowdsourced.peers : [], 12, false);
 
     return {
       profile,
@@ -1402,7 +1747,7 @@
       top20ByChance,
       qualifiedBackups: qualifiedBackups.slice(0, 12),
       targetsOutsideTop20,
-      trapDisqualified: trapDisqualified.slice(0, 8),
+      trapDisqualified: trapDisqualified.slice(0, 10),
       globalPeers
     };
   }
@@ -1411,9 +1756,13 @@
     ACT_TO_SAT,
     MATH_LEVEL_ORDER,
     MATH_LEVEL_LABELS,
+    DISTINCTION_TIER_LABELS,
     convertIbToGpa4,
     parseAlevelString,
     concordTranscriptToGpa4,
+    assessDistinctionText,
+    computePeerSimilarity,
+    findSimilarPeers,
     normalizeProfile,
     evaluateFieldPrereqReadiness,
     evaluateSchoolSubjectGates,

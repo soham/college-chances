@@ -16,6 +16,9 @@
   let TOP20_SORT = "chance"; // "chance" | "rank"
   let CHART_SCOPE = "all"; // "all" | "top20"
   let ACTIVE_VIEW = "top20"; // "top20" | "backups" | "targets_traps" | "peers"
+  let WORKBENCH_MODE = "wizard"; // "wizard" | "results"
+  let WIZARD_STEP = 1; // 1..5
+  let ACTIVE_EDIT_STEP = null; // null | 1..5 in results mode
   let LAST_EVAL = null;
   let EVAL_BY_UID = {};
   let OPEN_DRAWER_UID = null;
@@ -198,7 +201,9 @@
       hookAthlete: false,
       hookQuestbridge: false,
       hookFaculty: false,
-      awardTier: "state_regional",
+      awardTier: "auto",
+      distinctionTitle: "University Computer Vision Dataset Research & Paid Math Instructor",
+      distinctionDesc: "Co-authored university computer vision dataset poster, led weekly algorithms workshops for 45 students across 3 years (national computing division), and tutored math 8 hrs/wk.",
       traitOwnership: true,
       traitMultiYear: true,
       traitResponsibility: true,
@@ -241,7 +246,9 @@
       hookAthlete: false,
       hookQuestbridge: false,
       hookFaculty: false,
-      awardTier: "state_regional",
+      awardTier: "auto",
+      distinctionTitle: "County School Board Student Delegate & Evening Household Caregiver",
+      distinctionDesc: "Elected to represent 14,000 students on county district policy reviews over 2 years while working 15 hrs/wk grocery shifts and caring for younger siblings.",
       traitOwnership: true,
       traitMultiYear: true,
       traitResponsibility: true,
@@ -283,7 +290,9 @@
       hookAthlete: false,
       hookQuestbridge: false,
       hookFaculty: false,
-      awardTier: "national",
+      awardTier: "auto",
+      distinctionTitle: "Royal Economic Society Shortlisted Rail Elasticity Paper & 12-School Symposium",
+      distinctionDesc: "Founded inter-school macroeconomics policy competition across 12 sixth-form colleges over 3 years and shortlisted nationally for econometric study of UK regional rail fares.",
       traitOwnership: true,
       traitMultiYear: true,
       traitResponsibility: true,
@@ -326,7 +335,9 @@
       hookAthlete: false,
       hookQuestbridge: false,
       hookFaculty: false,
-      awardTier: "national",
+      awardTier: "auto",
+      distinctionTitle: "National Autonomous Robotics Winner & Neighborhood Air-Quality Sensor Network",
+      distinctionDesc: "Won national autonomous robotics competition over 3 seasons and deployed 14 solar particulate sensors piloted by municipal resident welfare association.",
       traitOwnership: true,
       traitMultiYear: true,
       traitResponsibility: true,
@@ -367,7 +378,9 @@
       hookAthlete: false,
       hookQuestbridge: false,
       hookFaculty: false,
-      awardTier: "national",
+      awardTier: "auto",
+      distinctionTitle: "Municipal Transit Headway Audit Brief & Youth Debate Coach",
+      distinctionDesc: "Built open GTFS transit headway audit piloted with regional transport authority and coached 35 younger students weekly across 3 school years.",
       traitOwnership: true,
       traitMultiYear: true,
       traitResponsibility: true,
@@ -409,7 +422,9 @@
       hookAthlete: false,
       hookQuestbridge: false,
       hookFaculty: false,
-      awardTier: "state_regional",
+      awardTier: "auto",
+      distinctionTitle: "Antimicrobial Peptide Wet-Lab Protocol & 240-Hour Hospital Triage Shift",
+      distinctionDesc: "Published open wet-lab inhibition protocol over 2 years and completed 240 hours of weekly hospital emergency patient transport across 3 years.",
       traitOwnership: true,
       traitMultiYear: true,
       traitResponsibility: true,
@@ -688,7 +703,9 @@
     el("hookAthlete").checked = Boolean(p.hookAthlete);
     el("hookQuestbridge").checked = Boolean(p.hookQuestbridge);
     el("hookFaculty").checked = Boolean(p.hookFaculty);
-    el("awardTierSelect").value = p.awardTier || "none";
+    el("distinctionTitleInput").value = p.distinctionTitle || "";
+    el("distinctionDescInput").value = p.distinctionDesc || "";
+    el("awardTierSelect").value = p.awardTier || "auto";
     if (p.traitOwnership !== undefined) el("traitOwnership").checked = Boolean(p.traitOwnership);
     if (p.traitMultiYear !== undefined) el("traitMultiYear").checked = Boolean(p.traitMultiYear);
     if (p.traitResponsibility !== undefined) el("traitResponsibility").checked = Boolean(p.traitResponsibility);
@@ -752,6 +769,8 @@
       hookAthlete: el("hookAthlete").checked,
       hookQuestbridge: el("hookQuestbridge").checked,
       hookFaculty: el("hookFaculty").checked,
+      distinctionTitle: el("distinctionTitleInput").value,
+      distinctionDesc: el("distinctionDescInput").value,
       awardTier: el("awardTierSelect").value,
       traitOwnership: el("traitOwnership").checked,
       traitMultiYear: el("traitMultiYear").checked,
@@ -779,21 +798,140 @@
     return cat;
   }
 
+  const WIZARD_NEXT_LABELS = {
+    1: "Next: Undergraduate Field",
+    2: "Next: Academics & Testing",
+    3: "Next: Subject Prerequisites",
+    4: "Next: Distinctive Activity",
+    5: "See My Field Chances & Backups"
+  };
+
+  function setWorkbenchMode(mode) {
+    WORKBENCH_MODE = mode === "results" ? "results" : "wizard";
+    const tabEval = el("tab-evaluator");
+    if (!tabEval) return;
+    tabEval.classList.toggle("is-wizard-mode", WORKBENCH_MODE === "wizard");
+    if (WORKBENCH_MODE === "results") {
+      toggleInlineStepEdit(null);
+      if (LAST_EVAL) renderLandscapeChart(LAST_EVAL);
+    } else {
+      setWizardStep(WIZARD_STEP);
+    }
+  }
+
+  function setWizardStep(stepNum) {
+    WIZARD_STEP = Math.max(1, Math.min(5, Number(stepNum) || 1));
+    document.querySelectorAll(".profile-step-block").forEach((blk) => {
+      const s = Number(blk.dataset.step);
+      blk.classList.toggle("is-wiz-current", s === WIZARD_STEP);
+    });
+    document.querySelectorAll(".wizard-step-pill").forEach((pill) => {
+      const s = Number(pill.dataset.wizStep);
+      const active = s === WIZARD_STEP;
+      pill.classList.toggle("is-active", active);
+      pill.classList.toggle("is-complete", s < WIZARD_STEP);
+      pill.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    if (el("btnWizardBack")) {
+      el("btnWizardBack").style.visibility = WIZARD_STEP === 1 ? "hidden" : "visible";
+    }
+    if (el("wizardStepCounter")) {
+      el("wizardStepCounter").textContent = `Step ${WIZARD_STEP} of 5`;
+    }
+    if (el("btnWizardNext")) {
+      el("btnWizardNext").textContent = WIZARD_NEXT_LABELS[WIZARD_STEP] || "See Results";
+    }
+  }
+
+  function toggleInlineStepEdit(stepNum) {
+    const target = stepNum === ACTIVE_EDIT_STEP ? null : stepNum;
+    ACTIVE_EDIT_STEP = target;
+    document.querySelectorAll(".profile-step-block").forEach((blk) => {
+      const s = Number(blk.dataset.step);
+      const editing = ACTIVE_EDIT_STEP === s;
+      blk.classList.toggle("is-editing", editing);
+      const sumBtn = blk.querySelector(".step-summary-row");
+      const tag = blk.querySelector(".step-edit-tag");
+      if (sumBtn) sumBtn.setAttribute("aria-expanded", editing ? "true" : "false");
+      if (tag) tag.textContent = editing ? "Close" : "Edit";
+    });
+  }
+
+  function peerMatchBadgeClass(pct) {
+    if (pct >= 84) return "pill-green";
+    if (pct >= 70) return "pill-blue";
+    return "pill-neutral";
+  }
+
+  function resolveMergedGroupForCip2(cip2) {
+    const map = {
+      "11": "GRP_CS",
+      "14": "GRP_ENG_ALL",
+      "52": "GRP_BUS",
+      "44": "GRP_POLICY",
+      "26": "GRP_BIO",
+      "27": "GRP_MATH_STAT"
+    };
+    return map[cip2] || null;
+  }
+
+  function renderDistinctionPreview(res) {
+    const de = res.profile.distinctionEval;
+    if (!de || !el("distinctionPreviewBox")) return;
+    el("distDomainText").textContent = de.domainLabel;
+    const badge = el("distTierBadge");
+    const shortTier = {
+      international: "Global / Tier-1 Selective",
+      national: "National / Adopted Impact",
+      state_regional: "State / Regional Impact",
+      school_local: "School / Community Initiative",
+      none: "No External Distinction Yet"
+    }[de.effectiveTier] || de.tierLabel;
+    badge.textContent = de.isManualOverride ? `${shortTier} (Manual)` : shortTier;
+    badge.className = "pill " + (
+      de.effectiveTier === "international" || de.effectiveTier === "national"
+        ? "pill-green"
+        : (de.effectiveTier === "state_regional" ? "pill-blue" : "pill-neutral")
+    );
+    const sigWrap = el("distSignalsWrap");
+    if (de.detectedSignals && de.detectedSignals.length) {
+      sigWrap.innerHTML = de.detectedSignals
+        .slice(0, 5)
+        .map((s) => `<span class="pill pill-neutral">${escapeHtml(s)}</span>`)
+        .join("");
+    } else {
+      sigWrap.innerHTML = `<span class="micro-note">Enter an activity title and concrete details above to preview detected signals.</span>`;
+    }
+    el("distCoachingNote").textContent = de.coachingHint || "";
+  }
+
   function updateRailSummaryBadges(res) {
     const p = res.profile;
+    const shortTitle = res.fieldMeta.title.split("(")[0].trim();
+    if (el("badgeField")) {
+      el("badgeField").textContent = shortTitle;
+    }
+    document.querySelectorAll("[data-field-pick]").forEach((chip) => {
+      chip.classList.toggle("is-selected", chip.dataset.fieldPick === p.fieldCode);
+    });
+
     const testShort = p.testOptional ? "Test-Opt" : (p.rawSat ? `${p.rawSat} SAT` : (p.rawAct ? `${p.rawAct} ACT` : `${p.satEq} Eq`));
-    el("badgeAcademics").textContent = `${p.gpa4.toFixed(2)} · ${testShort}`;
+    el("badgeAcademics").textContent = `${p.gpa4.toFixed(2)} Index · ${testShort}`;
 
     const citShort = p.citizenship === "international" ? "Intl" : (p.citizenship === "us_abroad" ? "US Abroad" : (p.homeState ? `US (${p.homeState})` : "US"));
-    el("badgeDemographics").textContent = `${citShort} · ${p.round}${p.needsAid ? " · Aid" : ""}`;
+    el("badgeDemographics").textContent = `${citShort} · ${p.round} · ${p.needsAid ? "Need Aid" : "No Aid"}`;
+    if (el("homeStateWrap")) {
+      el("homeStateWrap").style.opacity = p.citizenship === "us_domestic" ? "1" : "0.45";
+    }
 
-    const awMap = { none: "No Award", school_local: "Local", state_regional: "Regional", national: "National", international: "Intl Olympiad" };
+    const awMap = { none: "Local/Base", school_local: "Community", state_regional: "Regional", national: "National", international: "Global Tier-1" };
     const sigCount = Object.values(p.traits || {}).filter(Boolean).length;
-    el("badgeHolistic").textContent = `${awMap[p.awardTier] || "Profile"} · ${sigCount} signals`;
+    const hookTag = p.athlete ? " · Athlete" : (p.legacy ? " · Legacy" : (p.firstGen ? " · First-Gen" : ""));
+    const leadTitle = p.distinctionTitle ? p.distinctionTitle.slice(0, 22) + (p.distinctionTitle.length > 22 ? "..." : "") : (awMap[p.awardTier] || "Profile");
+    el("badgeHolistic").textContent = `${leadTitle} · ${sigCount} signals${hookTag}`;
 
-    const shortTitle = res.fieldMeta.title.split("(")[0].trim();
     el("mobileMajorLabel").textContent = shortTitle;
-    el("mobileStatsLabel").textContent = `${p.gpa4.toFixed(2)} Index · ${testShort} · ${p.round}`;
+    el("mobileStatsLabel").textContent = `${citShort} · ${p.round} · ${p.gpa4.toFixed(2)} Index · ${testShort}`;
   }
 
   function renderPrereqReadiness(res) {
@@ -801,6 +939,7 @@
     if (!pr) return;
     const box = el("prereqReadinessBox");
     const badge = el("prereqStatusBadge");
+    const rowSummary = el("badgePrereqsRow");
     const missingEl = el("prereqMissingList");
 
     box.className = "prereq-callout " + (pr.status === "deficit" ? "prereq-deficit" : (pr.status === "caution" ? "prereq-caution" : "prereq-ready"));
@@ -808,77 +947,75 @@
     el("prereqSummaryText").textContent = pr.archetype.summary;
     el("prereqTrapNote").textContent = pr.archetype.trap_note ? `Note: ${pr.archetype.trap_note}` : "";
 
+    const mathShort = {
+      advanced_calc: "Adv Calc",
+      calc_1: "Calc I",
+      precalc_trig: "Pre-Calc",
+      alg2_or_lower: "Alg II"
+    }[res.profile.mathLevel] || "Math";
+
     if (pr.status === "deficit") {
       badge.className = "pill pill-red";
       badge.textContent = "Missing Prereq";
+      if (rowSummary) rowSummary.textContent = `Missing Prereq · ${mathShort}`;
       missingEl.classList.remove("hidden");
       const items = [
         ...pr.missingRequired.map((m) => `Mandatory gap: ${m}`),
         ...pr.missingRecommended.map((m) => `Recommended gap: ${m}`)
       ];
       missingEl.innerHTML = `<ul style="margin:4px 0 0 16px;padding:0;">${items.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`;
-      el("kpiPrereqStatus").textContent = "Deficit";
-      el("kpiPrereqStatus").style.color = "var(--red)";
-      el("kpiPrereqSub").textContent = pr.missingRequired[0] || "Missing mandatory coursework";
     } else if (pr.status === "caution") {
       badge.className = "pill pill-amber";
       badge.textContent = `${pr.missingRecommended.length} Advisory`;
+      if (rowSummary) rowSummary.textContent = `${pr.missingRecommended.length} Advisory · ${mathShort}`;
       missingEl.classList.remove("hidden");
       missingEl.innerHTML = `<ul style="margin:4px 0 0 16px;padding:0;">${pr.missingRecommended.map((m) => `<li>Recommended: ${escapeHtml(m)}</li>`).join("")}</ul>`;
-      el("kpiPrereqStatus").textContent = "Caution";
-      el("kpiPrereqStatus").style.color = "var(--amber)";
-      el("kpiPrereqSub").textContent = pr.missingRecommended[0] || "Selective prep gap";
     } else {
       badge.className = "pill pill-green";
       badge.textContent = pr.hasAdvCalcEdge ? "Ready (+Edge)" : "Ready";
+      if (rowSummary) rowSummary.textContent = `${pr.hasAdvCalcEdge ? "Ready (+Edge)" : "Ready"} · ${mathShort}`;
       missingEl.classList.add("hidden");
       missingEl.innerHTML = "";
-      el("kpiPrereqStatus").textContent = pr.hasAdvCalcEdge ? "Exceeds" : "Ready";
-      el("kpiPrereqStatus").style.color = "var(--green)";
-      el("kpiPrereqSub").textContent = pr.archetype.label.split("(")[0].trim();
     }
   }
 
   function renderSummary(res) {
     const f = res.fieldMeta;
-    const bestTop20 = res.top20ByChance.filter((e) => e.eligible);
     const backups = res.qualifiedBackups;
     const shortField = f.title.split("(")[0].trim();
 
-    el("top20Title").textContent = `${shortField}: Chance vs. Program Score`;
+    el("top20Title").textContent = `${shortField}: Chance vs. Field Score`;
     el("countTop20").textContent = String(res.top20ByRank.length);
     el("countBackups").textContent = String(backups.length);
     el("countTargetsTraps").textContent = String(res.targetsOutsideTop20.length + res.trapDisqualified.length);
     el("countPeers").textContent = String(res.globalPeers.length);
 
-    el("kpiBackupCount").textContent = String(backups.length);
-    el("kpiTopBackup").textContent = backups[0]
-      ? `Lead: #${backups[0].fieldRank} ${backups[0].school.name} (${Math.round(backups[0].prob * 100)}%)`
-      : "0 programs at >=52% chance";
-
-    const offerPeers = res.globalPeers.filter((m) => (m.peer.decisions || []).some((d) => d.outcome === "accepted")).length;
-    el("kpiPeerCount").textContent = String(res.globalPeers.length);
-    el("kpiPeerSub").textContent = `${offerPeers} with selective offers in closest tier`;
-
-    if (!bestTop20.length) {
-      el("kpiLeadProb").textContent = "0%";
-      el("kpiLeadSchool").textContent = "No eligible Top-20 match";
-      el("summaryHeadline").textContent = `No eligible Top-20 programs matched your testing or institutional prerequisites in ${shortField}.`;
-      el("summaryBody").textContent = "Adjust Test-Optional or Subject Prerequisites in the left rail to restore eligible Top-20 programs.";
-    } else {
-      const lead = bestTop20[0];
-      const second = bestTop20[1];
-      const b1 = backups[0];
-      el("kpiLeadProb").textContent = `${(lead.prob * 100).toFixed(1)}%`;
-      el("kpiLeadSchool").textContent = `#${lead.fieldRank} ${lead.school.name} (80%: ${Math.round(lead.low80 * 100)}%-${Math.round(lead.high80 * 100)}%)`;
-
-      el("summaryHeadline").textContent = b1
-        ? `Strongest Top-20 odds at ${lead.school.name} (${(lead.prob * 100).toFixed(1)}%, 80% band ${Math.round(lead.low80 * 100)}%-${Math.round(lead.high80 * 100)}%); highest-ranked >=52% backup is ${b1.school.name} (#${b1.fieldRank}, ${Math.round(b1.prob * 100)}%).`
-        : `Strongest Top-20 odds at ${lead.school.name} (${(lead.prob * 100).toFixed(1)}%, 80% band ${Math.round(lead.low80 * 100)}%-${Math.round(lead.high80 * 100)}%), with 0 qualified >=52% backups in this field's top pool.`;
-
-      el("summaryBody").textContent = second
-        ? `Next-best Top-20 option is ${second.school.name} (#${second.fieldRank}, ${(second.prob * 100).toFixed(1)}%). Click any point on the chart or any university row below to inspect its factor math and peer decisions.`
-        : "Click any point on the chart or any university row below to inspect its factor math and peer decisions.";
+    // Explain standalone 4-digit federal CIP scope when major flagships report under a merged core group
+    const cipNotice = el("narrowCipNotice");
+    if (cipNotice) {
+      const mergedCode = !f.is_group ? resolveMergedGroupForCip2(f.cip2) : null;
+      const mergedField = mergedCode ? (CATALOG.fields || []).find((x) => x.code === mergedCode) : null;
+      if (!f.is_group && (f.notable_non_offering || []).length >= 2 && mergedField) {
+        const examples = f.notable_non_offering.slice(0, 3).join(", ");
+        cipNotice.classList.remove("hidden");
+        cipNotice.innerHTML = `
+          <span><strong>Standalone Federal Code (${escapeHtml(f.cips.join(", "))}):</strong> Ranks only universities filing a separate degree under this exact code (${escapeHtml(examples)} report under the broader discipline).</span>
+          <button type="button" class="btn btn-secondary btn-xs" id="btnSwitchMergedGroup">Switch to ${escapeHtml(mergedField.title.split("(")[0].trim())}</button>
+        `;
+        const swBtn = el("btnSwitchMergedGroup");
+        if (swBtn) {
+          swBtn.addEventListener("click", () => {
+            el("fieldSearchInput").value = "";
+            populateFieldSelector("");
+            el("fieldSelect").value = mergedField.code;
+            updateSelectedFieldNote();
+            recalculate();
+          });
+        }
+      } else {
+        cipNotice.classList.add("hidden");
+        cipNotice.innerHTML = "";
+      }
     }
 
     const blindNotes = [];
@@ -1121,7 +1258,9 @@
         : (s.test_policy === "test_required" ? `<span class="pill pill-neutral">Test-Req</span>` : "");
       const capTag = ev.hasRestrictedMajorGate ? `<span class="pill pill-neutral" title="Restricted direct-admit major cap">Capped Major</span>` : "";
       const prereqTag = ev.hasPrereqDisqualification ? `<span class="pill pill-red">Prereq Gap</span>` : "";
-      const satRange = s.sat_25 && s.sat_75 ? `SAT ${s.sat_25}-${s.sat_75}` : "Test-Blind / N/R";
+      const satRange = s.sat_25 && s.sat_75
+        ? `SAT ${s.sat_25}-${s.sat_75}`
+        : (s.test_policy === "test_blind" ? "Test-Blind" : "SAT Not Reported");
 
       return `
         <tr class="program-row ${!ev.eligible ? "is-ineligible" : ""}" tabindex="0" role="button" data-uid="${escapeHtml(ev.unitid)}" aria-label="Inspect ${escapeHtml(s.name)}">
@@ -1133,7 +1272,7 @@
             </div>
             <div class="school-cell-sub">${s.is_public ? "Public" : "Private"} · ${escapeHtml(s.state)} · ${escapeHtml(satRange)}${s.usnews_display ? " · USN " + escapeHtml(s.usnews_display) : ""}</div>
           </td>
-          <td class="num-col hide-mobile">${ev.fieldScore.toFixed(1)}</td>
+          <td class="num-col hide-mobile" title="Research &amp; Peer Rep ${ev.resScore} · Selectivity ${ev.selScore}${ev.resrcScore !== null ? " · Resources " + ev.resrcScore : ""}${ev.earnScore !== null ? " · Earnings " + ev.earnScore : ""}">${ev.fieldScore.toFixed(1)}</td>
           <td class="num-col hide-mobile">${ev.eligible ? (ev.effBaseRate * 100).toFixed(1) + "%" : "N/A"}</td>
           <td class="num-col hide-mobile">${escapeHtml(earnTxt)}</td>
           <td><span class="pill ${categoryPillClass(ev.category)}">${escapeHtml(shortCategoryLabel(ev.category))}</span></td>
@@ -1201,7 +1340,8 @@
     `;
     el("drawerSchoolName").textContent = s.name;
     const earnStr = ev.fieldEarn ? ` · 5-yr median field earnings $${Number(ev.fieldEarn).toLocaleString()}` : "";
-    el("drawerSubmeta").textContent = `Field Score ${ev.fieldScore} (Research ${ev.resScore} / Selectivity ${ev.selScore}) · Reported CIP ${ev.reportedCips}${earnStr}`;
+    const extraPillars = (ev.resrcScore !== null && ev.earnScore !== null) ? ` / Resources ${ev.resrcScore} / Pay ${ev.earnScore}` : "";
+    el("drawerSubmeta").textContent = `Field Score ${ev.fieldScore} (48% Research & Peer Rep ${ev.resScore} / 30% Selectivity ${ev.selScore}${extraPillars}) · Reported CIP ${ev.reportedCips}${earnStr}`;
 
     const warnHtml = (ev.warnings || []).length
       ? `<div class="prereq-callout prereq-caution" style="margin-bottom:14px;">` +
@@ -1231,16 +1371,21 @@
             p.stats.cur_note ? p.stats.cur_note : (p.stats.gpa ? `${p.stats.gpa} GPA` : null),
             (!p.stats.cur_note && p.stats.ib) ? `${p.stats.ib}/45 IB` : null
           ].filter(Boolean).join(", ") || "Test-opt / partial stats";
+          const mPct = mp.matchPct !== undefined ? mp.matchPct : Math.round((mp.sim || 0.7) * 100);
+          const mTip = (mp.matchReasons && mp.matchReasons.length) ? `Matched on: ${mp.matchReasons.join(" · ")}` : "Heuristic profile similarity";
           return `
             <div class="audit-row">
               <div class="audit-row-head">
                 <span>
                   <span class="pill ${mp.outcome === "accepted" ? "pill-green" : "pill-red"}">${escapeHtml(mp.outcome)}</span>
-                  <strong style="font-size:12px;margin-left:4px;">${escapeHtml(p.source)} · ${p.conf_pct}% confidence</strong>
+                  <strong style="font-size:12px;margin-left:4px;">${escapeHtml(p.major || p.source)} · ${p.conf_pct}% verified</strong>
                 </span>
-                <a class="ext-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">Source ${EXT_LINK_SVG}</a>
+                <span class="peer-link-group">
+                  <span class="pill ${peerMatchBadgeClass(mPct)} tabular" title="${escapeHtml(mTip)}">${mPct}% Match</span>
+                  <a class="ext-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">Source ${EXT_LINK_SVG}</a>
+                </span>
               </div>
-              <div class="micro-note"><strong>Stats:</strong> ${escapeHtml(stTxt)}</div>
+              <div class="micro-note"><strong>Stats:</strong> ${escapeHtml(stTxt)}${mp.matchReasons && mp.matchReasons.length ? " · " + escapeHtml(mp.matchReasons.slice(0, 3).join(", ")) : ""}</div>
               <div class="micro-note">${escapeHtml((p.excerpt || "").slice(0, 170))}</div>
             </div>
           `;
@@ -1325,7 +1470,7 @@
       pool = pool.filter((p) => p.source === "dcurbanmom");
     }
 
-    const matched = pool.length ? matchPeersFromFilteredPool(LAST_EVAL.profile, pool, 12) : [];
+    const matched = pool.length ? matchPeersFromFilteredPool(LAST_EVAL.profile, LAST_EVAL.fieldMeta, pool, 12) : [];
     const wrap = el("peersContainer");
     if (!matched.length) {
       wrap.innerHTML = `<div class="empty-state-box">No graded records in this source tier yet. Submit a proof-backed profile in Submit Proof to populate Tier 2.</div>`;
@@ -1345,22 +1490,29 @@
         ...(st.hooks || []).map((h) => `Hook: ${h}`)
       ].filter(Boolean).join(" · ");
 
+      const mPct = m.matchPct !== undefined ? m.matchPct : Math.round((m.sim || 0.7) * 100);
+      const mReasons = m.matchReasons || [];
+      const mTip = mReasons.length ? `Matched on: ${mReasons.join(" · ")}` : "Heuristic profile similarity";
       const tierBadgeClass = p.conf >= 0.70 ? "pill-green" : (p.conf >= 0.45 ? "pill-blue" : "pill-amber");
       const decHtml = (p.decisions || []).map((d) => {
         const cls = d.outcome === "accepted" ? "pill-green" : (d.outcome === "rejected" ? "pill-red" : "pill-amber");
         return `<span class="pill ${cls}">${escapeHtml(d.school)}: ${escapeHtml(d.outcome)}</span>`;
       }).join("");
 
+      const shortTierLabel = (p.tier_label || "").split("(")[0].replace("Structured Student Outcome Post", "Reddit Structured").replace("Semi-Structured Decision Post", "Forum Decision").replace("Anonymous Parent Post", "Parent Board").trim();
       return `
         <div class="peer-row">
           <div class="peer-row-head">
-            <div>
+            <div class="peer-title-group">
               <strong>${escapeHtml(p.major || "Undecided")}</strong>
-              <span class="pill ${tierBadgeClass}" style="margin-left:6px;">${escapeHtml(p.tier_label)} · ${p.conf_pct}% confidence</span>
+              <span class="pill ${tierBadgeClass}" style="margin-left:6px;" title="${escapeHtml(p.tier_label || "")}">${escapeHtml(shortTierLabel)} · ${p.conf_pct}% verified</span>
             </div>
-            <a class="ext-link" href="${escapeHtml(p.url || "#")}" target="_blank" rel="noopener">Original Post ${EXT_LINK_SVG}</a>
+            <span class="peer-link-group">
+              <span class="pill ${peerMatchBadgeClass(mPct)} tabular" title="${escapeHtml(mTip)}">${mPct}% Match</span>
+              <a class="ext-link" href="${escapeHtml(p.url || "#")}" target="_blank" rel="noopener">Original Post ${EXT_LINK_SVG}</a>
+            </span>
           </div>
-          <div class="micro-note" style="margin-bottom:4px;"><strong>Profile:</strong> ${escapeHtml(statChips || "Partial forum report")}</div>
+          <div class="micro-note" style="margin-bottom:4px;"><strong>Profile:</strong> ${escapeHtml(statChips || "Partial forum report")}${mReasons.length ? ` · <strong>Aligned:</strong> ${escapeHtml(mReasons.join(", "))}` : ""}</div>
           <div style="font-size:0.8125rem;color:var(--ink-2);">${escapeHtml(p.excerpt || "")}</div>
           <div class="peer-decisions">${decHtml}</div>
         </div>
@@ -1368,24 +1520,21 @@
     }).join("");
   }
 
-  function matchPeersFromFilteredPool(profile, pool, limit) {
-    const scored = [];
-    for (let i = 0; i < pool.length; i++) {
-      const p = pool[i];
-      const ps = p.stats || {};
-      let dist = 0;
-      if (profile.satEq && ps.sat) dist += Math.abs(profile.satEq - ps.sat) / 90.0;
-      else if (profile.rawAct && ps.act) dist += Math.abs(profile.rawAct - ps.act) / 2.5;
-      else dist += 0.55;
-
-      const peerGpa4 = ps.gpa ? Number(ps.gpa) : (ps.ib ? window.CollegeChancesEngine.convertIbToGpa4(ps.ib, 45) : null);
-      if (peerGpa4) dist += Math.abs(profile.gpa4 - peerGpa4) / 0.14;
-      else dist += 0.55;
-
-      const sim = Math.exp(-0.5 * dist);
-      scored.push({ peer: p, effWeight: p.conf * sim });
-    }
-    scored.sort((a, b) => b.effWeight - a.effWeight);
+  function matchPeersFromFilteredPool(profile, fieldMeta, pool, limit) {
+    const strict = window.CollegeChancesEngine.findSimilarPeers(profile, fieldMeta, null, pool, limit, false);
+    if (strict.length >= Math.min(3, pool.length)) return strict;
+    // Fallback when user explicitly selects a tiny source filter (such as DC Urban Moms or local Tier 2)
+    const scored = pool.map((p) => {
+      const s = window.CollegeChancesEngine.computePeerSimilarity(profile, fieldMeta, p, false);
+      return {
+        peer: p,
+        sim: s.sim,
+        matchPct: s.matchPct,
+        matchReasons: s.reasons,
+        rankScore: s.sim * (0.82 + 0.18 * (p.conf || 0.5))
+      };
+    });
+    scored.sort((a, b) => b.rankScore - a.rankScore);
     return scored.slice(0, limit);
   }
 
@@ -1408,6 +1557,7 @@
     }
 
     updateRailSummaryBadges(res);
+    renderDistinctionPreview(res);
     renderPrereqReadiness(res);
     renderSummary(res);
     renderLandscapeChart(res);
@@ -1868,6 +2018,7 @@
       "hasCsCourseCheck", "hasHumanitiesCoreCheck", "foreignLangSelect", "artSupplementSelect",
       "satInput", "actInput", "testOptionalCheck", "hookFirstGen", "hookLegacy",
       "legacySchoolInput", "hookAthlete", "hookQuestbridge", "hookFaculty",
+      "distinctionTitleInput", "distinctionDescInput",
       "awardTierSelect", "traitOwnership", "traitMultiYear", "traitResponsibility",
       "traitCoherence", "traitResearch", "traitAdoption"
     ].forEach((id) => {
@@ -1914,6 +2065,9 @@
         traitAdoption: /\b(adopted|piloted|agency|municipal)\b/i.test(raw)
       });
       el("parseStatusMsg").textContent = `Imported ${parsed.majorFreeText || parsed.fieldCode}, ${parsed.activities.length} activities, and transcript metrics.`;
+      el("pasteBoxWrap").classList.add("hidden");
+      el("btnTogglePaste").setAttribute("aria-expanded", "false");
+      setWorkbenchMode("results");
     });
 
     // Origin-aware Sample Profiles popover
@@ -1930,7 +2084,10 @@
         const key = btn.dataset.preset;
         sampleMenu.classList.add("hidden");
         sampleBtn.setAttribute("aria-expanded", "false");
-        if (PRESETS[key]) applyPresetObject(PRESETS[key]);
+        if (PRESETS[key]) {
+          applyPresetObject(PRESETS[key]);
+          setWorkbenchMode("results");
+        }
       });
     });
 
@@ -1941,32 +2098,58 @@
       }
     });
 
+    // Guided Wizard & Minimal 5-Row Summary Rail interactions
+    document.querySelectorAll(".wizard-step-pill").forEach((pill) => {
+      pill.addEventListener("click", () => setWizardStep(Number(pill.dataset.wizStep)));
+    });
+    el("btnWizardBack").addEventListener("click", () => {
+      if (WIZARD_STEP > 1) setWizardStep(WIZARD_STEP - 1);
+    });
+    el("btnWizardNext").addEventListener("click", () => {
+      if (WIZARD_STEP < 5) {
+        setWizardStep(WIZARD_STEP + 1);
+      } else {
+        setWorkbenchMode("results");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+    el("btnSkipWizard").addEventListener("click", () => setWorkbenchMode("results"));
+    el("btnOpenWizard").addEventListener("click", () => {
+      WIZARD_STEP = 1;
+      setWorkbenchMode("wizard");
+    });
+
+    document.querySelectorAll(".step-summary-row").forEach((rowBtn) => {
+      rowBtn.addEventListener("click", () => {
+        toggleInlineStepEdit(Number(rowBtn.dataset.editStep));
+      });
+    });
+    document.querySelectorAll(".btn-close-step").forEach((doneBtn) => {
+      doneBtn.addEventListener("click", () => toggleInlineStepEdit(null));
+    });
+    document.querySelectorAll("[data-field-pick]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        el("fieldSearchInput").value = "";
+        populateFieldSelector("");
+        el("fieldSelect").value = chip.dataset.fieldPick;
+        updateSelectedFieldNote();
+        recalculate();
+      });
+    });
+
+    // Top-20 Ranking Formula transparency disclosure
+    el("btnToggleTop20Def").addEventListener("click", () => {
+      const box = el("top20DefinitionBox");
+      const open = box.classList.toggle("hidden") === false;
+      el("btnToggleTop20Def").setAttribute("aria-expanded", open ? "true" : "false");
+    });
+
     // Mobile profile rail toggle
     el("btnToggleMobileRail").addEventListener("click", () => {
       const rail = el("profileFormCard");
       const open = rail.classList.toggle("mobile-open");
       el("btnToggleMobileRail").setAttribute("aria-expanded", open ? "true" : "false");
       el("btnToggleMobileRail").textContent = open ? "Hide Profile" : "Edit Profile";
-    });
-
-    // KPI Strip interactive shortcuts
-    el("kpiBestShotBtn").addEventListener("click", () => {
-      if (!LAST_EVAL) return;
-      const best = LAST_EVAL.top20ByChance.find((e) => e.eligible);
-      if (best) openSchoolDrawer(best.unitid);
-    });
-    el("kpiBackupsBtn").addEventListener("click", () => {
-      switchExplorerView("backups");
-      el("view-backups").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
-    el("kpiPrereqBtn").addEventListener("click", () => {
-      el("profileFormCard").classList.add("mobile-open");
-      el("secPrereqs").open = true;
-      el("secPrereqs").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
-    el("kpiPeersBtn").addEventListener("click", () => {
-      switchExplorerView("peers");
-      el("view-peers").scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
     // Chart scope toggle
@@ -2013,8 +2196,10 @@
       }
     });
 
-    // Default initial load: curriculum-neutral U.S. 4.0 GPA public high school sample
+    // Default initial load: curriculum-neutral U.S. 4.0 GPA public high school sample, opening cleanly in Guided Wizard Step 1
     applyPresetObject(PRESETS.us_public_cs);
+    WIZARD_STEP = 1;
+    setWorkbenchMode("wizard");
   }
 
   document.addEventListener("DOMContentLoaded", init);

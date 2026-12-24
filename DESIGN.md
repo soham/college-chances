@@ -93,9 +93,9 @@ This Operate-mode dashboard replaces stacked walls of form boxes and verbose car
 Deep factor math, Common Data Set citations, and nearest peer outcomes stay one click away inside a hardware-accelerated slide-over inspection drawer rather than repeating across 50 stacked cards.
 
 **Key Characteristics:**
-- Progressive accordion control rail showing live summary badges on closed sections so only active inputs occupy visual space.
-- Signature interactive SVG Field Chance vs. Selectivity & Research scatter-whisker plot with zero-delay subsequent hover tooltips.
-- Segmented view switching (`Top 20`, `Qualified Backups`, `Targets & Traps`, `Similar Peers`) replacing multi-thousand-pixel stacked sections.
+- Guided 5-step intake wizard (`Residency, Round & Aid`, `Undergraduate Field`, `Academics & Testing`, `Subject Prerequisites`, `Distinctive Activity & Hooks`) that collapses into a calm 5-row read-only summary rail once results appear.
+- Signature interactive SVG Field Chance vs. Selectivity & Research scatter-whisker plot with zero-delay subsequent hover tooltips and an expandable 4-pillar Top-20 ranking definition.
+- Segmented view switching (`Top 20`, `Qualified Backups`, `Targets & Traps`, `Similar Peers` with heuristic match percentage pills) replacing stacked summary cards.
 - Single-elevation discipline: hairline structural borders on flat surfaces, offset ambient shadows reserved strictly for floating popovers and the inspection drawer.
 
 ## Colors
@@ -133,7 +133,7 @@ Warm mineral neutrals reduce glare during long school-list sessions while deep v
 - **Label** (`600`, `0.75rem`, line-height `1.3`): Form labels, table column headers, and semantic status pills.
 
 ## Layout
-Two-zone desktop workbench (`340px` sticky progressive control rail + `1fr` fluid analytical canvas inside a `1380px` max-width container with `24px` gutters). Below `980px`, the layout collapses structurally to a single column with a compact sticky profile summary bar that toggles the control rail without horizontal overflow at `390px`. Spacing follows a 4-unit rhythm (`4px`, `8px`, `12px`, `16px`, `24px`, `32px`).
+Guided intake opens on a centered `680px` single-question wizard card. Upon completing the wizard (or loading a sample or importing a post), the layout transitions into a two-zone desktop workbench (`296px` sticky 5-row summary rail + `1fr` fluid analytical canvas inside a `1380px` max-width container with `20px` gutters, opening directly on the Field Landscape chart without a top KPI banner). Below `980px`, the results layout collapses structurally to a single column with a compact profile summary bar that toggles the 5-row rail without horizontal overflow at `390px`. Spacing follows a 4-unit rhythm (`4px`, `8px`, `12px`, `16px`, `24px`, `32px`).
 
 ## Elevation & Depth
 Flat surface planes rely on tonal separation between Canvas Alabaster (`#f6f5f0`), Rail Mineral (`#efede6`), and Surface Pure (`#ffffff`) bounded by `1px solid #dedad0`.
