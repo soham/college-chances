@@ -63,7 +63,9 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
             "PRODUCT.md",
             "DESIGN.md",
             "assets/app.js",
+            "assets/app_data.js",
             "assets/engine.js",
+            "assets/engine_core.js",
             "assets/parser.js",
             "assets/proof_grader.js",
             "assets/styles.css",
@@ -79,6 +81,7 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
         # renames Submit Proof -> Submit a New Acceptance with Proof, and validates all DOM element bindings
         html = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
         app_js = (ROOT_DIR / "assets/app.js").read_text(encoding="utf-8")
+        app_data_js = (ROOT_DIR / "assets/app_data.js").read_text(encoding="utf-8")
         self.assertIn('id="curFields_ib_diploma" class="cur-field-group grid-2 hidden"', html)
         self.assertIn("applyPresetObject(INITIAL_SEED_PROFILE);", app_js)
         self.assertNotIn("applyPresetObject(PRESETS.ib_econ_policy);", app_js)
@@ -136,7 +139,7 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
         import re
         html_ids = set(re.findall(r'id="([^"]+)"', html))
         dynamic_ids = {"btnSwitchMergedGroup", "btnApplyCombinedWitPath", "witLeverListWrap"}
-        js_ids = set(re.findall(r'\bel\("([A-Za-z0-9_\-]+)"\)', app_js))
+        js_ids = set(re.findall(r'\bel\("([A-Za-z0-9_\-]+)"\)', app_js + "\n" + app_data_js))
         missing_ids = js_ids - html_ids - dynamic_ids
         self.assertEqual(missing_ids, set(), f"Unbound DOM IDs in app.js: {missing_ids}")
 
@@ -884,13 +887,30 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
             gz = gzip.compress(raw)
             self.assertLessEqual(
                 len(raw),
-                175_000,
-                f"Shard {shard_file.name} raw size {len(raw)} exceeds 175 KB edge ceiling",
+                75_000,
+                f"Shard {shard_file.name} raw size {len(raw)} exceeds 75 KB edge ceiling",
             )
             self.assertLessEqual(
                 len(gz),
-                45_000,
-                f"Shard {shard_file.name} gzip size {len(gz)} exceeds 45 KB edge ceiling",
+                22_000,
+                f"Shard {shard_file.name} gzip size {len(gz)} exceeds 22 KB HTTP/2 stream ceiling",
+            )
+
+        for web_rel in (
+            "index.html",
+            "assets/styles.css",
+            "assets/engine_core.js",
+            "assets/engine.js",
+            "assets/parser.js",
+            "assets/proof_grader.js",
+            "assets/app_data.js",
+            "assets/app.js",
+        ):
+            web_gz = gzip.compress((ROOT_DIR / web_rel).read_bytes())
+            self.assertLessEqual(
+                len(web_gz),
+                26_000,
+                f"Web asset {web_rel} gzip size {len(web_gz)} exceeds 26 KB HTTP/2 stream ceiling",
             )
 
         reassembled_cat, reassembled_cs, reassembled_meta = reassemble_sharded_bundles(shards_dir)

@@ -1,26 +1,35 @@
 """Edge-safe JSON shard writer and lossless reassembler for static hosting.
 
-GitHub Pages HTTP/2 edge nodes can stall or reset single compressed JSON transfers
-around ~450 KB (`curl` exit 56 on `data/catalog.json`). Splitting `catalog.json`
-and `crowdsourced.json` into <=125 KB raw (~15-28 KB gzipped) shards under
-`data/shards/` keeps every static asset fast and reliable while preserving the
-monolithic JSON files for CLI tools and unit tests.
+GitHub Pages HTTP/2 edge paths can stall single compressed streams above ~32 KiB
+(`32,768` bytes initial stream window). Keeping every JSON shard <= 18 KB gzipped
+(and <= 58 KB raw) guarantees sub-second static chunk delivery worldwide, with
+canonical core disciplines placed in `fields_00.json` for instant Stage-1 boot.
 """
 
 from __future__ import annotations
 
+import gzip
 import json
 from pathlib import Path
 from typing import Any
 
-DEFAULT_MAX_SHARD_BYTES = 125_000
+DEFAULT_MAX_SHARD_RAW_BYTES = 58_000
+DEFAULT_MAX_SHARD_GZIP_BYTES = 18_000
 
 
 def _dumps_compact(obj: Any) -> str:
     return json.dumps(obj, separators=(",", ":"), ensure_ascii=False)
 
 
-def _chunk_list_by_bytes(items: list[Any], max_bytes: int) -> list[list[Any]]:
+def _gzip_len(text: str) -> int:
+    return len(gzip.compress(text.encode("utf-8"), compresslevel=6))
+
+
+def _chunk_list_by_bytes(
+    items: list[Any],
+    max_raw_bytes: int = DEFAULT_MAX_SHARD_RAW_BYTES,
+    max_gzip_bytes: int = DEFAULT_MAX_SHARD_GZIP_BYTES,
+) -> list[list[Any]]:
     if not items:
         return [[]]
     chunks: list[list[Any]] = []
@@ -28,19 +37,29 @@ def _chunk_list_by_bytes(items: list[Any], max_bytes: int) -> list[list[Any]]:
     cur_bytes = 2
     for item in items:
         item_len = len(_dumps_compact(item).encode("utf-8")) + 1
-        if cur and (cur_bytes + item_len > max_bytes):
+        if cur and (cur_bytes + item_len > max_raw_bytes):
+            chunks.append(cur)
+            cur = [item]
+            cur_bytes = 2 + item_len
+            continue
+        candidate = cur + [item]
+        if cur and (cur_bytes + item_len > max_gzip_bytes) and _gzip_len(_dumps_compact(candidate)) > max_gzip_bytes:
             chunks.append(cur)
             cur = [item]
             cur_bytes = 2 + item_len
         else:
-            cur.append(item)
+            cur = candidate
             cur_bytes += item_len
     if cur:
         chunks.append(cur)
     return chunks
 
 
-def _chunk_dict_by_bytes(mapping: dict[str, Any], max_bytes: int) -> list[dict[str, Any]]:
+def _chunk_dict_by_bytes(
+    mapping: dict[str, Any],
+    max_raw_bytes: int = DEFAULT_MAX_SHARD_RAW_BYTES,
+    max_gzip_bytes: int = DEFAULT_MAX_SHARD_GZIP_BYTES,
+) -> list[dict[str, Any]]:
     if not mapping:
         return [{}]
     chunks: list[dict[str, Any]] = []
@@ -48,13 +67,21 @@ def _chunk_dict_by_bytes(mapping: dict[str, Any], max_bytes: int) -> list[dict[s
     cur_bytes = 2
     for key, val in mapping.items():
         pair_len = len(_dumps_compact({key: val}).encode("utf-8"))
-        if cur and (cur_bytes + pair_len > max_bytes):
+        if cur and (cur_bytes + pair_len > max_raw_bytes):
             chunks.append(cur)
             cur = {key: val}
             cur_bytes = 2 + pair_len
-        else:
-            cur[key] = val
-            cur_bytes += pair_len
+            continue
+        if cur and (cur_bytes + pair_len > max_gzip_bytes):
+            cand = dict(cur)
+            cand[key] = val
+            if _gzip_len(_dumps_compact(cand)) > max_gzip_bytes:
+                chunks.append(cur)
+                cur = {key: val}
+                cur_bytes = 2 + pair_len
+                continue
+        cur[key] = val
+        cur_bytes += pair_len
     if cur:
         chunks.append(cur)
     return chunks
@@ -65,7 +92,8 @@ def write_sharded_bundles(
     catalog_payload: dict[str, Any],
     crowdsourced_payload: dict[str, Any],
     meta_payload: dict[str, Any],
-    max_shard_bytes: int = DEFAULT_MAX_SHARD_BYTES,
+    max_raw_bytes: int = DEFAULT_MAX_SHARD_RAW_BYTES,
+    max_gzip_bytes: int = DEFAULT_MAX_SHARD_GZIP_BYTES,
 ) -> dict[str, Any]:
     shards_dir = data_dir / "shards"
     shards_dir.mkdir(parents=True, exist_ok=True)
@@ -77,14 +105,26 @@ def write_sharded_bundles(
     }
     (shards_dir / "catalog_head.json").write_text(_dumps_compact(catalog_head), encoding="utf-8")
 
-    school_chunks = _chunk_dict_by_bytes(catalog_payload.get("schools") or {}, max_shard_bytes)
+    school_chunks = _chunk_dict_by_bytes(catalog_payload.get("schools") or {}, max_raw_bytes, max_gzip_bytes)
     school_shards: list[str] = []
     for idx, chunk in enumerate(school_chunks):
         fname = f"schools_{idx:02d}.json"
         (shards_dir / fname).write_text(_dumps_compact(chunk), encoding="utf-8")
         school_shards.append(fname)
 
-    field_chunks = _chunk_list_by_bytes(catalog_payload.get("fields") or [], max_shard_bytes)
+    all_fields = list(catalog_payload.get("fields") or [])
+    core_fields = [f for f in all_fields if f.get("is_group") or f.get("code") == "UNDECIDED"]
+    cip_fields = [f for f in all_fields if not (f.get("is_group") or f.get("code") == "UNDECIDED")]
+
+    field_chunks: list[list[Any]] = []
+    if core_fields:
+        field_chunks.extend(_chunk_list_by_bytes(core_fields, max_raw_bytes, max_gzip_bytes))
+    if cip_fields:
+        field_chunks.extend(_chunk_list_by_bytes(cip_fields, max_raw_bytes, max_gzip_bytes))
+    if not field_chunks:
+        field_chunks = [[]]
+
+    core_field_shard_count = len(_chunk_list_by_bytes(core_fields, max_raw_bytes, max_gzip_bytes)) if core_fields else 0
     field_shards: list[str] = []
     for idx, chunk in enumerate(field_chunks):
         fname = f"fields_{idx:02d}.json"
@@ -96,7 +136,7 @@ def write_sharded_bundles(
     }
     (shards_dir / "crowd_head.json").write_text(_dumps_compact(crowd_head), encoding="utf-8")
 
-    peer_chunks = _chunk_list_by_bytes(crowdsourced_payload.get("peers") or [], max_shard_bytes)
+    peer_chunks = _chunk_list_by_bytes(crowdsourced_payload.get("peers") or [], max_raw_bytes, max_gzip_bytes)
     peer_shards: list[str] = []
     for idx, chunk in enumerate(peer_chunks):
         fname = f"peers_{idx:02d}.json"
@@ -109,6 +149,7 @@ def write_sharded_bundles(
         "catalog_head": "catalog_head.json",
         "school_shards": school_shards,
         "field_shards": field_shards,
+        "core_field_shard_count": core_field_shard_count,
         "crowd_head": "crowd_head.json",
         "peer_shards": peer_shards,
         "shard_count": 2 + len(school_shards) + len(field_shards) + len(peer_shards),
