@@ -15,7 +15,7 @@
   let VERIFIED_SUBS = [];
   let DATA_LOADING = false;
   let DATA_LOAD_FAILED = false;
-  const ASSET_CACHE_TAG = "20261224c";
+  const ASSET_CACHE_TAG = "20261224d";
   let HOLISTIC_MODE = "structured"; // "structured" | "paragraph"
   let VISIBLE_DISTINCTIONS = 1; // 1..3
   let ACTIVE_WIZ_SAMPLE = null;
@@ -1523,16 +1523,18 @@
         if (manifest && Array.isArray(manifest.school_shards) && Array.isArray(manifest.field_shards)) {
           applyLoadedMeta(manifest.meta);
           const vTag = encodeURIComponent(manifest.version || ASSET_CACHE_TAG);
+          const coreSchoolCount = Math.max(1, Number(manifest.core_school_shard_count || manifest.school_shards.length));
           const coreFieldCount = Math.max(1, Number(manifest.core_field_shard_count || 1));
-          const initPeerCount = Math.min(3, manifest.peer_shards.length);
+          const initPeerCount = Math.min(2, manifest.peer_shards.length);
           const stage1Jobs = [
             { kind: "cat_head", file: manifest.catalog_head },
             { kind: "crowd_head", file: manifest.crowd_head },
-            ...manifest.school_shards.map((f, idx) => ({ kind: "school", idx, file: f })),
+            ...manifest.school_shards.slice(0, coreSchoolCount).map((f, idx) => ({ kind: "school", idx, file: f })),
             ...manifest.field_shards.slice(0, coreFieldCount).map((f, idx) => ({ kind: "field", idx, file: f })),
             ...manifest.peer_shards.slice(0, initPeerCount).map((f, idx) => ({ kind: "peer", idx, file: f }))
           ];
           const stage2Jobs = [
+            ...manifest.school_shards.slice(coreSchoolCount).map((f, idx) => ({ kind: "school", idx: coreSchoolCount + idx, file: f })),
             ...manifest.field_shards.slice(coreFieldCount).map((f, idx) => ({ kind: "field", idx: coreFieldCount + idx, file: f })),
             ...manifest.peer_shards.slice(initPeerCount).map((f, idx) => ({ kind: "peer", idx: initPeerCount + idx, file: f }))
           ];
@@ -1560,7 +1562,7 @@
             else if (job.kind === "peer") peerParts[job.idx] = data;
           };
 
-          const stage1Payloads = await mapWithConcurrency(stage1Jobs, 4, async (job) => {
+          const stage1Payloads = await mapWithConcurrency(stage1Jobs, 8, async (job) => {
             const data = await fetchJsonWithRetry(`data/shards/${job.file}?v=${vTag}`, 9000, 2);
             completed += 1;
             updateProgress("Loading core rankings");
@@ -1569,7 +1571,7 @@
           stage1Payloads.forEach(ingestPayload);
 
           const schools = {};
-          schoolParts.forEach((part) => Object.assign(schools, part || {}));
+          schoolParts.slice(0, coreSchoolCount).forEach((part) => Object.assign(schools, part || {}));
           const coreFields = [];
           fieldParts.slice(0, coreFieldCount).forEach((part) => {
             if (Array.isArray(part)) coreFields.push(...part);
@@ -1590,7 +1592,7 @@
 
           if (stage2Jobs.length > 0) {
             updateProgress("Core rankings ready · hydrating all 331 specialized majors");
-            const stage2Payloads = await mapWithConcurrency(stage2Jobs, 4, async (job) => {
+            const stage2Payloads = await mapWithConcurrency(stage2Jobs, 8, async (job) => {
               const data = await fetchJsonWithRetry(`data/shards/${job.file}?v=${vTag}`, 9000, 2);
               completed += 1;
               updateProgress("Core rankings ready · hydrating all 331 specialized majors");
@@ -1599,6 +1601,8 @@
             stage2Payloads.forEach(ingestPayload);
           }
 
+          const allSchools = {};
+          schoolParts.forEach((part) => Object.assign(allSchools, part || {}));
           const allFields = [];
           fieldParts.forEach((part) => {
             if (Array.isArray(part)) allFields.push(...part);
@@ -1608,7 +1612,7 @@
             if (Array.isArray(part)) allPeers.push(...part);
           });
 
-          CATALOG = { ...catHead, schools, fields: allFields };
+          CATALOG = { ...catHead, schools: allSchools, fields: allFields };
           CROWDSOURCED = { ...crowdHead, peers: allPeers };
           loadedViaShards = true;
         }

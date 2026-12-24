@@ -887,8 +887,8 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
             gz = gzip.compress(raw)
             self.assertLessEqual(
                 len(raw),
-                75_000,
-                f"Shard {shard_file.name} raw size {len(raw)} exceeds 75 KB edge ceiling",
+                135_000,
+                f"Shard {shard_file.name} raw size {len(raw)} exceeds 135 KB edge ceiling",
             )
             self.assertLessEqual(
                 len(gz),

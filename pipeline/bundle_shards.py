@@ -13,8 +13,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-DEFAULT_MAX_SHARD_RAW_BYTES = 58_000
-DEFAULT_MAX_SHARD_GZIP_BYTES = 18_000
+DEFAULT_MAX_SHARD_RAW_BYTES = 115_000
+DEFAULT_MAX_SHARD_GZIP_BYTES = 20_500
 
 
 def _dumps_compact(obj: Any) -> str:
@@ -105,16 +105,30 @@ def write_sharded_bundles(
     }
     (shards_dir / "catalog_head.json").write_text(_dumps_compact(catalog_head), encoding="utf-8")
 
-    school_chunks = _chunk_dict_by_bytes(catalog_payload.get("schools") or {}, max_raw_bytes, max_gzip_bytes)
+    all_fields = list(catalog_payload.get("fields") or [])
+    core_fields = [f for f in all_fields if f.get("is_group") or f.get("code") == "UNDECIDED"]
+    cip_fields = [f for f in all_fields if not (f.get("is_group") or f.get("code") == "UNDECIDED")]
+
+    core_school_uids: set[str] = set()
+    for cf in core_fields:
+        for prog in cf.get("programs") or []:
+            if prog:
+                core_school_uids.add(str(prog[0]))
+
+    all_schools: dict[str, Any] = catalog_payload.get("schools") or {}
+    core_schools_map = {uid: all_schools[uid] for uid in all_schools if uid in core_school_uids}
+    extra_schools_map = {uid: all_schools[uid] for uid in all_schools if uid not in core_school_uids}
+
+    core_school_chunks = _chunk_dict_by_bytes(core_schools_map, max_raw_bytes, max_gzip_bytes) if core_schools_map else []
+    extra_school_chunks = _chunk_dict_by_bytes(extra_schools_map, max_raw_bytes, max_gzip_bytes) if extra_schools_map else []
+    school_chunks = (core_school_chunks + extra_school_chunks) or [{}]
+    core_school_shard_count = len(core_school_chunks) if core_school_chunks else len(school_chunks)
+
     school_shards: list[str] = []
     for idx, chunk in enumerate(school_chunks):
         fname = f"schools_{idx:02d}.json"
         (shards_dir / fname).write_text(_dumps_compact(chunk), encoding="utf-8")
         school_shards.append(fname)
-
-    all_fields = list(catalog_payload.get("fields") or [])
-    core_fields = [f for f in all_fields if f.get("is_group") or f.get("code") == "UNDECIDED"]
-    cip_fields = [f for f in all_fields if not (f.get("is_group") or f.get("code") == "UNDECIDED")]
 
     field_chunks: list[list[Any]] = []
     if core_fields:
@@ -148,6 +162,7 @@ def write_sharded_bundles(
         "meta": meta_payload,
         "catalog_head": "catalog_head.json",
         "school_shards": school_shards,
+        "core_school_shard_count": core_school_shard_count,
         "field_shards": field_shards,
         "core_field_shard_count": core_field_shard_count,
         "crowd_head": "crowd_head.json",
