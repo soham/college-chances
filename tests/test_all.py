@@ -25,20 +25,21 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
         cls.meta = json.loads((DATA_DIR / "meta.json").read_text(encoding="utf-8"))
 
     def test_catalog_coverage_and_no_em_dashes(self) -> None:
-        self.assertGreaterEqual(self.catalog["field_count"], 320)
+        self.assertGreaterEqual(self.catalog["field_count"], 331)
         self.assertGreaterEqual(self.catalog["school_count"], 1100)
         self.assertGreaterEqual(len(self.catalog.get("supported_curricula", [])), 14)
-        self.assertEqual(len(self.catalog.get("prereq_archetypes", {})), 18)
+        self.assertEqual(len(self.catalog.get("prereq_archetypes", {})), 19)
         judgment_ids = {j["id"] for j in self.catalog.get("documented_judgments", [])}
         self.assertIn("J6_MULTI_CURRICULUM_CONCORDANCE", judgment_ids)
         self.assertIn("J7_SUBJECT_PREREQUISITE_GATES", judgment_ids)
 
-        # Every single one of the 330 selectable fields must have a valid prerequisite archetype
+        # Every single one of the 331 selectable fields (including UNDECIDED) must have a valid prerequisite archetype
         arch_keys = set(self.catalog["prereq_archetypes"].keys())
         for f in self.catalog["fields"]:
             self.assertIn(f.get("prereq_key"), arch_keys, f"Missing valid prereq_key on {f['code']}")
 
         field_prereqs = {f["code"]: f["prereq_key"] for f in self.catalog["fields"]}
+        self.assertEqual(field_prereqs["UNDECIDED"], "undecided_core")
         self.assertEqual(field_prereqs["GRP_ENG_ALL"], "eng_phys_core")
         self.assertEqual(field_prereqs["CIP_1407"], "eng_chem_bio")
         self.assertEqual(field_prereqs["GRP_CS"], "cs_data_comp")
@@ -74,22 +75,48 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
             content = (ROOT_DIR / rel).read_text(encoding="utf-8")
             self.assertNotIn("—", content, f"Em-dash found in {rel}")
 
-        # Verify UI defaults to curriculum-neutral us_4_0, hides IB inputs initially, removes #summaryBanner,
-        # orders Residency/Round/Aid (#1) before Field (#2), and removes parenthetical contest limits from awardTierSelect
+        # Verify UI defaults to unseeded INITIAL_SEED_PROFILE (zero holistic signals seeded), separates Step 5 Distinction from Step 6 Holistic Signals & Step 7 Weights,
+        # renames Submit Proof -> Submit a New Acceptance with Proof, and validates all DOM element bindings
         html = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
         app_js = (ROOT_DIR / "assets/app.js").read_text(encoding="utf-8")
         self.assertIn('id="curFields_ib_diploma" class="cur-field-group grid-2 hidden"', html)
-        self.assertIn("applyPresetObject(PRESETS.us_public_cs);", app_js)
+        self.assertIn("applyPresetObject(INITIAL_SEED_PROFILE);", app_js)
         self.assertNotIn("applyPresetObject(PRESETS.ib_econ_policy);", app_js)
         self.assertNotIn('id="summaryBanner"', html)
         self.assertNotIn("kpiLeadProb", app_js)
+        self.assertIn("Submit a New Acceptance with Proof", html)
+        self.assertNotIn(">Submit Proof<", html)
+
+        # Verify ZERO holistic checkboxes are checked in HTML seed
+        for trait_id in ("traitOwnership", "traitMultiYear", "traitResponsibility", "traitCoherence", "traitResearch", "traitAdoption"):
+            tag_line = [ln for ln in html.splitlines() if f'id="{trait_id}"' in ln][0]
+            self.assertNotIn("checked", tag_line, f"{trait_id} must not be pre-checked in HTML seed")
 
         idx_s1 = html.index('id="secDemographics" data-step="1"')
         idx_s2 = html.index('id="secField" data-step="2"')
         idx_s3 = html.index('id="secAcademics" data-step="3"')
         idx_s4 = html.index('id="secPrereqs" data-step="4"')
-        idx_s5 = html.index('id="secHolistic" data-step="5"')
-        self.assertTrue(idx_s1 < idx_s2 < idx_s3 < idx_s4 < idx_s5, "Wizard step order mismatch")
+        idx_s5 = html.index('id="secDistinction" data-step="5"')
+        idx_s6 = html.index('id="secHolistic" data-step="6"')
+        idx_s7 = html.index('id="secWeights" data-step="7"')
+        self.assertTrue(idx_s1 < idx_s2 < idx_s3 < idx_s4 < idx_s5 < idx_s6 < idx_s7, "7-step wizard order mismatch")
+
+        # Verify every Reddit peer points to the Arctic Shift archive reader and carries a captured archive snapshot
+        reddit_peers = [p for p in self.crowdsourced["peers"] if p["source"] in ("reddit_close_read", "collegeresults", "intltousa")]
+        self.assertGreater(len(reddit_peers), 500)
+        for rp in reddit_peers:
+            self.assertIn("ihsoyct.github.io", rp["url"])
+            self.assertIsInstance(rp.get("archive"), dict)
+            self.assertTrue(rp["archive"].get("post_id"))
+            self.assertIn("arctic-shift.photon-reddit.com/api/posts/ids?ids=", rp["archive"].get("arctic_api_url", ""))
+
+        # Verify every static el("...") call in assets/app.js binds to an existing id in index.html or dynamic drawer button
+        import re
+        html_ids = set(re.findall(r'id="([^"]+)"', html))
+        dynamic_ids = {"btnSwitchMergedGroup", "btnApplyCombinedWitPath", "witLeverListWrap"}
+        js_ids = set(re.findall(r'\bel\("([A-Za-z0-9_\-]+)"\)', app_js))
+        missing_ids = js_ids - html_ids - dynamic_ids
+        self.assertEqual(missing_ids, set(), f"Unbound DOM IDs in app.js: {missing_ids}")
 
         award_block = html.split('id="awardTierSelect"')[1].split("</select>")[0]
         for stem_contest in ("USAMO", "USACO", "AIME", "ISEF"):
@@ -445,6 +472,146 @@ class CollegeChancesEndToEndTests(unittest.TestCase):
         const uchBlank = evalBlankAct.top20ByRank.find(x => x.unitid === '144050').prob;
         if (!(uchCivic > uchBlank * 1.25)) {
           throw new Error('Free-text civic distinction did not lift selective policy odds: ' + uchCivic + ' vs ' + uchBlank);
+        }
+
+        // 10. Undecided & Multi-Field (0, 1, and N candidate fields) + Strict Holistic Signal Separation
+        const undecRes = Engine.rankFieldForProfile(catalog, cs, {
+          fieldMode: 'undecided',
+          gpaUw: 3.94,
+          sat: 1520,
+          citizenship: 'us_domestic',
+          homeState: 'IL',
+          distinctionTitle: richCivic.title,
+          distinctionDesc: richCivic.description,
+          traitOwnership: false,
+          traitMultiYear: false,
+          traitResponsibility: false,
+          traitCoherence: false,
+          traitResearch: false,
+          traitAdoption: false
+        });
+        if (undecRes.fieldMeta.code !== 'UNDECIDED' || undecRes.top20ByRank.length !== 20 || undecRes.qualifiedBackups.length < 3) {
+          throw new Error('UNDECIDED field evaluation failed');
+        }
+        // Step 5 Distinction text must NOT override explicit false Step 6 holistic trait checkboxes
+        if (undecRes.profile.traits.personal_ownership || undecRes.profile.traits.multi_year || undecRes.profile.traits.thematic_coherence) {
+          throw new Error('Step 5 Distinction leaked into explicit false Step 6 holistic traits!');
+        }
+        // Lifecycle: 0 candidate fields in multi mode falls back gracefully to UNDECIDED; 1 candidate field evaluates that exact single field
+        const multiZero = Engine.rankFieldForProfile(catalog, cs, { fieldMode: 'multi', candidateFieldCodes: [], gpaUw: 3.92, sat: 1500 });
+        if (multiZero.fieldMeta.code !== 'UNDECIDED') throw new Error('0-field multi mode did not fall back to UNDECIDED');
+        const multiOne = Engine.rankFieldForProfile(catalog, cs, { fieldMode: 'multi', candidateFieldCodes: ['GRP_ECON'], gpaUw: 3.92, sat: 1500 });
+        if (multiOne.fieldMeta.code !== 'GRP_ECON') throw new Error('1-field multi mode did not resolve to GRP_ECON');
+
+        // Multi-field (N=3: Economics, Computer Science, Engineering) enforces combined prerequisites and blocks UIUC as an unconditional backup due to CS cap
+        const multiThree = Engine.rankFieldForProfile(catalog, cs, {
+          fieldMode: 'multi',
+          candidateFieldCodes: ['GRP_ECON', 'GRP_CS', 'GRP_ENG_ALL'],
+          gpaUw: 3.95,
+          sat: 1540,
+          mathLevel: 'advanced_calc',
+          hasPhysics: false,
+          citizenship: 'us_domestic',
+          homeState: 'IL'
+        });
+        if (multiThree.fieldMeta.code !== 'MULTI_EXPLORE' || multiThree.fieldPrereqReadiness.status !== 'deficit') {
+          throw new Error('Multi-field with Engineering and no Physics must flag prerequisite deficit');
+        }
+        const multiThreeReady = Engine.rankFieldForProfile(catalog, cs, {
+          fieldMode: 'multi',
+          candidateFieldCodes: ['GRP_ECON', 'GRP_CS'],
+          gpaUw: 3.96,
+          sat: 1550,
+          mathLevel: 'advanced_calc',
+          hasPhysics: true,
+          citizenship: 'us_domestic',
+          homeState: 'NY'
+        });
+        if (multiThreeReady.qualifiedBackups.some(b => b.unitid === '145637')) {
+          throw new Error('UIUC cannot be an unconditional multi-field backup when Computer Science is one of the N selected fields');
+        }
+        if (multiThreeReady.qualifiedBackups.length < 2) {
+          throw new Error('Expected genuine multi-field backups across Econ + CS');
+        }
+
+        // 11. Editable Top-20 Ranking Weights (0-fallback, default parity, and live re-ranking)
+        const zeroW = Engine.normalizeRankingWeights({ research: 0, selectivity: 0, resources: 0, earnings: 0 });
+        if (!zeroW.isZeroFallback || zeroW.pct.research !== 25) throw new Error('Zero-weight fallback failed');
+
+        const busResHeavy = Engine.rankFieldForProfile(catalog, cs, {
+          fieldCode: 'GRP_BUS',
+          gpaUw: 3.95,
+          sat: 1540,
+          rankingWeights: { research: 95, selectivity: 5, resources: 0, earnings: 0 }
+        });
+        const busPayHeavy = Engine.rankFieldForProfile(catalog, cs, {
+          fieldCode: 'GRP_BUS',
+          gpaUw: 3.95,
+          sat: 1540,
+          rankingWeights: { research: 0, selectivity: 5, resources: 0, earnings: 95 }
+        });
+        const resOrder = busResHeavy.top20ByRank.map(x => x.unitid).join(',');
+        const payOrder = busPayHeavy.top20ByRank.map(x => x.unitid).join(',');
+        if (resOrder === payOrder) {
+          throw new Error('Changing Top-20 pillar weights from 95% Research to 95% Graduate Pay failed to reorder rankings');
+        }
+
+        // 12. What It Takes Counterfactual Simulator & Sentence Truth Tests
+        // 12a. Test-Optional applicant at Test-Required MIT (166683): testing lever must clear blocker
+        const witMitBlocked = Engine.simulateWhatItTakes('166683', {
+          fieldCode: 'GRP_CS',
+          gpaUw: 3.98,
+          testOptional: true,
+          mathLevel: 'advanced_calc',
+          hasPhysics: true,
+          hasChemistry: true
+        }, catalog, cs);
+        const mitTestLever = witMitBlocked.levers.find(l => l.id === 'testing');
+        if (!mitTestLever || !mitTestLever.clearsBlocker || !mitTestLever.newEligible || !(mitTestLever.newProb > 0.02)) {
+          throw new Error('What It Takes failed to detect Test-Required blocker clearance at MIT');
+        }
+
+        // 12b. Test-Blind UC Berkeley (110635): testing lever must report 0.0 delta
+        const witBerk = Engine.simulateWhatItTakes('110635', {
+          fieldCode: 'GRP_ECON',
+          gpaUw: 3.85,
+          sat: 1320
+        }, catalog, cs);
+        const berkTestLever = witBerk.levers.find(l => l.id === 'testing');
+        if (!berkTestLever || berkTestLever.actionable !== false || Math.abs(berkTestLever.delta) > 1e-9) {
+          throw new Error('What It Takes must show 0 impact for SAT at Test-Blind UC Berkeley');
+        }
+
+        // 12c. Sentence truth test: Strong applicant vs lower-stat applicant at an accessible backup (Purdue First-Year Engineering 243780)
+        const witPurdueAlreadyIn = Engine.simulateWhatItTakes('243780', {
+          fieldCode: 'GRP_ENG_ALL',
+          gpaUw: 3.98,
+          sat: 1560,
+          apIbCount: 11,
+          mathLevel: 'advanced_calc',
+          hasPhysics: true,
+          hasChemistry: true,
+          round: 'EA',
+          awardTier: 'state_regional',
+          traitOwnership: true,
+          traitMultiYear: true,
+          traitCoherence: true
+        }, catalog, cs);
+        const witPurdueNeedsMove = Engine.simulateWhatItTakes('243780', {
+          fieldCode: 'GRP_ENG_ALL',
+          gpaUw: 3.68,
+          sat: 1340,
+          apIbCount: 4,
+          mathLevel: 'precalc_trig',
+          hasPhysics: false,
+          hasChemistry: true,
+          round: 'RD'
+        }, catalog, cs);
+        if (!witPurdueAlreadyIn.alreadyMeetsTarget || witPurdueNeedsMove.alreadyMeetsTarget) {
+          throw new Error('Sentence truth test failed on Purdue alreadyMeetsTarget: ' + witPurdueAlreadyIn.baseline.prob + ' vs ' + witPurdueNeedsMove.baseline.prob);
+        }
+        if (!(witPurdueNeedsMove.combinedPath.finalProb > witPurdueNeedsMove.baseline.prob + 0.25)) {
+          throw new Error('Combined path at Purdue did not lift probability substantially');
         }
 
         console.log('NODE_INVARIANTS_OK');

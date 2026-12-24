@@ -499,6 +499,87 @@
     international: "Global / Tier-1 Selective Distinction"
   };
 
+  const DEFAULT_RANKING_WEIGHTS = {
+    research: 48,
+    selectivity: 30,
+    resources: 10,
+    earnings: 12
+  };
+
+  const RANKING_WEIGHT_PRESETS = {
+    balanced: { label: "Balanced Default", research: 48, selectivity: 30, resources: 10, earnings: 12 },
+    outcomes_pay: { label: "Career & Pay Focus", research: 20, selectivity: 25, resources: 10, earnings: 45 },
+    faculty_research: { label: "Faculty & Research", research: 68, selectivity: 17, resources: 10, earnings: 5 },
+    peer_caliber: { label: "Selectivity & Peer Caliber", research: 25, selectivity: 55, resources: 10, earnings: 10 },
+    teaching_resources: { label: "Teaching & Resources", research: 22, selectivity: 23, resources: 40, earnings: 15 }
+  };
+
+  function normalizeRankingWeights(rawW) {
+    const w = rawW || {};
+    const r = clamp(numOrNull(w.research) !== null ? Number(w.research) : DEFAULT_RANKING_WEIGHTS.research, 0, 100);
+    const s = clamp(numOrNull(w.selectivity) !== null ? Number(w.selectivity) : DEFAULT_RANKING_WEIGHTS.selectivity, 0, 100);
+    const q = clamp(numOrNull(w.resources) !== null ? Number(w.resources) : DEFAULT_RANKING_WEIGHTS.resources, 0, 100);
+    const e = clamp(numOrNull(w.earnings) !== null ? Number(w.earnings) : DEFAULT_RANKING_WEIGHTS.earnings, 0, 100);
+    const total = r + s + q + e;
+    if (total <= 0) {
+      return {
+        raw: { research: 0, selectivity: 0, resources: 0, earnings: 0 },
+        share: { research: 0.25, selectivity: 0.25, resources: 0.25, earnings: 0.25 },
+        pct: { research: 25, selectivity: 25, resources: 25, earnings: 25 },
+        isDefault: false,
+        isZeroFallback: true
+      };
+    }
+    const share = {
+      research: r / total,
+      selectivity: s / total,
+      resources: q / total,
+      earnings: e / total
+    };
+    const pRes = Math.round(share.research * 100);
+    const pSel = Math.round(share.selectivity * 100);
+    const pResrc = Math.round(share.resources * 100);
+    const pEarn = Math.max(0, 100 - pRes - pSel - pResrc);
+    const isDefault = pRes === 48 && pSel === 30 && pResrc === 10 && pEarn === 12;
+    return {
+      raw: { research: r, selectivity: s, resources: q, earnings: e },
+      share,
+      pct: { research: pRes, selectivity: pSel, resources: pResrc, earnings: pEarn },
+      isDefault,
+      isZeroFallback: false
+    };
+  }
+
+  function computeWeightedFieldScore(row, normWeights) {
+    const nw = normWeights || normalizeRankingWeights(DEFAULT_RANKING_WEIGHTS);
+    const origComp = Number(row[2] || 0);
+    const res = row[3] !== undefined && row[3] !== null ? Number(row[3]) : origComp;
+    const sel = row[4] !== undefined && row[4] !== null ? Number(row[4]) : origComp;
+    const resrc = row[9] !== undefined && row[9] !== null ? Number(row[9]) : origComp;
+    const earn = row[10] !== undefined && row[10] !== null ? Number(row[10]) : origComp;
+    const score = nw.share.research * res + nw.share.selectivity * sel + nw.share.resources * resrc + nw.share.earnings * earn;
+    return Number(score.toFixed(1));
+  }
+
+  function reweightProgramRows(programRows, normWeights, schoolsMap) {
+    if (!Array.isArray(programRows) || !programRows.length) return [];
+    const nw = normWeights || normalizeRankingWeights(DEFAULT_RANKING_WEIGHTS);
+    const decorated = programRows.map((row) => ({
+      row,
+      uid: row[0],
+      origRank: Number(row[1] || 999),
+      score: computeWeightedFieldScore(row, nw),
+      admitRate: (schoolsMap && schoolsMap[row[0]] && schoolsMap[row[0]].admit_rate) || 0.5
+    }));
+    decorated.sort((a, b) => (b.score - a.score) || (a.admitRate - b.admitRate) || (a.origRank - b.origRank));
+    return decorated.map((d, idx) => {
+      const next = d.row.slice();
+      next[1] = idx + 1;
+      next[2] = d.score;
+      return next;
+    });
+  }
+
   function parseLargestNumberInText(text, pattern) {
     let best = 0;
     const matches = String(text || "").matchAll(pattern);
@@ -682,22 +763,63 @@
       testBasis = "Test-Optional (no SAT or ACT submitted)";
     }
 
-    // Derive traits from free-text distinctive activity + entered activities + explicit trait checkboxes
+    // Derive traits: when explicit Step 6 checkboxes are provided (boolean), honor them strictly without seeding or cross-contaminating from Step 5 Distinction.
     const distinctionEval = assessDistinctionText(raw);
     const acts = Array.isArray(raw.activities) ? raw.activities.filter((a) => a && (a.title || a.description)) : [];
 
-    const hasOwnership = Boolean(raw.traitOwnership) || distinctionEval.inferredTraits.personal_ownership || acts.length >= 4;
-    const hasMultiYear = Boolean(raw.traitMultiYear) || distinctionEval.inferredTraits.multi_year;
-    const hasResponsibility = Boolean(raw.traitResponsibility) || distinctionEval.inferredTraits.recurring_responsibility;
-    const hasCoherence = Boolean(raw.traitCoherence) || Boolean(distinctionEval.title || distinctionEval.description) || acts.filter((a) => a.relatedToMajor).length >= 2 || acts.length >= 5;
-    const hasResearch = Boolean(raw.traitResearch) || distinctionEval.inferredTraits.research;
-    const hasInstitutionalAdoption = Boolean(raw.traitAdoption) || distinctionEval.inferredTraits.institutional_adoption;
+    const hasOwnership = raw.traitOwnership !== undefined
+      ? Boolean(raw.traitOwnership)
+      : (distinctionEval.inferredTraits.personal_ownership || acts.length >= 4);
+    const hasMultiYear = raw.traitMultiYear !== undefined
+      ? Boolean(raw.traitMultiYear)
+      : distinctionEval.inferredTraits.multi_year;
+    const hasResponsibility = raw.traitResponsibility !== undefined
+      ? Boolean(raw.traitResponsibility)
+      : distinctionEval.inferredTraits.recurring_responsibility;
+    const hasCoherence = raw.traitCoherence !== undefined
+      ? Boolean(raw.traitCoherence)
+      : (Boolean(distinctionEval.title || distinctionEval.description) || acts.filter((a) => a.relatedToMajor).length >= 2 || acts.length >= 5);
+    const hasResearch = raw.traitResearch !== undefined
+      ? Boolean(raw.traitResearch)
+      : distinctionEval.inferredTraits.research;
+    const hasInstitutionalAdoption = raw.traitAdoption !== undefined
+      ? Boolean(raw.traitAdoption)
+      : distinctionEval.inferredTraits.institutional_adoption;
 
     const awardTier = distinctionEval.effectiveTier;
     const hasExternalDistinction = Boolean(raw.traitDistinction) || distinctionEval.inferredTraits.external_distinction;
 
+    const rawMode = String(raw.fieldMode || (raw.fieldCode === "UNDECIDED" ? "undecided" : "single")).toLowerCase();
+    const rawCandidates = Array.isArray(raw.candidateFieldCodes)
+      ? Array.from(new Set(raw.candidateFieldCodes.map((c) => String(c || "").trim()).filter((c) => c && c !== "UNDECIDED")))
+      : [];
+    let fieldMode = "single";
+    let fieldCode = raw.fieldCode || "GRP_CS";
+    let candidateFieldCodes = rawCandidates;
+
+    if (rawMode === "undecided" || (rawMode === "single" && fieldCode === "UNDECIDED")) {
+      fieldMode = "undecided";
+      fieldCode = "UNDECIDED";
+    } else if (rawMode === "multi") {
+      if (rawCandidates.length === 0) {
+        fieldMode = "undecided";
+        fieldCode = "UNDECIDED";
+      } else if (rawCandidates.length === 1) {
+        fieldMode = "single";
+        fieldCode = rawCandidates[0];
+      } else {
+        fieldMode = "multi";
+        fieldCode = rawCandidates[0];
+      }
+    }
+
+    const rankingWeights = normalizeRankingWeights(raw.rankingWeights);
+
     return {
-      fieldCode: raw.fieldCode || "GRP_CS",
+      fieldMode,
+      fieldCode,
+      candidateFieldCodes,
+      rankingWeights,
       curriculum: concorded.curriculum,
       gpa4: clamp(gpa4, 1.8, 4.0),
       gpaW: raw.gpaW ? Number(raw.gpaW) : null,
@@ -767,6 +889,7 @@
 
   function classifyMajorCluster(textOrTitle, cip2Hint, fieldCodeHint) {
     const code = String(fieldCodeHint || "");
+    if (code === "UNDECIDED" || cip2Hint === "00") return "undecided";
     if (code === "GRP_CS" || cip2Hint === "11") return "cs_comp";
     if (code === "GRP_ENG_ALL" || cip2Hint === "14" || cip2Hint === "15") return "engineering";
     if (code === "GRP_ECON") return "econ";
@@ -804,20 +927,36 @@
     const ps = (peer && peer.stats) || {};
     const reasons = [];
 
-    // 1. Major / Discipline Alignment (26% normal, 28% test-blind)
-    const userCluster = classifyMajorCluster(
-      fieldMeta ? fieldMeta.title : profile.majorKeywords,
-      fieldMeta ? fieldMeta.cip2 : "",
-      profile.fieldCode
-    );
+    // 1. Major / Discipline Alignment (26% normal, 28% test-blind; supports Single, Undecided & Multi-Field N choices)
     const peerCluster = classifyMajorCluster(peer && peer.major, "", "");
+    let userClusters = [];
+    if (fieldMeta && Array.isArray(fieldMeta.subFields) && fieldMeta.subFields.length) {
+      userClusters = Array.from(new Set(fieldMeta.subFields.map((sf) => classifyMajorCluster(sf.title, sf.cip2, sf.code))));
+    } else {
+      userClusters = [
+        classifyMajorCluster(
+          fieldMeta ? fieldMeta.title : profile.majorKeywords,
+          fieldMeta ? fieldMeta.cip2 : "",
+          profile.fieldCode
+        )
+      ];
+    }
+
     let majorSim = 0.08;
-    if (userCluster !== "other" && peerCluster === userCluster) {
+    if (userClusters.includes("undecided")) {
+      if (peerCluster === "undecided") {
+        majorSim = 0.92;
+        reasons.push("Exploratory / Undecided");
+      } else {
+        majorSim = 0.72;
+        reasons.push("Multi-disciplinary peer");
+      }
+    } else if (userClusters.some((uc) => uc !== "other" && uc === peerCluster)) {
       majorSim = 1.0;
-      reasons.push("Same field");
+      reasons.push(userClusters.length > 1 ? "Matches selected field" : "Same field");
     } else if (peerCluster === "undecided") {
-      majorSim = 0.28;
-    } else if (ALLIED_DISCIPLINE_CLUSTERS[userCluster] && ALLIED_DISCIPLINE_CLUSTERS[userCluster].has(peerCluster)) {
+      majorSim = 0.34;
+    } else if (userClusters.some((uc) => ALLIED_DISCIPLINE_CLUSTERS[uc] && ALLIED_DISCIPLINE_CLUSTERS[uc].has(peerCluster))) {
       majorSim = 0.68;
       reasons.push("Allied field");
     }
@@ -1352,6 +1491,8 @@
       }
       warnings.push(majorCap.note);
       factors.push({ label: "Direct-Admit Major Cap", impact: `${(effBaseRate * 100).toFixed(1)}%`, detail: majorCap.note });
+    } else if (fieldMeta.code === "UNDECIDED" && Object.keys(school.restricted_majors || {}).length > 0) {
+      warnings.push(`Undecided Entry Note: ${school.name} evaluates general/undecided entry without direct-admit major caps, though post-enrollment internal transfer into Computer Science, Engineering, or Business is severely restricted.`);
     }
 
     let hasTexasAutoAdmit = false;
@@ -1523,7 +1664,13 @@
     ["external_distinction", "research", "personal_ownership", "recurring_responsibility", "multi_year", "thematic_coherence"].forEach((tk) => {
       const rule = cal[tk];
       if (!rule) return;
-      const d = profile.traits[tk] ? rule.delta_if_present : rule.delta_if_absent;
+      let dPresent = rule.delta_if_present;
+      let dAbsent = rule.delta_if_absent;
+      if (tk === "recurring_responsibility") {
+        dPresent = Math.max(0.06, dPresent);
+        dAbsent = Math.min(-0.015, dAbsent);
+      }
+      const d = profile.traits[tk] ? dPresent : dAbsent;
       holisticDelta += d * selectiveWeight;
     });
 
@@ -1702,14 +1849,276 @@
     };
   }
 
+  function combineMultiFieldPrereqReadiness(subFields, profile, catalog) {
+    const reqSet = new Set();
+    const recSet = new Set();
+    let hasAdvEdge = false;
+    subFields.forEach((sf) => {
+      const shortNm = sf.title.split("(")[0].trim();
+      const pr = evaluateFieldPrereqReadiness(sf, profile, catalog);
+      if (pr.hasAdvCalcEdge) hasAdvEdge = true;
+      pr.missingRequired.forEach((item) => reqSet.add(`${item} [for ${shortNm}]`));
+      pr.missingRecommended.forEach((item) => recSet.add(`${item} [for ${shortNm}]`));
+    });
+    const missingRequired = Array.from(reqSet);
+    const missingRecommended = Array.from(recSet);
+    let status = "ready";
+    if (missingRequired.length > 0) status = "deficit";
+    else if (missingRecommended.length > 0) status = "caution";
+    const shortList = subFields.map((sf) => sf.title.split("(")[0].trim()).join(", ");
+    return {
+      archetype: {
+        id: "multi_field_combined",
+        label: `Combined Readiness Across ${subFields.length} Selected Fields`,
+        summary: `Checks high school coursework across all ${subFields.length} candidate fields (${shortList}) so none of your options are closed off.`,
+        trap_note: "To keep all candidate majors genuinely open as backups, complete the strictest math, science, and supplement floor among your selected fields."
+      },
+      status,
+      missingRequired,
+      missingRecommended,
+      hasAdvCalcEdge: hasAdvEdge
+    };
+  }
+
+  function rankMultiFieldForProfile(catalog, crowdsourced, profile, subFields) {
+    const nw = profile.rankingWeights;
+    const nTotal = subFields.length;
+    const byUid = new Map();
+
+    subFields.forEach((sf) => {
+      const reweighted = reweightProgramRows(sf.programs, nw, catalog.schools);
+      reweighted.forEach((row) => {
+        const uid = row[0];
+        if (!catalog.schools[uid]) return;
+        if (!byUid.has(uid)) {
+          byUid.set(uid, { uid, entries: [] });
+        }
+        byUid.get(uid).entries.push({ fieldMeta: sf, row });
+      });
+    });
+
+    const compositeCandidates = [];
+    byUid.forEach((info, uid) => {
+      const k = info.entries.length;
+      const meanOf = (idx, fallbackIdx) =>
+        info.entries.reduce((acc, e) => acc + Number(e.row[idx] !== undefined && e.row[idx] !== null ? e.row[idx] : e.row[fallbackIdx]), 0) / k;
+      const resAvg = Number(meanOf(3, 2).toFixed(1));
+      const selAvg = Number(meanOf(4, 2).toFixed(1));
+      const resrcAvg = Number(meanOf(9, 2).toFixed(1));
+      const earnAvg = Number(meanOf(10, 2).toFixed(1));
+      const gradsSum = info.entries.reduce((acc, e) => acc + Number(e.row[5] || 0), 0);
+      const phdSum = info.entries.reduce((acc, e) => acc + Number(e.row[6] || 0), 0);
+      const earnVals = info.entries.map((e) => e.row[7]).filter((v) => v !== null && v !== undefined);
+      const earnMed = earnVals.length ? Math.round(earnVals.reduce((a, b) => a + Number(b), 0) / earnVals.length) : null;
+      const cipsJoined = Array.from(new Set(info.entries.map((e) => e.row[8]).filter(Boolean))).join(",");
+
+      const synthRow = [uid, 0, 0, resAvg, selAvg, gradsSum, phdSum, earnMed, cipsJoined, resrcAvg, earnAvg];
+      const rawComp = computeWeightedFieldScore(synthRow, nw);
+      // Gentle breadth penalty when a university is missing one or more of the applicant's N candidate fields
+      const coveragePenalty = 4.5 * (1 - k / nTotal);
+      const adjComp = Number(Math.max(10, rawComp - coveragePenalty).toFixed(1));
+      synthRow[2] = adjComp;
+      compositeCandidates.push({
+        uid,
+        synthRow,
+        entries: info.entries,
+        offeredCount: k,
+        admitRate: catalog.schools[uid].admit_rate || 0.5
+      });
+    });
+
+    compositeCandidates.sort((a, b) => (b.synthRow[2] - a.synthRow[2]) || (b.offeredCount - a.offeredCount) || (a.admitRate - b.admitRate));
+
+    const shortTitles = subFields.map((sf) => sf.title.split("(")[0].trim());
+    const synthFieldMeta = {
+      code: "MULTI_EXPLORE",
+      title: `Exploring ${nTotal} Fields: ${shortTitles.slice(0, 3).join(" / ")}${nTotal > 3 ? " +" + (nTotal - 3) : ""}`,
+      family: "Multi-Field Exploration",
+      is_group: true,
+      cips: Array.from(new Set(subFields.flatMap((sf) => sf.cips || []))),
+      cip2: subFields[0].cip2,
+      subFields,
+      total_us_colleges_offering: compositeCandidates.length,
+      total_2yr_bachelors: subFields.reduce((acc, sf) => acc + Number(sf.total_2yr_bachelors || 0), 0),
+      median_field_earnings: Math.round(
+        subFields.reduce((acc, sf) => acc + Number(sf.median_field_earnings || 70000), 0) / nTotal
+      ),
+      note: `Combines rankings, prerequisites, and major-cap checks across your ${nTotal} candidate fields (${shortTitles.join(", ")}).`,
+      excluded_notable: [],
+      notable_non_offering: []
+    };
+
+    // Determine whether enough schools offer all N fields to require full N/N coverage for top backups
+    const fullCoverageCount = compositeCandidates.filter((c) => c.offeredCount === nTotal && (catalog.schools[c.uid].admit_rate || 0) >= 0.25).length;
+    const minBackupCoverage = fullCoverageCount >= 3 ? nTotal : Math.max(1, nTotal - 1);
+
+    const evaluated = compositeCandidates.slice(0, 78).map((cand, idx) => {
+      const rank = idx + 1;
+      cand.synthRow[1] = rank;
+      const sch = catalog.schools[cand.uid];
+      const perFieldEvals = cand.entries.map((e) => {
+        const ev = evaluateSchoolForProfile(sch, e.row, e.fieldMeta, profile, crowdsourced, catalog);
+        return {
+          code: e.fieldMeta.code,
+          shortTitle: e.fieldMeta.title.split("(")[0].trim(),
+          ev
+        };
+      });
+
+      const eligList = perFieldEvals.filter((x) => x.ev.eligible);
+      const anyEligible = eligList.length > 0;
+      const allOfferedEligible = eligList.length === perFieldEvals.length;
+      const meanProb = anyEligible
+        ? perFieldEvals.reduce((acc, x) => acc + (x.ev.eligible ? x.ev.prob : 0), 0) / perFieldEvals.length
+        : 0;
+      const minProb = anyEligible ? Math.min(...perFieldEvals.map((x) => (x.ev.eligible ? x.ev.prob : 0))) : 0;
+      const maxProb = anyEligible ? Math.max(...perFieldEvals.map((x) => (x.ev.eligible ? x.ev.prob : 0))) : 0;
+      const low80 = anyEligible ? Math.min(...eligList.map((x) => x.ev.low80)) : 0;
+      const high80 = anyEligible ? Math.max(...eligList.map((x) => x.ev.high80)) : 0;
+      const minBaseRate = Math.min(...perFieldEvals.map((x) => x.ev.effBaseRate || sch.admit_rate));
+      const anyCap = perFieldEvals.some((x) => x.ev.hasRestrictedMajorGate);
+      const anyPrereqDisq = perFieldEvals.some((x) => x.ev.hasPrereqDisqualification);
+      const allOfferedBackups = allOfferedEligible && perFieldEvals.every((x) => x.ev.isBackup);
+      const someOfferedBackups = perFieldEvals.some((x) => x.ev.isBackup);
+
+      const offeredNames = perFieldEvals.map((x) => x.shortTitle);
+      const missingNames = shortTitles.filter((nm) => !offeredNames.includes(nm));
+
+      let isBackup = false;
+      let backupVerdict = "";
+      if (allOfferedBackups && cand.offeredCount >= minBackupCoverage) {
+        isBackup = true;
+        const covNote = cand.offeredCount === nTotal
+          ? `across all ${nTotal}/${nTotal} selected fields`
+          : `across ${cand.offeredCount}/${nTotal} offered fields (does not offer ${missingNames.join(", ")})`;
+        backupVerdict = `Qualifies as Multi-Field Realistic Backup (#${rank}) ${covNote}: estimated ${(meanProb * 100).toFixed(0)}% average chance (field range ${(minProb * 100).toFixed(0)}%-${(maxProb * 100).toFixed(0)}%).`;
+      } else if (someOfferedBackups && !allOfferedBackups) {
+        const passNames = perFieldEvals.filter((x) => x.ev.isBackup).map((x) => `${x.shortTitle} (${Math.round(x.ev.prob * 100)}%)`).join(", ");
+        const failNames = perFieldEvals.filter((x) => !x.ev.isBackup).map((x) => `${x.shortTitle} (${x.ev.eligible ? Math.round(x.ev.prob * 100) + "%" : "Ineligible"})`).join(", ");
+        backupVerdict = `Partial Multi-Field Coverage: Qualifies as a backup in ${passNames}, while ${failNames} is capped or below backup threshold.`;
+      } else if (allOfferedBackups && cand.offeredCount < minBackupCoverage) {
+        backupVerdict = `Offers only ${cand.offeredCount} of your ${nTotal} candidate fields (${offeredNames.join(", ")}; missing ${missingNames.join(", ")}).`;
+      } else {
+        backupVerdict = perFieldEvals[0].ev.backupVerdict;
+      }
+
+      let category = "High Reach";
+      if (!anyEligible) {
+        category = perFieldEvals[0].ev.category;
+      } else if (isBackup && meanProb >= 0.75 && low80 >= 0.58 && minBaseRate >= 0.28) {
+        category = "Strong Safety Backup";
+      } else if (isBackup) {
+        category = "Realistic Backup";
+      } else if (meanProb >= 0.38) {
+        category = "Target / Match";
+      } else if (meanProb >= 0.18) {
+        category = "High Target / Reach";
+      } else if (meanProb >= 0.08) {
+        category = "Reach";
+      }
+
+      const leadEv = perFieldEvals[0].ev;
+      const mergedWarnings = Array.from(new Set(perFieldEvals.flatMap((x) => x.ev.warnings || [])));
+      if (missingNames.length) {
+        mergedWarnings.unshift(`Offers ${cand.offeredCount} of ${nTotal} selected fields (no separate federal filing in this top pool for: ${missingNames.join(", ")}).`);
+      }
+
+      const matchedPeers = findSimilarPeers(profile, synthFieldMeta, sch.name, crowdsourced ? crowdsourced.peers : [], 5, sch.test_policy === "test_blind");
+
+      return {
+        ...leadEv,
+        unitid: cand.uid,
+        school: sch,
+        fieldRank: rank,
+        fieldScore: cand.synthRow[2],
+        resScore: cand.synthRow[3],
+        selScore: cand.synthRow[4],
+        resrcScore: cand.synthRow[9],
+        earnScore: cand.synthRow[10],
+        grads2yr: cand.synthRow[5],
+        phd2yr: cand.synthRow[6],
+        fieldEarn: cand.synthRow[7],
+        reportedCips: cand.synthRow[8],
+        eligible: anyEligible,
+        effBaseRate: minBaseRate,
+        hasRestrictedMajorGate: anyCap,
+        hasPrereqDisqualification: anyPrereqDisq,
+        prob: meanProb,
+        minFieldProb: minProb,
+        maxFieldProb: maxProb,
+        offeredFieldCount: cand.offeredCount,
+        totalSelectedFields: nTotal,
+        perFieldBreakdown: perFieldEvals.map((x) => ({
+          code: x.code,
+          shortTitle: x.shortTitle,
+          prob: x.ev.prob,
+          eligible: x.ev.eligible,
+          isBackup: x.ev.isBackup,
+          hasCap: x.ev.hasRestrictedMajorGate
+        })),
+        low80,
+        high80,
+        category,
+        isBackup,
+        backupVerdict,
+        warnings: mergedWarnings,
+        matchedPeers,
+        _synthRow: cand.synthRow
+      };
+    });
+
+    const fieldPrereqReadiness = combineMultiFieldPrereqReadiness(subFields, profile, catalog);
+    const top20 = evaluated.filter((e) => e.fieldRank <= 20);
+    const top20ByChance = [...top20].sort((a, b) => (b.prob - a.prob) || (a.fieldRank - b.fieldRank));
+    const qualifiedBackups = evaluated
+      .filter((e) => e.eligible && e.isBackup)
+      .sort((a, b) => (b.fieldScore - a.fieldScore) || (b.prob - a.prob));
+    const trapDisqualified = evaluated
+      .filter((e) => e.fieldRank <= 60 && !e.isBackup && (
+        (e.hasRestrictedMajorGate && e.school.admit_rate >= 0.22) ||
+        (e.fieldRank > 20 && (e.hasRestrictedMajorGate || e.hasPrereqDisqualification || e.school.admit_rate >= 0.22 || !e.eligible))
+      ))
+      .sort((a, b) => a.fieldRank - b.fieldRank);
+    const targetsOutsideTop20 = evaluated
+      .filter((e) => e.eligible && e.fieldRank > 20 && !e.isBackup && e.prob >= 0.22)
+      .sort((a, b) => (b.fieldScore - a.fieldScore) || (b.prob - a.prob))
+      .slice(0, 8);
+    const globalPeers = findSimilarPeers(profile, synthFieldMeta, null, crowdsourced ? crowdsourced.peers : [], 12, false);
+
+    return {
+      profile,
+      fieldMeta: synthFieldMeta,
+      fieldPrereqReadiness,
+      allEvaluated: evaluated,
+      top20ByRank: top20,
+      top20ByChance,
+      qualifiedBackups: qualifiedBackups.slice(0, 12),
+      targetsOutsideTop20,
+      trapDisqualified: trapDisqualified.slice(0, 10),
+      globalPeers
+    };
+  }
+
   function rankFieldForProfile(catalog, crowdsourced, rawProfile) {
     const profile = normalizeProfile(rawProfile);
-    const fieldMeta = (catalog.fields || []).find((f) => f.code === profile.fieldCode) || catalog.fields[0];
+    if (!catalog || !Array.isArray(catalog.fields) || !catalog.fields.length) return null;
+
+    if (profile.fieldMode === "multi" && profile.candidateFieldCodes.length >= 2) {
+      const subFields = profile.candidateFieldCodes
+        .map((code) => catalog.fields.find((f) => f.code === code))
+        .filter(Boolean);
+      if (subFields.length >= 2) {
+        return rankMultiFieldForProfile(catalog, crowdsourced, profile, subFields);
+      }
+    }
+
+    const fieldMeta = catalog.fields.find((f) => f.code === profile.fieldCode) || catalog.fields[0];
     if (!fieldMeta) return null;
 
     const fieldPrereqReadiness = evaluateFieldPrereqReadiness(fieldMeta, profile, catalog);
+    const reweightedRows = reweightProgramRows(fieldMeta.programs, profile.rankingWeights, catalog.schools);
 
-    const evaluated = fieldMeta.programs.map((row) => {
+    const evaluated = reweightedRows.map((row) => {
       const sch = catalog.schools[row[0]];
       return evaluateSchoolForProfile(sch, row, fieldMeta, profile, crowdsourced, catalog);
     });
@@ -1717,13 +2126,10 @@
     const top20 = evaluated.filter((e) => e.fieldRank <= 20);
     const top20ByChance = [...top20].sort((a, b) => (b.prob - a.prob) || (a.fieldRank - b.fieldRank));
 
-    // Realistic Backups: drawn from any program in the field's Top 21-100 (or Top 20 if one qualifies!) where isBackup === true
     const qualifiedBackups = evaluated
       .filter((e) => e.eligible && e.isBackup)
       .sort((a, b) => (b.fieldScore - a.fieldScore) || (b.prob - a.prob));
 
-    // Also surface "Targets / Next-Closest Options (#21-#60)" and "Disqualified Trap Backups"
-    // Include Top-20 public flagships with >=22% campus admit rates that enforce restricted direct-admit major caps (such as UIUC, UW Seattle, and UT Austin CS) so families never mistake them for backups!
     const trapDisqualified = evaluated
       .filter((e) => e.fieldRank <= 60 && !e.isBackup && (
         (e.hasRestrictedMajorGate && e.school.admit_rate >= 0.22) ||
@@ -1736,13 +2142,13 @@
       .sort((a, b) => (b.fieldScore - a.fieldScore) || (b.prob - a.prob))
       .slice(0, 8);
 
-    // Top overall peer matches across all schools for this applicant
     const globalPeers = findSimilarPeers(profile, fieldMeta, null, crowdsourced ? crowdsourced.peers : [], 12, false);
 
     return {
       profile,
       fieldMeta,
       fieldPrereqReadiness,
+      allEvaluated: evaluated,
       top20ByRank: top20,
       top20ByChance,
       qualifiedBackups: qualifiedBackups.slice(0, 12),
@@ -1752,11 +2158,573 @@
     };
   }
 
+  function buildMaxTranscriptPatch(rawProfile, targetGpa4) {
+    const g = targetGpa4 || 4.0;
+    return {
+      curriculum: "us_4_0",
+      gpaUw: g,
+      apIbCount: Math.max(Number(rawProfile.apIbCount || 8), 12),
+      classRankBand: rawProfile.classRankBand === "top_1" ? "top_1" : "top_5"
+    };
+  }
+
+  function simulateWhatItTakes(uid, rawProfile, catalog, crowdsourced) {
+    if (!catalog || !catalog.schools || !catalog.schools[uid]) return null;
+    const school = catalog.schools[uid];
+    const baseRun = rankFieldForProfile(catalog, crowdsourced, rawProfile || {});
+    if (!baseRun) return null;
+
+    const findSchoolEval = (runRes) => {
+      if (!runRes || !Array.isArray(runRes.allEvaluated)) return null;
+      return runRes.allEvaluated.find((x) => x.unitid === uid) || null;
+    };
+
+    let baseEv = findSchoolEval(baseRun);
+    if (!baseEv) {
+      const synthRow = [uid, 99, 75.0, 75.0, 75.0, 50, 0, null, baseRun.fieldMeta.cip2 || "00", 75.0, 75.0];
+      baseEv = evaluateSchoolForProfile(school, synthRow, baseRun.fieldMeta, baseRun.profile, crowdsourced, catalog);
+    }
+
+    const evalPatch = (patch) => {
+      const mergedRaw = { ...(rawProfile || {}), ...patch };
+      const runRes = rankFieldForProfile(catalog, crowdsourced, mergedRaw);
+      const found = findSchoolEval(runRes);
+      if (found) return found;
+      const synthRow = [uid, baseEv.fieldRank || 99, baseEv.fieldScore || 75.0, baseEv.resScore || 75.0, baseEv.selScore || 75.0, baseEv.grads2yr || 50, baseEv.phd2yr || 0, baseEv.fieldEarn || null, baseRun.fieldMeta.cip2 || "00", baseEv.resrcScore || 75.0, baseEv.earnScore || 75.0];
+      return evaluateSchoolForProfile(school, synthRow, runRes.fieldMeta, runRes.profile, crowdsourced, catalog);
+    };
+
+    const p = baseRun.profile;
+    const effBase = baseEv.effBaseRate !== undefined ? baseEv.effBaseRate : school.admit_rate;
+
+    // Honest target threshold calibrated to institutional selectivity
+    let targetProb = 0.52;
+    let targetLabel = "Realistic Admission / Backup (>=52%)";
+    let lotteryCeilingNote = "";
+    if (effBase < 0.08) {
+      targetProb = 0.22;
+      targetLabel = "Strong Unhooked Contender (>=22%)";
+      lotteryCeilingNote = `${school.name} has a ${(effBase * 100).toFixed(1)}% effective admit rate, so unhooked probabilities cap at 28% in Regular/Early Action and 42% in Binding Early Decision even with perfect grades, 1600 SAT, and national awards.`;
+    } else if (effBase < 0.18) {
+      targetProb = 0.38;
+      targetLabel = "Competitive Target / Match (>=38%)";
+      lotteryCeilingNote = `Because ${school.name}'s effective admit rate is ${(effBase * 100).toFixed(1)}% (below the 18% backup floor), moving levers turns it into a strong 38%+ Target/Match rather than a guaranteed safety.`;
+    }
+
+    const baseProb = baseEv.eligible ? baseEv.prob : 0;
+    const levers = [];
+
+    // 1. Step 1A: Application Round
+    const earlyType = String(school.early_type || "");
+    if (earlyType.includes("ED") && p.round !== "ED") {
+      const edPatch = { round: "ED" };
+      const edEv = evalPatch(edPatch);
+      levers.push({
+        id: "round",
+        stepNum: 1,
+        wizardQuestion: "Step 1 · Application Round",
+        currentValue: p.round === "EA" ? "Early Action (EA)" : "Regular Decision (RD)",
+        proposedMove: "Apply Binding Early Decision (ED)",
+        actionable: true,
+        patch: edPatch,
+        newProb: edEv.eligible ? edEv.prob : 0,
+        newEligible: edEv.eligible,
+        delta: (edEv.eligible ? edEv.prob : 0) - baseProb,
+        note: "Commits to attend if admitted (applies hook-discounted CDS Early Decision lift)."
+      });
+    } else if ((earlyType.includes("EA") || earlyType.includes("CEA")) && p.round === "RD") {
+      const eaPatch = { round: "EA" };
+      const eaEv = evalPatch(eaPatch);
+      levers.push({
+        id: "round",
+        stepNum: 1,
+        wizardQuestion: "Step 1 · Application Round",
+        currentValue: "Regular Decision (RD)",
+        proposedMove: `Apply ${earlyType} Early Round`,
+        actionable: true,
+        patch: eaPatch,
+        newProb: eaEv.eligible ? eaEv.prob : 0,
+        newEligible: eaEv.eligible,
+        delta: (eaEv.eligible ? eaEv.prob : 0) - baseProb,
+        note: "Non-binding early round offers a modest odds lift over Regular Decision."
+      });
+    } else {
+      levers.push({
+        id: "round",
+        stepNum: 1,
+        wizardQuestion: "Step 1 · Application Round",
+        currentValue: p.round,
+        proposedMove: earlyType === "RD_ONLY" || !earlyType ? "Single Regular Decision pool only" : `Already in ${p.round} round`,
+        actionable: false,
+        patch: null,
+        newProb: baseProb,
+        newEligible: baseEv.eligible,
+        delta: 0,
+        note: earlyType === "RD_ONLY" ? `${school.name} does not offer Early Action or Early Decision.` : "Already using optimal available round."
+      });
+    }
+
+    // 2. Step 1B: Residency & Financial Aid
+    if (p.citizenship === "international" && p.needsAid && !school.intl_need_blind) {
+      const aidPatch = { needsAid: false };
+      const aidEv = evalPatch(aidPatch);
+      levers.push({
+        id: "aid_residency",
+        stepNum: 1,
+        wizardQuestion: "Step 1 · Residency & Financial Aid",
+        currentValue: "International · Requesting Need Aid",
+        proposedMove: "Apply Without Need-Based Grant Aid (Full-Pay)",
+        actionable: false,
+        isStructuralContext: true,
+        patch: aidPatch,
+        newProb: aidEv.eligible ? aidEv.prob : 0,
+        newEligible: aidEv.eligible,
+        delta: (aidEv.eligible ? aidEv.prob : 0) - baseProb,
+        note: school.is_public
+          ? `${school.name} is a U.S. public university with near-zero institutional grant aid for non-U.S. citizens.`
+          : `${school.name} is Need-Aware for international citizens; family budget is structural context.`
+      });
+    } else if (school.is_public && !(p.citizenship === "us_domestic" && p.homeState === school.state)) {
+      const resPatch = { citizenship: "us_domestic", homeState: school.state };
+      const resEv = evalPatch(resPatch);
+      levers.push({
+        id: "aid_residency",
+        stepNum: 1,
+        wizardQuestion: "Step 1 · Residency & Financial Aid",
+        currentValue: p.citizenship === "international" ? "International Non-Resident" : `Out-of-State (${p.homeState || "U.S."})`,
+        proposedMove: `In-State ${school.state} Statutory Residency (Context)`,
+        actionable: false,
+        isStructuralContext: true,
+        patch: null,
+        newProb: resEv.eligible ? resEv.prob : 0,
+        newEligible: resEv.eligible,
+        delta: (resEv.eligible ? resEv.prob : 0) - baseProb,
+        note: `Structural residency comparison showing how ${school.state} resident seats affect public admit rates.`
+      });
+    } else {
+      levers.push({
+        id: "aid_residency",
+        stepNum: 1,
+        wizardQuestion: "Step 1 · Residency & Financial Aid",
+        currentValue: `${p.citizenship === "international" ? "Intl (Need-Blind)" : (p.homeState ? "US (" + p.homeState + ")" : "U.S. Domestic")} · ${p.needsAid ? "Need Aid" : "No Aid"}`,
+        proposedMove: "No need-aware or residency penalty active",
+        actionable: false,
+        patch: null,
+        newProb: baseProb,
+        newEligible: baseEv.eligible,
+        delta: 0,
+        note: "Your citizenship, residency, and financial aid selection incur zero penalty here."
+      });
+    }
+
+    // 3. Step 2: Intended Field / Restricted Direct-Admit Major Cap
+    const shortFieldTitle = baseRun.fieldMeta.title.split("(")[0].trim();
+    if (baseEv.hasRestrictedMajorGate && p.fieldCode !== "UNDECIDED") {
+      const openMajorPatch = { fieldMode: "undecided", fieldCode: "UNDECIDED", candidateFieldCodes: [] };
+      const openEv = evalPatch(openMajorPatch);
+      levers.push({
+        id: "field_cap",
+        stepNum: 2,
+        wizardQuestion: "Step 2 · Undergraduate Field / Major Cap",
+        currentValue: `${shortFieldTitle} (${(effBase * 100).toFixed(1)}% direct-admit cap)`,
+        proposedMove: "Apply to Uncapped Arts & Sciences / Exploratory Major",
+        actionable: true,
+        patch: openMajorPatch,
+        newProb: openEv.eligible ? openEv.prob : 0,
+        newEligible: openEv.eligible,
+        delta: (openEv.eligible ? openEv.prob : 0) - baseProb,
+        note: `Removes the ${(effBase * 100).toFixed(1)}% direct-admit major cap (campus rate ${(school.admit_rate * 100).toFixed(1)}%). Caution: transferring into the capped major later is restricted.`
+      });
+    } else {
+      levers.push({
+        id: "field_cap",
+        stepNum: 2,
+        wizardQuestion: "Step 2 · Undergraduate Field",
+        currentValue: shortFieldTitle,
+        proposedMove: "No separate direct-admit major cap at this university",
+        actionable: false,
+        patch: null,
+        newProb: baseProb,
+        newEligible: baseEv.eligible,
+        delta: 0,
+        note: `${school.name} evaluates this field at its standard institutional baseline.`
+      });
+    }
+
+    // 4. Step 3A: High School Transcript Grades & Rigor
+    if (p.gpa4 < 3.99 || p.apIbCount < 11 || (uid === "228778" && p.homeState === "TX" && p.classRankBand !== "top_5" && p.classRankBand !== "top_1")) {
+      const acadPatch = buildMaxTranscriptPatch(rawProfile || {}, 4.0);
+      const acadEv = evalPatch(acadPatch);
+      // Check minimum 4.0-index if transcript improvement alone crosses targetProb
+      let minGpaNeeded = null;
+      if (acadEv.eligible && acadEv.prob >= targetProb && baseProb < targetProb) {
+        for (let gStep = Math.max(3.50, Math.ceil(p.gpa4 * 20) / 20); gStep <= 4.001; gStep += 0.04) {
+          const gRound = Number(Math.min(4.0, gStep).toFixed(2));
+          const tryEv = evalPatch(buildMaxTranscriptPatch(rawProfile || {}, gRound));
+          if (tryEv.eligible && tryEv.prob >= targetProb) {
+            minGpaNeeded = gRound;
+            break;
+          }
+        }
+      }
+      const moveLabel = minGpaNeeded && minGpaNeeded < 3.99
+        ? `Raise Transcript Index to ${minGpaNeeded.toFixed(2)}+ / 4.00 & 12 Rigor Units`
+        : (uid === "228778" && p.homeState === "TX" ? "Reach Top-5% Texas Class Rank & 4.00 Index" : "Raise Transcript Index to 3.98-4.00 & 12 Rigor Units");
+      levers.push({
+        id: "academics_gpa",
+        stepNum: 3,
+        wizardQuestion: "Step 3 · High School Transcript & Rigor",
+        currentValue: `${p.gpa4.toFixed(2)} / 4.00 Index · ${p.apIbCount} rigor units`,
+        proposedMove: moveLabel,
+        actionable: true,
+        patch: minGpaNeeded ? buildMaxTranscriptPatch(rawProfile || {}, minGpaNeeded) : acadPatch,
+        newProb: acadEv.eligible ? acadEv.prob : 0,
+        newEligible: acadEv.eligible,
+        delta: (acadEv.eligible ? acadEv.prob : 0) - baseProb,
+        note: "Equivalent to 3.98+ UW GPA, A*A*A A-Levels, 43+ IB, 95.5%+ Indian/Canadian boards, 1.1 Abitur, or 17/20 French Bac."
+      });
+    } else {
+      levers.push({
+        id: "academics_gpa",
+        stepNum: 3,
+        wizardQuestion: "Step 3 · High School Transcript & Rigor",
+        currentValue: `${p.gpa4.toFixed(2)} / 4.00 Index · ${p.apIbCount} rigor units`,
+        proposedMove: "Transcript & course rigor already at ceiling",
+        actionable: false,
+        patch: null,
+        newProb: baseProb,
+        newEligible: baseEv.eligible,
+        delta: 0,
+        note: "Your academic index already sits at the top of the 4.00 concordance scale."
+      });
+    }
+
+    // 5. Step 3B: Standardized Testing (SAT / ACT)
+    if (school.test_policy === "test_blind") {
+      levers.push({
+        id: "testing",
+        stepNum: 3,
+        wizardQuestion: "Step 3 · Standardized Testing (SAT / ACT)",
+        currentValue: p.testOptional ? "Test-Optional" : `${p.satEq} SAT Equiv`,
+        proposedMove: "Test-Blind Policy (0.0 pt change even at 1600 SAT)",
+        actionable: false,
+        patch: null,
+        newProb: baseProb,
+        newEligible: baseEv.eligible,
+        delta: 0,
+        note: `${school.name} is permanently Test-Blind; admissions readers never see SAT or ACT scores.`
+      });
+    } else if (p.testOptional || (p.satEq || 0) < Math.max(1570, (school.sat_75 || 1520) + 20)) {
+      const ceilingSat = Math.max(1580, (school.sat_75 || 1520) + 20);
+      const maxTestPatch = { sat: Math.min(1600, ceilingSat), act: "", testOptional: false };
+      const maxTestEv = evalPatch(maxTestPatch);
+
+      // Find exact minimum SAT that unlocks targetProb if testing alone can cross it (or clears Test-Required blocker)
+      let minSatForTarget = null;
+      const startSat = p.testOptional ? Math.max(1200, (school.sat_25 || 1300) - 40) : Math.ceil((p.satEq + 10) / 10) * 10;
+      if (maxTestEv.eligible && maxTestEv.prob >= targetProb && baseProb < targetProb) {
+        for (let sTry = startSat; sTry <= 1600; sTry += 10) {
+          const tEv = evalPatch({ sat: sTry, act: "", testOptional: false });
+          if (tEv.eligible && tEv.prob >= targetProb) {
+            minSatForTarget = sTry;
+            break;
+          }
+        }
+      }
+      const bestSatScore = minSatForTarget || Math.min(1600, Math.max(1550, school.sat_75 || 1530));
+      const bestTestPatch = { sat: bestSatScore, act: "", testOptional: false };
+      const bestTestEv = evalPatch(bestTestPatch);
+      const actEq = bestSatScore >= 1570 ? 36 : (bestSatScore >= 1530 ? 35 : (bestSatScore >= 1490 ? 34 : 33));
+      const wasBlocked = !baseEv.eligible && school.test_policy === "test_required" && p.testOptional;
+
+      levers.push({
+        id: "testing",
+        stepNum: 3,
+        wizardQuestion: "Step 3 · Standardized Testing (SAT / ACT)",
+        currentValue: p.testOptional ? (wasBlocked ? "Test-Optional (Ineligible)" : "Test-Optional") : `${p.satEq} SAT Equiv`,
+        proposedMove: minSatForTarget
+          ? `Submit ${minSatForTarget}+ SAT (or ${actEq} ACT)`
+          : `Submit ${bestSatScore} SAT / ${actEq} ACT (75th+ pct)`,
+        actionable: true,
+        clearsBlocker: wasBlocked,
+        patch: bestTestPatch,
+        newProb: bestTestEv.eligible ? bestTestEv.prob : 0,
+        newEligible: bestTestEv.eligible,
+        delta: (bestTestEv.eligible ? bestTestEv.prob : 0) - baseProb,
+        note: wasBlocked
+          ? `Clears ${school.name}'s mandatory Test-Required gate (middle-50% SAT: ${school.sat_25 || 1450}-${school.sat_75 || 1550}).`
+          : `Compares against ${school.name}'s ${school.sat_25 || 1220}-${school.sat_75 || 1360} middle-50% band.`
+      });
+    } else {
+      levers.push({
+        id: "testing",
+        stepNum: 3,
+        wizardQuestion: "Step 3 · Standardized Testing (SAT / ACT)",
+        currentValue: `${p.satEq} SAT Equiv`,
+        proposedMove: "Testing already at or above 75th-percentile ceiling",
+        actionable: false,
+        patch: null,
+        newProb: baseProb,
+        newEligible: baseEv.eligible,
+        delta: 0,
+        note: `Already sits at/above ${school.name}'s ${school.sat_75 || 1550} 75th-percentile band.`
+      });
+    }
+
+    // 6. Step 4: Subject Prerequisites & Portfolio/Audition
+    const archetypes = catalog.prereq_archetypes || {};
+    const neededSupp = (baseRun.fieldMeta.subFields || [baseRun.fieldMeta])
+      .map((fm) => (archetypes[fm.prereq_key] || {}).supplement)
+      .find((sup) => sup && sup !== "none") || "none";
+    const fullPrereqPatch = {
+      mathLevel: "advanced_calc",
+      hasPhysics: true,
+      hasChemistry: true,
+      hasBiology: true,
+      hasCsCourse: true,
+      hasHumanitiesCore: true,
+      foreignLanguageYears: Math.max(4, p.foreignLanguageYears || 3),
+      artSupplement: neededSupp === "portfolio_required" ? "portfolio_ready" : (neededSupp === "audition_required" ? "audition_ready" : p.artSupplement)
+    };
+    const prereqEv = evalPatch(fullPrereqPatch);
+    const prereqGain = (prereqEv.eligible ? prereqEv.prob : 0) - baseProb;
+    if (prereqGain > 0.004 || (!baseEv.eligible && prereqEv.eligible) || (baseEv.hasPrereqDisqualification && !prereqEv.hasPrereqDisqualification)) {
+      const missingPieces = [
+        ...(baseRun.fieldPrereqReadiness.missingRequired || []),
+        ...(baseRun.fieldPrereqReadiness.missingRecommended || [])
+      ];
+      if (p.mathLevel !== "advanced_calc" && !missingPieces.length) missingPieces.push("Advanced Calculus / Further Math");
+      levers.push({
+        id: "prereqs",
+        stepNum: 4,
+        wizardQuestion: "Step 4 · Subject Prerequisites & Supplements",
+        currentValue: baseRun.fieldPrereqReadiness.status === "ready" ? "Core Ready (room for Adv Calc/Lab)" : "Missing Subject / Supplement",
+        proposedMove: `Complete ${missingPieces.slice(0, 2).join(" + ") || "Full STEM, Writing & Language Core"}`,
+        actionable: true,
+        clearsBlocker: !baseEv.eligible && prereqEv.eligible,
+        patch: fullPrereqPatch,
+        newProb: prereqEv.eligible ? prereqEv.prob : 0,
+        newEligible: prereqEv.eligible,
+        delta: prereqGain,
+        note: !baseEv.eligible && prereqEv.eligible
+          ? `Clears ${school.name}'s hard freshman core subject prerequisite gate.`
+          : "Removes all major and institutional coursework deficits and unlocks backup eligibility."
+      });
+    } else {
+      levers.push({
+        id: "prereqs",
+        stepNum: 4,
+        wizardQuestion: "Step 4 · Subject Prerequisites & Supplements",
+        currentValue: "All field & institutional prerequisites met",
+        proposedMove: "Zero coursework deficit",
+        actionable: false,
+        patch: null,
+        newProb: baseProb,
+        newEligible: baseEv.eligible,
+        delta: 0,
+        note: "Your completed math, lab sciences, writing core, and language years satisfy every gate."
+      });
+    }
+
+    // 7. Step 5: Standout Distinction
+    if (p.awardTier !== "international") {
+      const nextDistTier = (p.awardTier === "none" || p.awardTier === "school_local" || p.awardTier === "state_regional") ? "national" : "international";
+      const distPatch = {
+        awardTier: nextDistTier,
+        distinctionTitle: p.distinctionTitle || "Nationally Vetted Research, Creative, Policy, or Community Impact Project",
+        distinctionDesc: p.distinctionDesc || "Sustained 3-year initiative externally reviewed and adopted across 5,000+ community members or national panel."
+      };
+      const distEv = evalPatch(distPatch);
+      levers.push({
+        id: "distinction",
+        stepNum: 5,
+        wizardQuestion: "Step 5 · Standout Distinction",
+        currentValue: DISTINCTION_TIER_LABELS[p.awardTier] || "No External Distinction",
+        proposedMove: nextDistTier === "national"
+          ? "Build National Selective Recognition or Real-World Adopted Impact"
+          : "Achieve Global / Tier-1 International Selection",
+        actionable: true,
+        patch: distPatch,
+        newProb: distEv.eligible ? distEv.prob : 0,
+        newEligible: distEv.eligible,
+        delta: (distEv.eligible ? distEv.prob : 0) - baseProb,
+        note: "Applies across any domain: journalism, civic policy adoption, arts/music, research, entrepreneurship, or competitions."
+      });
+    } else {
+      levers.push({
+        id: "distinction",
+        stepNum: 5,
+        wizardQuestion: "Step 5 · Standout Distinction",
+        currentValue: "Global / Tier-1 Selective Distinction",
+        proposedMove: "Standout distinction already at global Tier-1 ceiling",
+        actionable: false,
+        patch: null,
+        newProb: baseProb,
+        newEligible: baseEv.eligible,
+        delta: 0,
+        note: "Highest external distinction tier already active."
+      });
+    }
+
+    // 8. Step 6A: Holistic Portfolio Signals
+    const currentSignalCount = [
+      p.traits.personal_ownership,
+      p.traits.multi_year,
+      p.traits.recurring_responsibility,
+      p.traits.thematic_coherence,
+      p.traits.research,
+      p.traits.institutional_adoption
+    ].filter(Boolean).length;
+
+    if (currentSignalCount < 6) {
+      const holPatch = {
+        traitOwnership: true,
+        traitMultiYear: true,
+        traitResponsibility: true,
+        traitCoherence: true,
+        traitResearch: true,
+        traitAdoption: true
+      };
+      const holEv = evalPatch(holPatch);
+      levers.push({
+        id: "holistic_signals",
+        stepNum: 6,
+        wizardQuestion: "Step 6 · Holistic Application Signals",
+        currentValue: `${currentSignalCount} of 6 signals checked`,
+        proposedMove: "Demonstrate All 6 Signals (Ownership, 2+ Yrs, Duty, Coherence, Research, Adoption)",
+        actionable: true,
+        patch: holPatch,
+        newProb: holEv.eligible ? holEv.prob : 0,
+        newEligible: holEv.eligible,
+        delta: (holEv.eligible ? holEv.prob : 0) - baseProb,
+        note: "Calibrated from 3,901 graded peer dossiers comparing offers against denials."
+      });
+    } else {
+      levers.push({
+        id: "holistic_signals",
+        stepNum: 6,
+        wizardQuestion: "Step 6 · Holistic Application Signals",
+        currentValue: "6 of 6 signals checked",
+        proposedMove: "All 6 holistic portfolio signals active",
+        actionable: false,
+        patch: null,
+        newProb: baseProb,
+        newEligible: baseEv.eligible,
+        delta: 0,
+        note: "Full holistic signal set already active."
+      });
+    }
+
+    // 9. Step 6B: Non-Actionable Institutional Hooks Context (never recommended as a to-do, shown for transparency)
+    const canLegacy = !school.is_public && !NO_LEGACY_UNITIDS.has(uid) && !p.legacy;
+    const legEv = canLegacy ? evalPatch({ hookLegacy: true, legacySchool: "" }) : null;
+    const athEv = !p.athlete ? evalPatch({ hookAthlete: true }) : null;
+    levers.push({
+      id: "hooks_context",
+      stepNum: 6,
+      wizardQuestion: "Step 6 · Institutional Hooks (Structural Context)",
+      currentValue: [p.athlete ? "Recruited Athlete" : "", p.legacy ? "Legacy" : "", p.firstGen ? "First-Gen" : ""].filter(Boolean).join(", ") || "Unhooked",
+      proposedMove: [
+        legEv && legEv.eligible ? `Alumni Legacy: ${(legEv.prob * 100).toFixed(1)}%` : null,
+        athEv && athEv.eligible ? `Recruited Varsity Athlete: ${(athEv.prob * 100).toFixed(1)}%` : null
+      ].filter(Boolean).join(" · ") || "Active hooks already factored",
+      actionable: false,
+      isStructuralContext: true,
+      patch: null,
+      newProb: baseProb,
+      newEligible: baseEv.eligible,
+      delta: 0,
+      note: school.gender_only && !baseEv.eligible
+        ? (school.gender_note || `Single-gender charter (${school.gender_only} only).`)
+        : "Shown strictly to explain hooked peer outcomes; excluded from your actionable winning path."
+    });
+
+    // Mark single levers that unlock targetProb on their own
+    const singleWinningLevers = [];
+    levers.forEach((lv) => {
+      lv.unlocksTargetAlone = Boolean(lv.actionable && lv.newEligible && lv.newProb >= targetProb && baseProb < targetProb);
+      if (lv.unlocksTargetAlone) singleWinningLevers.push(lv);
+    });
+
+    // Greedy minimum-lever combined actionable path
+    const actionableSorted = levers
+      .filter((lv) => lv.actionable && lv.patch && (lv.delta > 0.002 || lv.clearsBlocker))
+      .sort((a, b) => (Number(Boolean(b.clearsBlocker)) - Number(Boolean(a.clearsBlocker))) || (b.delta - a.delta));
+
+    const combinedSteps = [];
+    let accPatch = {};
+    let curProb = baseProb;
+    let curElig = baseEv.eligible;
+    for (let i = 0; i < actionableSorted.length; i++) {
+      if (curElig && curProb >= targetProb && combinedSteps.length > 0) break;
+      const lv = actionableSorted[i];
+      const nextPatch = { ...accPatch, ...lv.patch };
+      const stepEv = evalPatch(nextPatch);
+      const stepProb = stepEv.eligible ? stepEv.prob : 0;
+      if (stepProb > curProb + 0.003 || (!curElig && stepEv.eligible)) {
+        accPatch = nextPatch;
+        curProb = stepProb;
+        curElig = stepEv.eligible;
+        combinedSteps.push({
+          id: lv.id,
+          wizardQuestion: lv.wizardQuestion,
+          proposedMove: lv.proposedMove,
+          cumProb: stepProb,
+          cumLow80: stepEv.low80,
+          cumHigh80: stepEv.high80
+        });
+      }
+    }
+
+    // Also compute full actionable unhooked ceiling (all actionable patches applied together)
+    let allActionablePatch = {};
+    actionableSorted.forEach((lv) => {
+      // Exclude switching away from the user's chosen major in the ceiling calculation unless no other path clears 20%
+      if (lv.id !== "field_cap") {
+        allActionablePatch = { ...allActionablePatch, ...lv.patch };
+      }
+    });
+    const maxSameMajorEv = evalPatch(allActionablePatch);
+
+    return {
+      unitid: uid,
+      school,
+      baseline: {
+        prob: baseProb,
+        low80: baseEv.low80,
+        high80: baseEv.high80,
+        eligible: baseEv.eligible,
+        ineligibleReason: baseEv.ineligibleReason || "",
+        isBackup: baseEv.isBackup,
+        category: baseEv.category,
+        effBaseRate: effBase
+      },
+      targetProb,
+      targetLabel,
+      alreadyMeetsTarget: Boolean(baseEv.eligible && baseProb >= targetProb),
+      lotteryCeilingNote,
+      singleWinningLevers,
+      combinedPath: {
+        reachesTarget: Boolean(curElig && curProb >= targetProb),
+        finalProb: curProb,
+        steps: combinedSteps,
+        patch: accPatch
+      },
+      maxSameMajorProb: maxSameMajorEv.eligible ? maxSameMajorEv.prob : 0,
+      levers
+    };
+  }
+
   global.CollegeChancesEngine = {
     ACT_TO_SAT,
     MATH_LEVEL_ORDER,
     MATH_LEVEL_LABELS,
     DISTINCTION_TIER_LABELS,
+    DEFAULT_RANKING_WEIGHTS,
+    RANKING_WEIGHT_PRESETS,
+    normalizeRankingWeights,
+    computeWeightedFieldScore,
+    reweightProgramRows,
     convertIbToGpa4,
     parseAlevelString,
     concordTranscriptToGpa4,
@@ -1767,6 +2735,7 @@
     evaluateFieldPrereqReadiness,
     evaluateSchoolSubjectGates,
     evaluateSchoolForProfile,
-    rankFieldForProfile
+    rankFieldForProfile,
+    simulateWhatItTakes
   };
 })(typeof window !== "undefined" ? window : globalThis);

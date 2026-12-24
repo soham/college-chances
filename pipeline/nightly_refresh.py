@@ -176,6 +176,15 @@ def fetch_incremental_reddit(max_per_sub: int = 75) -> list[dict[str, Any]]:
             grade = grade_crowdsourced_post(raw_for_grader)
             pid = str(p.get("id"))
             compact_body = re.sub(r"\s+", " ", body)[:240]
+            archive_ui_url = f"https://ihsoyct.github.io/index.html?comments={pid}&backend=artic_shift"
+            arctic_api_url = f"https://arctic-shift.photon-reddit.com/api/posts/ids?ids={pid}"
+            raw_reddit_url = f"https://www.reddit.com/r/{sub}/comments/{pid}/"
+            created_ts = p.get("created_utc")
+            created_date = (
+                dt.datetime.fromtimestamp(int(created_ts), tz=dt.timezone.utc).strftime("%Y-%m-%d")
+                if created_ts
+                else None
+            )
             fresh.append({
                 "id": f"reddit_{pid}",
                 "source": sub.lower(),
@@ -185,7 +194,21 @@ def fetch_incremental_reddit(max_per_sub: int = 75) -> list[dict[str, Any]]:
                 "conf_pct": grade["confidence_pct"],
                 "conf_band": grade["confidence_band"],
                 "signals": grade["signals"][:4],
-                "url": f"https://www.reddit.com/r/{sub}/comments/{pid}/",
+                "url": archive_ui_url,
+                "archive": {
+                    "post_id": pid,
+                    "sub": sub,
+                    "author": str(p.get("author") or "[deleted_after_capture]"),
+                    "date": created_date,
+                    "title": title[:200],
+                    "quote": "",
+                    "note": re.sub(r"\s+", " ", body)[:600],
+                    "hooks": "",
+                    "tags": traits[:6],
+                    "archive_ui_url": archive_ui_url,
+                    "arctic_api_url": arctic_api_url,
+                    "reddit_url": raw_reddit_url,
+                },
                 "major": major[:70],
                 "stats": stats,
                 "traits": traits,

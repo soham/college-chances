@@ -736,6 +736,180 @@ def build_all_field_rankings(schools: dict[str, dict[str, Any]]) -> tuple[list[d
     all_fields: list[dict[str, Any]] = []
     referenced_uids: set[str] = set()
 
+    # 0. Undecided / Exploratory Campus-Wide Multi-Disciplinary View (colleges offering >=4 distinct 2-digit CIP degree families)
+    def build_undecided_entry() -> tuple[dict[str, Any] | None, set[str]]:
+        campus_grads: dict[str, int] = defaultdict(int)
+        campus_fams: dict[str, set[str]] = defaultdict(set)
+        campus_earn_num: dict[str, float] = defaultdict(float)
+        campus_earn_den: dict[str, int] = defaultdict(int)
+        campus_phds: dict[str, int] = defaultdict(int)
+        campus_ms: dict[str, int] = defaultdict(int)
+
+        for cip, by_uid in bachelors_by_cip.items():
+            for uid, pdata in by_uid.items():
+                g = int(pdata["grads"] or 0)
+                if g <= 0:
+                    continue
+                campus_grads[uid] += g
+                campus_fams[uid].add(cip[:2])
+                if pdata.get("earn"):
+                    campus_earn_num[uid] += float(pdata["earn"]) * g
+                    campus_earn_den[uid] += g
+        for _cip, by_uid in phd_by_cip.items():
+            for uid, cnt in by_uid.items():
+                campus_phds[uid] += cnt
+        for _cip, by_uid in masters_by_cip.items():
+            for uid, cnt in by_uid.items():
+                campus_ms[uid] += cnt
+
+        hum_soc_fams = {"09", "16", "23", "24", "38", "42", "44", "45", "50", "54"}
+        stem_fams = {"11", "14", "26", "27", "40"}
+        eligible_uids: list[str] = []
+        excluded_audit: list[dict[str, Any]] = []
+        for uid, tot_g in campus_grads.items():
+            sch = schools[uid]
+            if sch["service_academy_note"]:
+                excluded_audit.append({
+                    "unitid": uid,
+                    "name": sch["name"],
+                    "reason_type": "service_academy",
+                    "reason": f"Excluded from default civilian rankings: {sch['service_academy_note']}",
+                })
+                continue
+            if any(kw.lower() in sch["name"].lower() for kw in SPECIALIZED_INSTITUTE_KEYWORDS):
+                continue
+            fams = campus_fams[uid]
+            if len(fams) < 6 or tot_g < 40 or not (fams & hum_soc_fams) or not (fams & stem_fams):
+                if (sch["usnews_rank"] and sch["usnews_rank"] <= 40) or sch["admit_rate"] < 0.12:
+                    excluded_audit.append({
+                        "unitid": uid,
+                        "name": sch["name"],
+                        "reason_type": "narrow_stem_or_specialty",
+                        "reason": f"Offers {len(fams)} degree families without full Humanities/Social-Science and STEM exploratory breadth (use Narrowed to N Fields for technical institutes).",
+                    })
+                continue
+            eligible_uids.append(uid)
+
+        if not eligible_uids:
+            return None, set()
+
+        campus_earns = {
+            uid: (campus_earn_num[uid] / campus_earn_den[uid])
+            for uid in eligible_uids
+            if campus_earn_den[uid] > 0
+        }
+        earn_vals = sorted(campus_earns.values())
+        med_earn = earn_vals[len(earn_vals) // 2] if earn_vals else 70000.0
+
+        res_raw: dict[str, float] = {}
+        sel_raw: dict[str, float] = {}
+        qual_raw: dict[str, float] = {}
+        out_raw: dict[str, float] = {}
+
+        for uid in eligible_uids:
+            sch = schools[uid]
+            oa_works = float(sch["openalex"]["works_count"] or 0.0)
+            cited2 = float(sch["openalex"]["citedness_2yr"] or 0.0)
+            h_idx = int(sch["openalex"]["h_index"] or 0)
+            phd_cnt = campus_phds.get(uid, 0)
+            ms_cnt = campus_ms.get(uid, 0)
+
+            scale_denom = max(1400.0, float(sch["ugds"] or 4000)) ** 0.55
+            oa_abs = math.log1p(oa_works * 0.25 * max(0.5, cited2))
+            oa_intensity = math.log1p((oa_works * 100.0 / scale_denom) * max(0.5, cited2))
+            oa_component = 0.45 * oa_abs + 0.55 * oa_intensity + 0.48 * math.log1p(h_idx) + 0.55 * cited2
+            if sch["is_lac"] and phd_cnt == 0:
+                phd_component = 0.78 * math.log1p(max(0.0, (sch["inexp_fte"] - 20000.0) / 2000.0)) + 0.60 * cited2
+            else:
+                phd_capped = math.log1p(min(phd_cnt, 300)) + 0.55 * math.log1p(phd_cnt * 20.0 / (scale_denom ** 0.6))
+                phd_component = 0.90 * phd_capped + 0.22 * math.log1p(min(ms_cnt, 400)) + (1.05 if sch["is_r1"] else (0.45 if sch["is_r2"] else 0.0))
+
+            if sch["usnews_score"]:
+                rep_component = float(sch["usnews_score"]) / 5.8
+            elif sch["usnews_rank"] and sch["usnews_rank"] <= 80:
+                rep_component = max(4.0, (95.0 - float(sch["usnews_rank"])) / 5.8)
+            else:
+                rep_component = 3.0
+            res_raw[uid] = 0.32 * oa_component + 0.16 * phd_component + 0.52 * rep_component
+
+            eff_adm = sch["admit_rate"]
+            inv_adm = -math.log(max(0.030, eff_adm))
+            if sch["sat_50"]:
+                sat_norm = (float(sch["sat_50"]) - 950.0) / 100.0
+            elif sch["usnews_rank"] and sch["usnews_rank"] <= 65:
+                sat_norm = (1535.0 - sch["usnews_rank"] * 2.5 - 950.0) / 100.0
+            else:
+                sat_norm = 2.4 + 0.85 * inv_adm
+            sel_raw[uid] = 0.28 * inv_adm + 0.52 * sat_norm + 1.65 * sch["retention_rate"] + 1.15 * sch["grad_rate_6yr"]
+
+            qual_raw[uid] = 0.48 * math.log1p(sch["inexp_fte"]) + 0.24 * (sch["avg_fac_sal"] / 5000.0) + 2.4 * sch["grad_rate_6yr"]
+
+            earn_val = campus_earns.get(uid) or (med_earn * (0.88 + 0.25 * sch["grad_rate_6yr"]))
+            breadth_bonus = min(1.0, len(campus_fams[uid]) / 14.0)
+            out_raw[uid] = 0.85 * (earn_val / max(25000.0, med_earn)) + 0.15 * (math.log1p(160) * breadth_bonus)
+
+        p_res = _hybrid_scores(res_raw)
+        p_sel = _hybrid_scores(sel_raw)
+        p_qual = _hybrid_scores(qual_raw)
+        p_out = _hybrid_scores(out_raw)
+
+        scored = [
+            (100.0 * (0.48 * p_res[u] + 0.30 * p_sel[u] + 0.10 * p_qual[u] + 0.12 * p_out[u]), u)
+            for u in eligible_uids
+        ]
+        scored.sort(key=lambda x: (-x[0], schools[x[1]]["admit_rate"]))
+
+        selected: list[list[Any]] = []
+        used_uids: set[str] = set()
+        accessible_cnt = 0
+        for idx, (comp, uid) in enumerate(scored, start=1):
+            sch = schools[uid]
+            if idx <= 60:
+                if sch["admit_rate"] >= 0.32:
+                    accessible_cnt += 1
+                selected.append([
+                    uid, idx, round(comp, 1), round(100.0 * p_res[uid], 1), round(100.0 * p_sel[uid], 1),
+                    campus_grads[uid], campus_phds.get(uid, 0),
+                    round(campus_earns[uid]) if uid in campus_earns else None,
+                    f"{len(campus_fams[uid])} disciplines",
+                    round(100.0 * p_qual[uid], 1), round(100.0 * p_out[uid], 1),
+                ])
+                used_uids.add(uid)
+            elif idx <= 125 and accessible_cnt < 16 and sch["admit_rate"] >= 0.32:
+                accessible_cnt += 1
+                selected.append([
+                    uid, idx, round(comp, 1), round(100.0 * p_res[uid], 1), round(100.0 * p_sel[uid], 1),
+                    campus_grads[uid], campus_phds.get(uid, 0),
+                    round(campus_earns[uid]) if uid in campus_earns else None,
+                    f"{len(campus_fams[uid])} disciplines",
+                    round(100.0 * p_qual[uid], 1), round(100.0 * p_out[uid], 1),
+                ])
+                used_uids.add(uid)
+
+        entry = {
+            "code": "UNDECIDED",
+            "title": "Undecided / Exploratory (All Undergraduate Fields Open)",
+            "family": "Exploratory & Multi-Disciplinary",
+            "is_group": True,
+            "cips": ["0000"],
+            "cip2": "00",
+            "prereq_key": resolve_prereq_archetype_for_field("UNDECIDED", ["0000"]),
+            "min_grads_threshold": 40,
+            "total_us_colleges_offering": len(eligible_uids),
+            "total_2yr_bachelors": sum(campus_grads[u] for u in eligible_uids),
+            "median_field_earnings": round(med_earn),
+            "note": "Evaluates multi-disciplinary universities and liberal arts colleges offering 4+ undergraduate degree families for students entering Undecided or Exploratory. Note: at public flagships with capped direct-admit majors, entering Undecided does not guarantee later transfer into Computer Science, Engineering, or Business.",
+            "programs": selected,
+            "excluded_notable": excluded_audit[:8],
+            "notable_non_offering": [],
+        }
+        return entry, used_uids
+
+    undec_entry, undec_uids = build_undecided_entry()
+    if undec_entry:
+        all_fields.append(undec_entry)
+        referenced_uids |= undec_uids
+
     # 1. Canonical merged discipline views first (featured at top of selector)
     for grp in CANONICAL_FIELD_GROUPS:
         entry, uids = rank_program_set(
@@ -930,7 +1104,20 @@ def build_crowdsourced_dataset() -> tuple[dict[str, Any], dict[str, int]]:
                     "external_distinction": crt.get("external_distinction") == "Y" or ("external_distinction" in inds) or ("national_academic_award" in inds),
                 }
                 links = r.get("post_links") or []
-                url = links[0] if links else (r.get("url") or "https://www.reddit.com/r/collegeresults/")
+                raw_reddit_url = links[0] if links else (r.get("url") or "https://www.reddit.com/r/collegeresults/")
+                pids = r.get("post_ids") or []
+                pid = str(pids[0] if pids else str(r.get("record_id") or r.get("account_id") or "").replace("reddit_", "")).strip()
+                m_pid = re.search(r"/comments/([a-z0-9]+)/", raw_reddit_url, re.I)
+                if not pid and m_pid:
+                    pid = m_pid.group(1)
+                archive_ui_url = f"https://ihsoyct.github.io/index.html?comments={pid}&backend=artic_shift" if pid else raw_reddit_url
+                arctic_api_url = f"https://arctic-shift.photon-reddit.com/api/posts/ids?ids={pid}" if pid else "https://arctic-shift.photon-reddit.com/search"
+                created_ts = r.get("created_utc")
+                created_date = (
+                    dt.datetime.fromtimestamp(int(created_ts), tz=dt.timezone.utc).strftime("%Y-%m-%d")
+                    if created_ts
+                    else None
+                )
                 excerpt_str = str(r.get("review_note") or r.get("title") or r.get("excerpt") or "")[:380]
                 gpa_val = round(float(r["unweighted_gpa"]), 2) if r.get("unweighted_gpa") and float(r["unweighted_gpa"]) <= 4.0 else None
                 ib_val = int(r["ib_score"]) if r.get("ib_score") else None
@@ -941,8 +1128,22 @@ def build_crowdsourced_dataset() -> tuple[dict[str, Any], dict[str, int]]:
                     "reviewed_group": str(r.get("reviewed_group") or ""),
                     "subreddit": sub_name,
                     "author": str(r.get("author") or "reddit_applicant"),
-                    "url": url,
-                    "created_utc": r.get("created_utc"),
+                    "url": archive_ui_url,
+                    "archive": {
+                        "post_id": pid,
+                        "sub": str(r.get("subreddit") or "collegeresults"),
+                        "author": str(r.get("author") or "[deleted_after_capture]"),
+                        "date": created_date,
+                        "title": str(r.get("title") or "")[:200],
+                        "quote": str(r.get("evidence_anchor") or "")[:220],
+                        "note": str(r.get("review_note") or "")[:380],
+                        "hooks": str(r.get("hooks_text") or "")[:120],
+                        "tags": list(r.get("activity_award_indicators") or [])[:8],
+                        "archive_ui_url": archive_ui_url,
+                        "arctic_api_url": arctic_api_url,
+                        "reddit_url": raw_reddit_url,
+                    },
+                    "created_utc": created_ts,
                     "major": str(r.get("intended_major") or ("Economics / Public Policy" if crt.get("policy_econ_politics_major") == "Y" else "Undecided")),
                     "stats": {
                         "sat": int(r["sat"]) if r.get("sat") else None,
@@ -1136,6 +1337,7 @@ def build_crowdsourced_dataset() -> tuple[dict[str, Any], dict[str, int]]:
             "conf_band": p["grade"]["confidence_band"],
             "signals": p["grade"]["signals"][:4],
             "url": p["url"],
+            "archive": p.get("archive"),
             "major": p["major"],
             "stats": {
                 "sat": p["stats"].get("sat"),

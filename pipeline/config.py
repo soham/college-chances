@@ -73,16 +73,17 @@ VERIFICATION_TIERS: dict[str, dict[str, Any]] = {
 DOCUMENTED_JUDGMENTS: list[dict[str, str]] = [
     {
         "id": "J1_FIELD_RANKING_WEIGHTS",
-        "title": "Composite Field Ranking Formula (Size-Normalized Research, Peer Reputation, Student Caliber & Field Earnings)",
-        "confidence": "unscored judgment confidence: 78%-88%; reason: removes raw campus enrollment and degree-volume inflation while balancing discipline peer reputation, per-capita citation impact, student academic caliber, instructional resources, and graduate earnings",
+        "title": "Composite Field Ranking Formula (User-Editable Pillar Weights: Research, Student Caliber, Academic Resources & Field Pay)",
+        "confidence": "unscored judgment confidence: 78%-88%; reason: default 48/30/10/12 weights remove raw campus enrollment inflation while allowing applicants to re-weight all four verified pillars live",
         "detail": (
-            "Each program's 0-100 Field Composite Score combines four verified primary pillars without rewarding raw bachelor's headcount above 160 two-year graduates: "
-            "48% Field Research & Peer Reputation (54% U.S. News discipline faculty peer score where published or overall academic reputation otherwise, 30% OpenAlex field citation output blended with size-normalized citation intensity and 2-year citedness, and 16% size-damped doctoral training or undergraduate research spending at liberal arts colleges), "
-            "30% Student Caliber & Academic Selectivity (52% SAT/ACT midpoint adjusted for single-digit direct-admit major caps, 28% capped inverse admit rate so application-volume gaming cannot outrank student caliber, and 20% freshman retention and 6-year graduation rate), "
-            "10% Per-Student Academic Resources (instructional expenditure per full-time student, faculty compensation, and completion rate), and "
-            "12% Field Graduate Earnings (85% federal College Scorecard 5-year median earnings in that exact major and 15% capped program establishment up to 160 two-year graduates). "
-            "Note on federal 4-digit CIP granularity: merged discipline groups (such as Computer Science or Business, Finance & Management) include all flagship programs, whereas narrow 4-digit federal CIP views (such as standalone CIP 52.08 Finance) include only universities that report a separate bachelor's degree under that exact federal code. "
-            "Reversing the size-normalization and graduate-headcount cap inflates 30,000-student public campuses by 8 to 18 spots over smaller, higher-caliber departments."
+            "Each program's 0-100 Field Composite Score combines four verified primary pillars without rewarding raw bachelor's headcount above 160 two-year graduates, "
+            "and exposes live interactive weight sliders in both the intake wizard and Field Landscape chart (defaulting to 48% / 30% / 10% / 12%): "
+            "48% default Field Research & Peer Reputation (54% U.S. News discipline faculty peer score where published or overall academic reputation otherwise, 30% OpenAlex field citation output blended with size-normalized citation intensity and 2-year citedness, and 16% size-damped doctoral training or undergraduate research spending at liberal arts colleges), "
+            "30% default Student Caliber & Academic Selectivity (52% SAT/ACT midpoint adjusted for single-digit direct-admit major caps, 28% capped inverse admit rate so application-volume gaming cannot outrank student caliber, and 20% freshman retention and 6-year graduation rate), "
+            "10% default Per-Student Academic Resources (instructional expenditure per full-time student, faculty compensation, and completion rate), and "
+            "12% default Field Graduate Earnings (85% federal College Scorecard 5-year median earnings in that exact major and 15% capped program establishment up to 160 two-year graduates). "
+            "Applicants can also select Undecided / Exploratory (campus-wide multi-disciplinary ranking across institutions offering 4+ degree families) or combine N candidate fields to evaluate cross-field strength and backup safety. "
+            "Reversing size-normalization or shifting 100% weight onto a single pillar (such as raw graduate pay) reorders research flagships and technical institutes by 5 to 25 positions."
         ),
     },
     {

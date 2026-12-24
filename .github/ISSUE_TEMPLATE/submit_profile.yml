@@ -1,4 +1,4 @@
-name: Submit Admissions Profile & Verification Proof
+name: Submit a New Acceptance with Proof
 description: Contribute an admissions outcome profile with an uploaded decision screenshot or score report PDF for automated forensic grading.
 title: "[Profile Submission] "
 labels: ["profile-submission"]
@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         ### Privacy First
-        Before dragging in a screenshot or PDF below, black out your **full name, street address, and application reference ID** (you can use the **Privacy Redactor** inside the web app's *Submit Results & Upload Proof* tab). Never upload Social Security numbers or financial tax documents.
+        Before dragging in a screenshot or PDF below, black out your **full name, street address, and application reference ID** (you can use the **Privacy Redactor** inside the web app's *Submit a New Acceptance with Proof* tab). Never upload Social Security numbers or financial tax documents.
   - type: input
     id: cohort
     attributes:

@@ -9,7 +9,7 @@ colors:
   border-strong: "#c6c0b3"
   ink-primary: "#141c24"
   ink-secondary: "#4b5563"
-  ink-tertiary: "#6b7280"
+  ink-tertiary: "#616b78"
   verdigris-primary: "#0f4c5c"
   verdigris-deep: "#0a3642"
   verdigris-tint: "#e7f1f4"
@@ -39,6 +39,11 @@ typography:
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
+  compact:
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 400
+    lineHeight: 1.45
   label:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif"
     fontSize: "0.75rem"
@@ -93,9 +98,9 @@ This Operate-mode dashboard replaces stacked walls of form boxes and verbose car
 Deep factor math, Common Data Set citations, and nearest peer outcomes stay one click away inside a hardware-accelerated slide-over inspection drawer rather than repeating across 50 stacked cards.
 
 **Key Characteristics:**
-- Guided 5-step intake wizard (`Residency, Round & Aid`, `Undergraduate Field`, `Academics & Testing`, `Subject Prerequisites`, `Distinctive Activity & Hooks`) that collapses into a calm 5-row read-only summary rail once results appear.
-- Signature interactive SVG Field Chance vs. Selectivity & Research scatter-whisker plot with zero-delay subsequent hover tooltips and an expandable 4-pillar Top-20 ranking definition.
-- Segmented view switching (`Top 20`, `Qualified Backups`, `Targets & Traps`, `Similar Peers` with heuristic match percentage pills) replacing stacked summary cards.
+- Guided 7-step intake wizard (`Residency, Round & Aid`, `Undergraduate Field / Undecided / From N Fields`, `Academics & Testing`, `Subject Prerequisites`, `Standout Distinction`, unseeded `Holistic Signals & Hooks`, `Define Top 20`) that collapses into a calm 7-row read-only summary rail once results appear.
+- Signature interactive SVG Field Chance vs. Composite Score scatter-whisker plot with zero-delay subsequent hover tooltips and live synced 4-pillar Top-20 weight sliders.
+- Segmented view switching (`Top 20`, `Qualified Backups`, `Targets & Traps`, `Similar Peers` with heuristic match percentage pills, forensic credibility breakdowns, and pre-deletion Arctic Shift archive snapshots) plus a per-row `What It Takes` counterfactual simulator.
 - Single-elevation discipline: hairline structural borders on flat surfaces, offset ambient shadows reserved strictly for floating popovers and the inspection drawer.
 
 ## Colors
@@ -133,7 +138,7 @@ Warm mineral neutrals reduce glare during long school-list sessions while deep v
 - **Label** (`600`, `0.75rem`, line-height `1.3`): Form labels, table column headers, and semantic status pills.
 
 ## Layout
-Guided intake opens on a centered `680px` single-question wizard card. Upon completing the wizard (or loading a sample or importing a post), the layout transitions into a two-zone desktop workbench (`296px` sticky 5-row summary rail + `1fr` fluid analytical canvas inside a `1380px` max-width container with `20px` gutters, opening directly on the Field Landscape chart without a top KPI banner). Below `980px`, the results layout collapses structurally to a single column with a compact profile summary bar that toggles the 5-row rail without horizontal overflow at `390px`. Spacing follows a 4-unit rhythm (`4px`, `8px`, `12px`, `16px`, `24px`, `32px`).
+Guided intake opens on a centered `680px` single-question wizard card. Upon completing the wizard (or loading a sample or importing a post), the layout transitions into a two-zone desktop workbench (`296px` sticky 7-row summary rail + `1fr` fluid analytical canvas inside a `1380px` max-width container with `20px` gutters, opening directly on the Field Landscape chart without a top KPI banner). Below `980px`, the results layout collapses structurally to a single column with a compact profile summary bar that toggles the 7-row rail without horizontal overflow at `390px`. Spacing follows a 4-unit rhythm (`4px`, `8px`, `12px`, `16px`, `24px`, `32px`).
 
 ## Elevation & Depth
 Flat surface planes rely on tonal separation between Canvas Alabaster (`#f6f5f0`), Rail Mineral (`#efede6`), and Surface Pure (`#ffffff`) bounded by `1px solid #dedad0`.

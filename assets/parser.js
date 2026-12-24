@@ -26,8 +26,13 @@
   const VALID_STATE_CODES = new Set(Object.values(STATE_ABBRS));
 
   function matchFieldCode(majorText, catalogFields) {
-    if (!majorText || !Array.isArray(catalogFields) || !catalogFields.length) return "GRP_ECON";
-    const m = majorText.toLowerCase();
+    if (!majorText) return "UNDECIDED";
+    if (!Array.isArray(catalogFields) || !catalogFields.length) return "GRP_ECON";
+    const m = majorText.toLowerCase().trim();
+
+    if (/^(?:undecided|undeclared|exploratory|unknown|open|none|n\/?a|not\s+sure|liberal\s+arts)$/i.test(m)) {
+      return catalogFields.some((f) => f.code === "UNDECIDED") ? "UNDECIDED" : "GRP_POLISCI";
+    }
 
     // High-precision shortcuts for common r/collegeresults major phrasings
     if (/\b(cs|comp\s*sci|computer\s+science|eecs|artificial\s+intelligence|software)\b/.test(m) && !/\beconomics\s+and\s+computer\b/.test(m)) {
@@ -262,6 +267,9 @@
     if (majMatch) {
       out.majorFreeText = majMatch[1].replace(/[*_`]/g, "").trim();
       out.fieldCode = matchFieldCode(out.majorFreeText, catalogFields);
+      if (out.fieldCode === "UNDECIDED") {
+        out.fieldMode = "undecided";
+      }
     }
 
     // Multi-Curriculum Transcript Grade Detection (supports all 14 secondary school systems)

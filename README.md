@@ -4,9 +4,10 @@ Static web application and unattended nightly data pipeline that evaluates an un
 
 ## Core Capabilities
 
-1. **All 330 Federal Undergraduate Fields + Split-Adjusted Canonical Views**:
-   - Ranks Top 20 programs and Top 21-90 Realistic Backups in every 4-digit federal Classification of Instructional Programs (CIP) bachelor's degree category.
-   - Merges administrative IPEDS reporting splits (such as Computer Science combining CIP `1107` and `1101`, Economics combining `4506` and `3039`, and Business incorporating Cornell Dyson `0101` alongside `5201/5202/5208/5213`).
+1. **All 330 Federal Undergraduate Fields, Undecided & Multi-Field Exploration + Editable Top-20 Weights**:
+   - Ranks Top 20 programs and Top 21-90 Realistic Backups across Undecided / Exploratory campuses, 8 canonical merged disciplines, any of 322 4-digit federal CIP majors, or any user-selected bundle of N candidate fields.
+   - Lets visitors customize the 4 Top-20 ranking pillar weights (Research & Peer Reputation, Student Caliber & Selectivity, Per-Student Resources, and 5-Year Graduate Pay) live inside the wizard and directly above the Field Landscape graph.
+   - Includes a per-college **What It Takes** counterfactual simulator auditing every wizard input to identify which single or combined move unlocks admission.
 2. **Primary Data Sources & Explicit Verification Tiers**:
    - **Tier 1 (Official Institutional & Federal)**: U.S. Department of Education College Scorecard Institution and Field-of-Study cohorts, university Common Data Sets (early vs regular rates, testing rules, residency caps), U.S. News 2027 verified rankings and peer reputation scores, and OpenAlex institutional and field citation metrics.
    - **Tier 2A / 2B (Proof-Backed Community Submissions)**: Profiles accompanied by decision screenshots or score report PDFs graded via SHA-256 deduplication, EXIF/PDF editing-tool checks, Error Level Analysis (ELA) pixel recompression uniformity, and Tesseract optical character recognition.

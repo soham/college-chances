@@ -28,7 +28,7 @@
 
       <nav class="primary-nav" aria-label="Primary views">
         <button type="button" class="tab-btn active" data-tab="evaluator">Dashboard</button>
-        <button type="button" class="tab-btn" data-tab="submit">Submit Proof</button>
+        <button type="button" class="tab-btn" data-tab="submit">Submit a New Acceptance with Proof</button>
         <button type="button" class="tab-btn" data-tab="methodology">Methodology</button>
       </nav>
 
@@ -74,6 +74,10 @@
               <strong>IB Diploma 43/45</strong>
               <span>Biological Sciences · California</span>
             </button>
+            <button type="button" class="popover-item" role="menuitem" data-preset="undecided_explore">
+              <strong>Undecided / Exploring 3 Fields</strong>
+              <span>Econ, Policy or CS · 3.94 UW · 1530 SAT</span>
+            </button>
           </div>
         </div>
       </div>
@@ -110,14 +114,14 @@
       </div>
 
       <div class="workbench-grid" id="workbenchGrid">
-        <!-- GUIDED 5-STEP WIZARD / MINIMAL 5-ROW SUMMARY RAIL -->
+        <!-- GUIDED 7-STEP WIZARD / MINIMAL 7-ROW SUMMARY RAIL -->
         <aside class="control-rail" id="profileFormCard" aria-label="Applicant profile controls">
           <!-- WIZARD HEADER (Visible in Guided Wizard Mode) -->
           <div class="wizard-header" id="wizardHeader">
             <div class="wizard-header-top">
               <div>
                 <h2 class="wizard-main-title">Build Your Applicant Profile</h2>
-                <p class="wizard-main-sub">Five quick steps calibrate your Top-20 field chances, verified backups, and closest graded peers.</p>
+                <p class="wizard-main-sub">Seven quick steps calibrate your Top-20 definition, field chances, verified backups, and closest archived peers.</p>
               </div>
               <button type="button" class="btn btn-ghost btn-sm" id="btnSkipWizard">Skip to Results</button>
             </div>
@@ -127,6 +131,8 @@
               <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="3">Academics</button>
               <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="4">Prerequisites</button>
               <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="5">Distinction</button>
+              <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="6">Holistic Signals</button>
+              <button type="button" class="wizard-step-pill" role="tab" aria-selected="false" data-wiz-step="7">Define Top 20</button>
             </div>
           </div>
 
@@ -207,7 +213,7 @@
             </div>
           </div>
 
-          <!-- STEP 2 (SECOND): INTENDED UNDERGRADUATE FIELD -->
+          <!-- STEP 2 (SECOND): INTENDED UNDERGRADUATE FIELD, UNDECIDED, OR NARROWED TO N FIELDS -->
           <div class="profile-step-block" id="secField" data-step="2">
             <button type="button" class="step-summary-row" data-edit-step="2" aria-expanded="false">
               <div class="step-summary-copy">
@@ -221,30 +227,95 @@
               <h3 class="wizard-question-title">Which undergraduate field or major do you plan to study?</h3>
 
               <div class="form-group">
-                <div class="field-label">Popular Core Disciplines</div>
-                <div class="chip-toggle-group" id="quickMajorChips">
-                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_CS">Computer Science</button>
-                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_ENG_ALL">Engineering</button>
-                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_BUS">Business &amp; Finance</button>
-                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_ECON">Economics</button>
-                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_BIO">Biology &amp; Pre-Med</button>
-                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_POLICY">Public Policy</button>
-                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_POLISCI">Political Science</button>
-                  <button type="button" class="quick-pick-chip" data-field-pick="GRP_MATH_STAT">Math &amp; Statistics</button>
+                <div class="field-label">Major Certainty</div>
+                <div class="seg-control seg-full" id="fieldModeGroup" role="group" aria-label="Major certainty mode">
+                  <button type="button" class="seg-btn active" id="btnFieldModeSingle" data-field-mode="single">Single Field</button>
+                  <button type="button" class="seg-btn" id="btnFieldModeUndecided" data-field-mode="undecided">Undecided</button>
+                  <button type="button" class="seg-btn" id="btnFieldModeMulti" data-field-mode="multi">Narrowed to N Fields</button>
                 </div>
               </div>
 
-              <div class="form-group">
-                <label for="fieldSelect" class="field-label">Search or Select Any of 330 Federal Majors</label>
-                <div class="search-input-wrap">
-                  <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
-                  <input type="text" id="fieldSearchInput" placeholder="Search 330 majors (e.g., Nursing, Architecture, History)..." aria-label="Filter undergraduate fields" />
+              <!-- MODE A: SINGLE FIELD -->
+              <div id="fieldPanelSingle">
+                <div class="form-group">
+                  <div class="field-label">Popular Core Disciplines</div>
+                  <div class="chip-toggle-group" id="quickMajorChips">
+                    <button type="button" class="quick-pick-chip" data-field-pick="UNDECIDED">Undecided / Open</button>
+                    <button type="button" class="quick-pick-chip" data-field-pick="GRP_CS">Computer Science</button>
+                    <button type="button" class="quick-pick-chip" data-field-pick="GRP_ENG_ALL">Engineering</button>
+                    <button type="button" class="quick-pick-chip" data-field-pick="GRP_BUS">Business &amp; Finance</button>
+                    <button type="button" class="quick-pick-chip" data-field-pick="GRP_ECON">Economics</button>
+                    <button type="button" class="quick-pick-chip" data-field-pick="GRP_BIO">Biology &amp; Pre-Med</button>
+                    <button type="button" class="quick-pick-chip" data-field-pick="GRP_POLICY">Public Policy</button>
+                    <button type="button" class="quick-pick-chip" data-field-pick="GRP_POLISCI">Political Science</button>
+                    <button type="button" class="quick-pick-chip" data-field-pick="GRP_MATH_STAT">Math &amp; Statistics</button>
+                  </div>
                 </div>
-                <select id="fieldSelect" aria-label="Select undergraduate field"></select>
-                <div id="selectedFieldNote" class="micro-note"></div>
+
+                <div class="form-group">
+                  <label for="fieldSelect" class="field-label">Search or Select Undecided or Any of 330 Federal Majors</label>
+                  <div class="search-input-wrap">
+                    <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input type="text" id="fieldSearchInput" placeholder="Search Undecided or 330 majors (e.g., Nursing, Architecture, History)..." aria-label="Filter undergraduate fields" />
+                  </div>
+                  <select id="fieldSelect" aria-label="Select undergraduate field"></select>
+                  <div id="selectedFieldNote" class="micro-note"></div>
+                </div>
+              </div>
+
+              <!-- MODE B: COMPLETELY UNDECIDED / EXPLORATORY -->
+              <div id="fieldPanelUndecided" class="hidden">
+                <div class="prereq-callout prereq-ready" style="margin-bottom:8px;">
+                  <div class="prereq-title">Undecided / Exploratory Campus View</div>
+                  <div class="micro-note" style="color:var(--ink-2);">
+                    Evaluates multi-disciplinary universities and liberal arts colleges offering broad Humanities, Social Science, and STEM degrees. Flags public flagships where post-enrollment transfer into capped Computer Science, Engineering, or Business majors is restricted.
+                  </div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-xs" id="btnJumpToMultiField">Have 2+ candidate fields in mind? Pick your N fields</button>
+              </div>
+
+              <!-- MODE C: NARROWED TO N CANDIDATE FIELDS -->
+              <div id="fieldPanelMulti" class="hidden">
+                <div class="form-group">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                    <span class="field-label" style="margin:0;">Your Candidate Fields (<span id="multiFieldCountBadge" class="tabular">2</span> selected)</span>
+                    <button type="button" class="btn btn-ghost btn-xs" id="btnClearMultiFields">Clear</button>
+                  </div>
+                  <div id="multiSelectedChips" class="chip-toggle-group" style="margin-bottom:8px;"></div>
+                  <div class="micro-note">Rankings, prerequisites, and backup checks combine all selected fields so capped majors never masquerade as safe backups.</div>
+                </div>
+
+                <div class="form-group">
+                  <div class="field-label">Quick-Toggle Core Fields</div>
+                  <div class="chip-toggle-group" id="multiQuickChips">
+                    <button type="button" class="quick-pick-chip" data-multi-toggle="GRP_CS">Computer Science</button>
+                    <button type="button" class="quick-pick-chip" data-multi-toggle="GRP_ENG_ALL">Engineering</button>
+                    <button type="button" class="quick-pick-chip" data-multi-toggle="GRP_BUS">Business &amp; Finance</button>
+                    <button type="button" class="quick-pick-chip" data-multi-toggle="GRP_ECON">Economics</button>
+                    <button type="button" class="quick-pick-chip" data-multi-toggle="GRP_BIO">Biology &amp; Pre-Med</button>
+                    <button type="button" class="quick-pick-chip" data-multi-toggle="GRP_POLICY">Public Policy</button>
+                    <button type="button" class="quick-pick-chip" data-multi-toggle="GRP_POLISCI">Political Science</button>
+                    <button type="button" class="quick-pick-chip" data-multi-toggle="GRP_MATH_STAT">Math &amp; Statistics</button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="multiFieldSelect" class="field-label">Add Any Specific Major from 330 Federal Fields</label>
+                  <div class="search-input-wrap">
+                    <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input type="text" id="multiFieldSearchInput" placeholder="Filter 330 majors to add..." aria-label="Filter candidate fields to add" />
+                  </div>
+                  <div class="multi-add-row">
+                    <select id="multiFieldSelect" aria-label="Choose candidate major to add"></select>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnAddMultiField">Add Field</button>
+                  </div>
+                </div>
               </div>
 
               <div class="inline-done-row">
@@ -528,18 +599,18 @@
             </div>
           </div>
 
-          <!-- STEP 5: DISTINCTIVE ACTIVITY, DESCRIPTION & HOOKS -->
-          <div class="profile-step-block" id="secHolistic" data-step="5">
+          <!-- STEP 5: STANDOUT DISTINCTION (SEPARATED FROM HOLISTIC SIGNALS) -->
+          <div class="profile-step-block" id="secDistinction" data-step="5">
             <button type="button" class="step-summary-row" data-edit-step="5" aria-expanded="false">
               <div class="step-summary-copy">
-                <span class="step-summary-label">Distinctive Activity &amp; Hooks</span>
-                <strong class="step-summary-val" id="badgeHolistic">Regional · 5 signals</strong>
+                <span class="step-summary-label">Standout Distinction</span>
+                <strong class="step-summary-val" id="badgeDistinction">Not entered yet</strong>
               </div>
               <span class="step-edit-tag">Edit</span>
             </button>
 
             <div class="step-editor-body">
-              <h3 class="wizard-question-title">Describe your standout activity, project, creative work, honor, or responsibility so we evaluate it before scoring.</h3>
+              <h3 class="wizard-question-title">Describe your single most distinctive activity, project, creative work, honor, or responsibility.</h3>
 
               <div class="form-group">
                 <label for="distinctionTitleInput" class="field-label">Standout Activity, Project, Creative Work, Honor, or Responsibility</label>
@@ -555,7 +626,7 @@
               <div class="distinction-preview-card" id="distinctionPreviewBox">
                 <div class="distinction-preview-head">
                   <span class="distinction-domain-txt" id="distDomainText">General Leadership &amp; Initiative</span>
-                  <span class="pill pill-blue" id="distTierBadge">Regional Selection</span>
+                  <span class="pill pill-neutral" id="distTierBadge">No External Distinction Yet</span>
                 </div>
                 <div class="distinction-signals-wrap" id="distSignalsWrap"></div>
                 <div class="micro-note" id="distCoachingNote"></div>
@@ -571,6 +642,38 @@
                   <option value="school_local">School or Community Leadership &amp; Impact</option>
                   <option value="none">No Separate External Distinction Yet</option>
                 </select>
+              </div>
+
+              <div class="inline-done-row">
+                <button type="button" class="btn btn-secondary btn-xs btn-close-step">Done</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 6: HOLISTIC SIGNALS, ACTIVITY SLOTS & INSTITUTIONAL HOOKS (ZERO SEEDED BY DEFAULT) -->
+          <div class="profile-step-block" id="secHolistic" data-step="6">
+            <button type="button" class="step-summary-row" data-edit-step="6" aria-expanded="false">
+              <div class="step-summary-copy">
+                <span class="step-summary-label">Holistic Signals &amp; Hooks</span>
+                <strong class="step-summary-val" id="badgeHolistic">0 signals · Unhooked</strong>
+              </div>
+              <span class="step-edit-tag">Edit</span>
+            </button>
+
+            <div class="step-editor-body">
+              <h3 class="wizard-question-title">Select any broader portfolio signals and institutional hooks that apply across your full application.</h3>
+
+              <div class="form-group">
+                <div class="field-label">Holistic Application Signals (Unchecked by default; pick all that apply)</div>
+                <div class="chip-toggle-group">
+                  <label class="toggle-chip"><input type="checkbox" id="traitOwnership" /><span>Project Ownership</span></label>
+                  <label class="toggle-chip"><input type="checkbox" id="traitMultiYear" /><span>Multi-Year (2+ yrs)</span></label>
+                  <label class="toggle-chip"><input type="checkbox" id="traitResponsibility" /><span>Job / Coaching Duty</span></label>
+                  <label class="toggle-chip"><input type="checkbox" id="traitCoherence" /><span>Major Coherence</span></label>
+                  <label class="toggle-chip"><input type="checkbox" id="traitResearch" /><span>Research Output</span></label>
+                  <label class="toggle-chip"><input type="checkbox" id="traitAdoption" /><span>External Adoption</span></label>
+                </div>
+                <div class="micro-note">Calibrated from 3,901 graded applicant dossiers comparing admitted and denied portfolios.</div>
               </div>
 
               <div class="form-group">
@@ -589,20 +692,76 @@
               </div>
 
               <details class="activities-subdrawer">
-                <summary>Additional Holistic Signals &amp; Activity Slots (<span id="actCountBadge">0</span>/10)</summary>
-                <div class="form-group" style="margin-top:6px;">
-                  <div class="chip-toggle-group">
-                    <label class="toggle-chip"><input type="checkbox" id="traitOwnership" checked /><span>Project Ownership</span></label>
-                    <label class="toggle-chip"><input type="checkbox" id="traitMultiYear" checked /><span>Multi-Year (2+ yrs)</span></label>
-                    <label class="toggle-chip"><input type="checkbox" id="traitResponsibility" /><span>Job / Coaching Duty</span></label>
-                    <label class="toggle-chip"><input type="checkbox" id="traitCoherence" checked /><span>Major Coherence</span></label>
-                    <label class="toggle-chip"><input type="checkbox" id="traitResearch" /><span>Research Output</span></label>
-                    <label class="toggle-chip"><input type="checkbox" id="traitAdoption" /><span>External Adoption</span></label>
-                  </div>
-                </div>
-                <div id="activitiesList" class="activities-list"></div>
+                <summary>Optional Activity List Slots (<span id="actCountBadge">0</span>/10)</summary>
+                <div id="activitiesList" class="activities-list" style="margin-top:6px;"></div>
                 <button type="button" class="btn btn-secondary btn-xs" id="btnAddActivity">+ Add Activity</button>
               </details>
+
+              <div class="inline-done-row">
+                <button type="button" class="btn btn-secondary btn-xs btn-close-step">Done</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 7: USER-EDITABLE TOP-20 FIELD RANKING WEIGHTS -->
+          <div class="profile-step-block" id="secWeights" data-step="7">
+            <button type="button" class="step-summary-row" data-edit-step="7" aria-expanded="false">
+              <div class="step-summary-copy">
+                <span class="step-summary-label">Top-20 Definition</span>
+                <strong class="step-summary-val tabular" id="badgeWeights">48 / 30 / 10 / 12 · Balanced</strong>
+              </div>
+              <span class="step-edit-tag">Edit</span>
+            </button>
+
+            <div class="step-editor-body">
+              <h3 class="wizard-question-title">How do you want to define the Top 20 universities in your field?</h3>
+
+              <div class="form-group">
+                <div class="field-label">Weight Philosophy Presets</div>
+                <div class="chip-toggle-group" id="wizWeightPresets">
+                  <button type="button" class="quick-pick-chip is-selected" data-weight-preset="balanced">Balanced (48/30/10/12)</button>
+                  <button type="button" class="quick-pick-chip" data-weight-preset="outcomes_pay">Career &amp; Pay (20/25/10/45)</button>
+                  <button type="button" class="quick-pick-chip" data-weight-preset="faculty_research">Research &amp; Faculty (68/17/10/5)</button>
+                  <button type="button" class="quick-pick-chip" data-weight-preset="peer_caliber">Selectivity (25/55/10/10)</button>
+                  <button type="button" class="quick-pick-chip" data-weight-preset="teaching_resources">Resources (22/23/40/15)</button>
+                </div>
+              </div>
+
+              <div class="weight-sliders-stack">
+                <div class="weight-slider-row">
+                  <div class="weight-slider-head">
+                    <label for="wizWeightResearch">Field Research &amp; Peer Reputation</label>
+                    <strong id="wizPctResearch" class="tabular">48%</strong>
+                  </div>
+                  <input type="range" id="wizWeightResearch" min="0" max="100" step="1" value="48" />
+                </div>
+                <div class="weight-slider-row">
+                  <div class="weight-slider-head">
+                    <label for="wizWeightSelectivity">Student Caliber &amp; Selectivity</label>
+                    <strong id="wizPctSelectivity" class="tabular">30%</strong>
+                  </div>
+                  <input type="range" id="wizWeightSelectivity" min="0" max="100" step="1" value="30" />
+                </div>
+                <div class="weight-slider-row">
+                  <div class="weight-slider-head">
+                    <label for="wizWeightResources">Per-Student Academic Resources</label>
+                    <strong id="wizPctResources" class="tabular">10%</strong>
+                  </div>
+                  <input type="range" id="wizWeightResources" min="0" max="100" step="1" value="10" />
+                </div>
+                <div class="weight-slider-row">
+                  <div class="weight-slider-head">
+                    <label for="wizWeightEarnings">5-Year Graduate Field Pay</label>
+                    <strong id="wizPctEarnings" class="tabular">12%</strong>
+                  </div>
+                  <input type="range" id="wizWeightEarnings" min="0" max="100" step="1" value="12" />
+                </div>
+              </div>
+
+              <div class="wiz-live-top-preview" id="wizLiveTopPreview">
+                <div class="field-label" style="margin-bottom:5px;">Live Top-8 Ranking Preview Under Your Weights</div>
+                <div id="wizTopPreviewList" class="wiz-top-preview-chips"></div>
+              </div>
 
               <div class="inline-done-row">
                 <button type="button" class="btn btn-secondary btn-xs btn-close-step">Done</button>
@@ -613,7 +772,7 @@
           <!-- WIZARD FOOTER NAVIGATION (Visible in Guided Wizard Mode) -->
           <div class="wizard-footer" id="wizardFooter">
             <button type="button" class="btn btn-secondary" id="btnWizardBack">Back</button>
-            <span class="wizard-step-counter tabular" id="wizardStepCounter">Step 1 of 5</span>
+            <span class="wizard-step-counter tabular" id="wizardStepCounter">Step 1 of 7</span>
             <button type="button" class="btn btn-primary" id="btnWizardNext">Next: Undergraduate Field</button>
           </div>
         </aside>
@@ -626,11 +785,11 @@
               <div>
                 <div class="title-with-pill">
                   <h2 id="top20Title" class="panel-title">Field Landscape</h2>
-                  <button type="button" class="formula-pill" id="btnToggleTop20Def" aria-expanded="false" aria-controls="top20DefinitionBox">
-                    How Top 20 Is Defined
+                  <button type="button" class="formula-pill tabular" id="btnToggleTop20Def" aria-expanded="false" aria-controls="top20DefinitionBox">
+                    Top-20 Weights: 48 / 30 / 10 / 12 (Edit)
                   </button>
                 </div>
-                <p class="panel-subtitle">Each point plots your personalized point chance and 80% uncertainty whisker against verified 0-100 Field Score. Click any university point to inspect its audit math.</p>
+                <p class="panel-subtitle" id="chartSubtitleText">Each point plots your personalized point chance and 80% uncertainty whisker against your editable 0-100 Field Score. Click any university point to inspect its audit math or What It Takes.</p>
               </div>
               <div class="chart-controls">
                 <div class="chart-legend" aria-hidden="true">
@@ -646,24 +805,50 @@
               </div>
             </div>
 
-            <!-- Transparent Top-20 Field Ranking Formula Breakdown -->
+            <!-- Live Editable Top-20 Field Ranking Weights Bar (adjusts graph & rankings immediately) -->
             <div id="top20DefinitionBox" class="formula-explainer hidden">
+              <div class="chart-weights-head">
+                <div class="chip-toggle-group" id="chartWeightPresets">
+                  <button type="button" class="quick-pick-chip is-selected" data-weight-preset="balanced">Balanced (48/30/10/12)</button>
+                  <button type="button" class="quick-pick-chip" data-weight-preset="outcomes_pay">Career &amp; Pay (20/25/10/45)</button>
+                  <button type="button" class="quick-pick-chip" data-weight-preset="faculty_research">Research &amp; Faculty (68/17/10/5)</button>
+                  <button type="button" class="quick-pick-chip" data-weight-preset="peer_caliber">Selectivity (25/55/10/10)</button>
+                  <button type="button" class="quick-pick-chip" data-weight-preset="teaching_resources">Resources (22/23/40/15)</button>
+                </div>
+                <button type="button" class="btn btn-ghost btn-xs" id="btnResetWeights">Reset Default</button>
+              </div>
               <div class="formula-grid">
-                <div>
-                  <strong class="tabular">48% Field Research &amp; Peer Rep</strong>
-                  <span>U.S. News faculty discipline score (where published), size-normalized OpenAlex field citations, and doctoral training.</span>
+                <div class="chart-weight-col">
+                  <div class="weight-slider-head">
+                    <label for="chartWeightResearch">Field Research &amp; Peer Rep</label>
+                    <strong id="chartPctResearch" class="tabular">48%</strong>
+                  </div>
+                  <input type="range" id="chartWeightResearch" min="0" max="100" step="1" value="48" />
+                  <span>U.S. News faculty discipline score, size-normalized OpenAlex citations, and doctoral training.</span>
                 </div>
-                <div>
-                  <strong class="tabular">30% Student Caliber &amp; Selectivity</strong>
-                  <span>Middle-50% SAT/ACT (adjusted for single-digit capped majors), freshman retention, graduation rate, and capped admit rate.</span>
+                <div class="chart-weight-col">
+                  <div class="weight-slider-head">
+                    <label for="chartWeightSelectivity">Student Caliber &amp; Selectivity</label>
+                    <strong id="chartPctSelectivity" class="tabular">30%</strong>
+                  </div>
+                  <input type="range" id="chartWeightSelectivity" min="0" max="100" step="1" value="30" />
+                  <span>Middle-50% SAT/ACT (adjusted for capped majors), retention, graduation rate, and capped admit rate.</span>
                 </div>
-                <div>
-                  <strong class="tabular">10% Academic Resources</strong>
+                <div class="chart-weight-col">
+                  <div class="weight-slider-head">
+                    <label for="chartWeightResources">Academic Resources</label>
+                    <strong id="chartPctResources" class="tabular">10%</strong>
+                  </div>
+                  <input type="range" id="chartWeightResources" min="0" max="100" step="1" value="10" />
                   <span>Instructional expenditure per full-time student and faculty compensation.</span>
                 </div>
-                <div>
-                  <strong class="tabular">12% Field Graduate Pay</strong>
-                  <span>Federal 5-year median pay in this exact major. Graduate headcount is capped at 160 so large state campuses get zero volume boost.</span>
+                <div class="chart-weight-col">
+                  <div class="weight-slider-head">
+                    <label for="chartWeightEarnings">5-Yr Field Graduate Pay</label>
+                    <strong id="chartPctEarnings" class="tabular">12%</strong>
+                  </div>
+                  <input type="range" id="chartWeightEarnings" min="0" max="100" step="1" value="12" />
+                  <span>Federal 5-year median pay in this exact major (graduate headcount capped at 160).</span>
                 </div>
               </div>
             </div>
@@ -743,6 +928,12 @@
 
             <!-- Sub-view 4: Closest Confidence-Graded Peers -->
             <div id="view-peers" class="explorer-view hidden">
+              <div class="peer-explainer-strip" id="peerCredibilityExplainer">
+                <div>
+                  <strong>What &ldquo;78% Credibility&rdquo; &amp; &ldquo;Archive Snapshot&rdquo; Mean:</strong>
+                  <span>Self-reported <code>r/collegeresults</code> posts start at 42% and earn +10% for test disclosure, +10% for transcript grades, +12% for named activities, and +12% for listing rejections alongside offers, capped at <strong>78%</strong> without an uploaded decision letter (uploaded portal PDFs/screenshots reach <strong>90%</strong>). Because students frequently delete Reddit posts later, every Reddit peer links to our captured <strong>Archive Snapshot</strong> and the <strong>Arctic Shift</strong> archive rather than deleted Reddit URLs.</span>
+                </div>
+              </div>
               <div id="peersContainer" class="peers-table-list"></div>
             </div>
           </section>
@@ -759,11 +950,11 @@
       </div>
     </section>
 
-    <!-- TAB 2: SUBMIT RESULTS & UPLOAD PROOF -->
+    <!-- TAB 2: SUBMIT A NEW ACCEPTANCE WITH PROOF -->
     <section id="tab-submit" class="tab-panel hidden">
       <div class="submit-grid">
         <div class="surface-panel panel-padded">
-          <h2 class="panel-title">Contribute Admissions Results &amp; Verification Proof</h2>
+          <h2 class="panel-title">Submit a New Acceptance with Proof</h2>
           <p class="panel-subtitle" style="margin-bottom:16px;">
             Uploaded decision letters and score reports undergo automated forensic checks (SHA-256 deduplication, metadata scan, and Error Level Analysis) to earn up to 0.90 Tier 2A calibration weight.
           </p>

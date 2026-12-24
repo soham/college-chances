@@ -25,10 +25,12 @@ Used during active school-list construction alongside Common Application drafts,
 ## Capabilities and Constraints
 
 - Static client-side HTML, CSS, and JavaScript hosted on GitHub Pages with nightly unattended GitHub Actions data refresh and automated proof-submission forensic grading.
-- Covers 330 undergraduate fields (8 split-adjusted canonical discipline groups plus 322 individual 4-digit Classification of Instructional Programs codes).
+- Covers 331 undergraduate views (Undecided / Exploratory campus view, 8 split-adjusted canonical discipline groups, 322 individual 4-digit Classification of Instructional Programs codes, plus an interactive multi-field combiner for students deciding among N fields).
 - Supports 14 secondary grading systems natively plus a universal normal-or-inverted custom scale converter.
-- Enforces 18 subject-prerequisite, portfolio, and audition gates plus institutional STEM and University of California minimum subject rules.
-- Every estimate displays an explicit 80% uncertainty interval and documented judgment sensitivity rather than single false-precision point numbers.
+- Enforces 19 subject-prerequisite, portfolio, audition, and exploratory-breadth gates plus institutional STEM and University of California minimum subject rules.
+- Exposes user-editable Top-20 ranking pillar weights (Research & Faculty Reputation, Student Caliber & Selectivity, Academic Resources, and 5-Year Field Pay) inside the wizard and live on the Field Landscape chart.
+- Includes a per-university "What It Takes" counterfactual simulator auditing every wizard input to show which single or combined move unlocks admission.
+- Preserves pre-deletion Arctic Shift Reddit archive snapshots alongside forensic credibility breakdowns so deleted student posts remain auditable.
 
 ## Evidence on Hand
 
@@ -38,7 +40,7 @@ Used during active school-list construction alongside Common Application drafts,
 
 ## Product Principles
 
-1. **Guided intake, minimal rail.** Walk new visitors through five focused questions (`Residency, Round & Aid`, `Undergraduate Field`, `Academics & Testing`, `Subject Prerequisites`, `Distinctive Activity & Hooks`), then collapse inputs into a calm five-row summary rail beside the visual field landscape.
+1. **Guided intake, minimal rail.** Walk new visitors through seven focused questions (`Residency, Round & Aid`, `Undergraduate Field / Undecided / N Fields`, `Academics & Testing`, `Subject Prerequisites`, `Standout Distinction`, unseeded `Holistic Signals & Hooks`, and `Define Top-20 Weights`), then collapse inputs into a calm seven-row summary rail beside the visual field landscape.
 2. **Major-level honesty.** Never allow high campus-wide acceptance rates to disguise restricted direct-admit caps or missing subject prerequisites.
 3. **Visible uncertainty.** Pair every point estimate with its 80% interval, primary data anchor, and nearest graded peer evidence.
 4. **Curriculum neutrality.** Treat every global secondary school transcript in its own native scale without defaulting to any single diploma.

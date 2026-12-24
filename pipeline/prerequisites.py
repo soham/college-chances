@@ -296,6 +296,26 @@ PREREQ_ARCHETYPES: dict[str, dict[str, Any]] = {
         "summary": "Requires a live or pre-screened Music, Drama, or Dance Audition in addition to high school academic completion.",
         "trap_note": "Auditioned performance majors never function as purely statistical GPA/SAT backups because artistic audition cuts can fall below 10%.",
     },
+    "undecided_core": {
+        "id": "undecided_core",
+        "label": "Undecided / Exploratory Multi-Disciplinary Core (Broad Arts & Sciences Readiness)",
+        "min_math": "precalc_trig",
+        "backup_min_math": "alg2_or_lower",
+        "prefer_adv_calc": False,
+        "required_sciences": [],
+        "recommended_sciences": ["biology", "chemistry"],
+        "requires_humanities": True,
+        "min_foreign_lang_years": 2,
+        "supplement": "none",
+        "summary": (
+            "Expects a balanced 4-year English/Writing core, Pre-Calculus or Calculus, at least 2 Lab Sciences, "
+            "and 2 to 4 years of a World Language so humanities, social sciences, and natural sciences stay open."
+        ),
+        "trap_note": (
+            "Entering Undecided without high school Calculus and Physics leaves humanities and social sciences open, "
+            "yet restricts later declaration of Engineering, Physics, or Computer Science at many universities."
+        ),
+    },
 }
 
 # Institution-level core subject gates enforced regardless of or in interaction with major.
@@ -334,6 +354,8 @@ _QUANT_BUS_CIPS = {"5201", "5202", "5203", "5206", "5208", "5212", "5213", "5217
 
 def resolve_prereq_archetype_for_field(code: str, cip_list: list[str]) -> str:
     """Deterministically assign every canonical group and 4-digit CIP to its prerequisite archetype."""
+    if code == "UNDECIDED":
+        return "undecided_core"
     if code == "GRP_CS":
         return "cs_data_comp"
     if code == "GRP_ECON":
