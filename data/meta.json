@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2027-01-01T09:45:00Z",
+  "generated_at_utc": "2027-01-02T09:06:47Z",
   "field_count": 331,
   "canonical_group_count": 9,
   "cip4_field_count": 322,
@@ -25,11 +25,11 @@
     "openalex_bibliometrics": "OpenAlex Live U.S. Higher-Education Citation Graph",
     "crowdsourced_feeds": "Arctic Shift (r/collegeresults, r/IntlToUSA), College Confidential Discourse JSON, DC Urban Moms Forum 47, Proof-Graded Community Submissions"
   },
-  "last_nightly_refresh_utc": "2027-01-01T09:45:00Z",
+  "last_nightly_refresh_utc": "2027-01-02T09:06:47Z",
   "last_refresh_added": {
     "reddit": 0,
     "collegeconfidential": 0,
-    "dcurbanmom": 2
+    "dcurbanmom": 0
   },
   "upstream_health": {
     "scorecard_inst": "unreachable (HTTP Error 403: Forbidden)",
